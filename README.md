@@ -2,6 +2,8 @@
 
 **Hábitos**: app Android para llevar la cuenta de tus hábitos diarios. Es también un proyecto para aprender a compilar, versionar y distribuir apps con GitHub Actions.
 
+📚 **[Índice del curso](docs/INDICE.md)**: las 10 lecciones explicadas, enlaces a cada ejecución y Release, glosario, minutos gastados y cómo publicar en Google Play.
+
 - Varios hábitos, cada uno con su meta diaria (p. ej. 💧 8 vasos de agua, 📚 leer 1 vez).
 - Racha 🔥 de días seguidos y los últimos 7 días de un vistazo.
 - Pantalla de detalle con estadísticas e historial de 16 semanas. Tocando un día se puede corregir.
