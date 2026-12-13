@@ -11,10 +11,10 @@
         android:pathData="M54,30 A24,24 0 1,1 53.99,30"
         android:strokeColor="#55FFFFFF"
         android:strokeWidth="6" />
-    <!-- Progreso (3/4 de vuelta, empezando arriba) -->
+    <!-- Progreso (3/4 de vuelta, empezando arriba), en el coral de la marca -->
     <path
         android:pathData="M54,30 A24,24 0 1,1 30,54"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="#FFB4A1"
         android:strokeLineCap="round"
         android:strokeWidth="6" />
     <!-- Marca de verificación -->

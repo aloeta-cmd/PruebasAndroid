@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ficha del widget: tamaño, si se puede redimensionar, cada cuánto se refresca (1 h, para el cambio de día). -->
+<!-- Se puede encoger hasta 2×1: entonces muestra el contador compacto (ver SizeMode.Responsive). -->
 <!-- targetCell* solo existe en Android 12+; en versiones anteriores se usan minWidth/minHeight. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -8,7 +9,7 @@
     android:initialLayout="@layout/glance_default_loading_layout"
     android:minWidth="180dp"
     android:minHeight="110dp"
-    android:minResizeWidth="140dp"
+    android:minResizeWidth="110dp"
     android:minResizeHeight="80dp"
     android:targetCellWidth="3"
     android:targetCellHeight="2"

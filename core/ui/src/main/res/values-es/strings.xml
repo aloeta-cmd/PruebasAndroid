@@ -14,11 +14,11 @@
     <string name="volver">Volver</string>
     <string name="editar">Editar</string>
 
-    <string name="todo_hecho_hoy">¡Todo hecho hoy! 🎉</string>
+    <string name="todo_hecho_hoy">¡Todo hecho hoy!</string>
     <string name="resumen_cumplidos" tools:ignore="PluralsCandidate">%1$d de %2$d cumplidos</string>
     <string name="vacio_titulo">Empieza un hábito</string>
     <string name="vacio_texto">Marca cada día lo que haces y mira crecer tu racha. Prueba con uno de estos:</string>
-    <string name="acerca_texto">Versión %1$s (código %2$d)\nCommit %3$s\n\nHecha con Kotlin y Jetpack Compose. Compilada, firmada y publicada con GitHub Actions.</string>
+    <string name="acerca_texto">Versión %1$s (código %2$d)\nCommit %3$s\n\nHecha con Kotlin y Jetpack Compose. Compilada, firmada y publicada con GitHub Actions.\n\nFuente Nunito © The Nunito Project Authors, licencia SIL Open Font License 1.1.</string>
 
     <string name="hecho_hoy">Hecho hoy</string>
     <string name="pendiente_hoy">Pendiente hoy</string>
@@ -104,4 +104,28 @@
     <string name="widget_pendiente">Pendiente</string>
     <string name="sumar_a">Sumar uno a %1$s</string>
     <string name="desmarcar_a">Desmarcar %1$s</string>
+    <!-- Bienvenida -->
+    <string name="bienvenida_1_titulo">Pequeños pasos, grandes cambios</string>
+    <string name="bienvenida_1_texto">Elige unos pocos hábitos y márcalos cada día. Basta un toque.</string>
+    <string name="bienvenida_2_titulo">Rachas que motivan</string>
+    <string name="bienvenida_2_texto">Cada día cumplido alarga tu racha. Por el camino irás desbloqueando logros.</string>
+    <string name="bienvenida_3_titulo">Recordatorios a tu hora</string>
+    <string name="bienvenida_3_texto">Un aviso diario, y marca tus hábitos desde la notificación o el widget de inicio.</string>
+    <string name="bienvenida_saltar">Saltar</string>
+    <string name="bienvenida_siguiente">Siguiente</string>
+    <string name="bienvenida_empezar">Empezar</string>
+    <string name="bienvenida_pagina">Página %1$d de %2$d</string>
+
+    <!-- Logros -->
+    <string name="logros_titulo">Logros</string>
+    <string name="logros_resumen" tools:ignore="PluralsCandidate">%1$d de %2$d conseguidos</string>
+    <string name="logro_conseguido">Conseguido</string>
+    <string name="logro_progreso">%1$d / %2$d</string>
+    <string name="logro_nuevo">🏆 Logro desbloqueado: %1$s</string>
+    <plurals name="logros_nuevos">
+        <item quantity="one">🏆 %d logro nuevo</item>
+        <item quantity="many">🏆 %d logros nuevos</item>
+        <item quantity="other">🏆 %d logros nuevos</item>
+    </plurals>
+    <string name="ver">Ver</string>
 </resources>

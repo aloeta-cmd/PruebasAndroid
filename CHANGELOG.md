@@ -3,6 +3,28 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen
 [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. El `versionCode` es `MAYOR·10000 + MENOR·100 + PARCHE`.
 
+## [0.7.0] - 2026-12-13 · Premium
+Una identidad propia y una app que se siente viva.
+### Añadido
+- **Bienvenida** de 3 páginas la primera vez: la forma de fondo se transforma al deslizar (galleta → sol → flor).
+- **Logros**: 12 logros (rachas, días perfectos, totales...) en una pantalla nueva. Al desbloquear uno sale un
+  aviso con "Ver". Se definen en `feature/logros/src/main/assets/catalogo/logros.json`, validado con tests.
+- Módulos `:feature:logros` y `:feature:bienvenida`.
+- **Vibraciones con significado**: toque suave en cada +1, firme al cumplir la meta, distinto al desmarcar.
+- Widget **adaptable**: a 2×1 muestra un contador grande; a partir de 3×2, la lista con barras de progreso.
+### Cambiado
+- **Identidad propia** en lugar de los colores del fondo de pantalla: verde bosque y coral, fondos cálidos,
+  fuente **Nunito** incluida en la app y esquinas más generosas. El widget usa los mismos colores.
+- **Material 3 Expressive**: movimiento con muelles, barras de progreso onduladas e indicador de carga que cambia de forma.
+- **Icono de hábito**: el emoji va dentro de una forma expresiva que se transforma en un sol y da un salto al cumplirlo.
+- **Transición compartida**: el icono y el nombre "vuelan" de la tarjeta a la cabecera del detalle.
+- La tarjeta se tiñe del color del hábito al cumplirlo. Con todo hecho, el resumen pasa a coral con un 🎉 animado.
+- La carga muestra un indicador solo si tarda más de 0,4 s, para evitar parpadeos.
+- Baseline Profile regenerado: ahora incluye la bienvenida y las formas nuevas.
+### Tests
+- 56 tests unitarios: 6 nuevos de logros y 2 de preferencias.
+- 6 tests de interfaz: 2 nuevos, de la bienvenida y de los logros. Si un test falla, deja en el log lo que había en pantalla.
+
 ## [0.6.0] - 2026-12-13 · Escalable
 Por dentro cambia casi todo; por fuera, nada. Al actualizar, tus hábitos se conservan.
 ### Cambiado
@@ -47,6 +69,7 @@ Por dentro cambia casi todo; por fuera, nada. Al actualizar, tus hábitos se con
 - Un contador con Compose que muestra su versión (versionName, versionCode y commit).
 - CI en cada push, APK firmado y Release automática al subir un tag.
 
+[0.7.0]: https://github.com/aloeta-cmd/PruebasAndroid/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/aloeta-cmd/PruebasAndroid/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/aloeta-cmd/PruebasAndroid/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/aloeta-cmd/PruebasAndroid/compare/v0.3.0...v0.4.0

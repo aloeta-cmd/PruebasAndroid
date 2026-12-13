@@ -19,7 +19,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -42,7 +45,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.aloetacmd.pruebasandroid.core.ui.R
+import io.github.aloetacmd.pruebasandroid.core.ui.ClavesCompartidas
+import io.github.aloetacmd.pruebasandroid.core.ui.IconoHabito
+import io.github.aloetacmd.pruebasandroid.core.ui.Vibraciones
 import io.github.aloetacmd.pruebasandroid.core.ui.colorHabito
+import io.github.aloetacmd.pruebasandroid.core.ui.compartido
+import io.github.aloetacmd.pruebasandroid.core.ui.vibracion
 import io.github.aloetacmd.pruebasandroid.core.ui.idiomaActual
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import java.time.LocalDate
@@ -61,32 +69,40 @@ fun TarjetaHabito(
     val color = colorHabito(habito.color)
     val cuenta = habito.cuenta(hoy)
     val cumplido = habito.cumplido(hoy)
-    val progreso by animateFloatAsState(habito.progreso(hoy), label = "progreso")
+    val progreso = habito.progreso(hoy)
     val racha = habito.rachaActual(hoy)
-    val vibracion = LocalHapticFeedback.current
+    val vibracion = vibracion()
 
-    ElevatedCard(onClick = onAbrir, modifier = modifier.fillMaxWidth()) {
+    // Al cumplirlo, la tarjeta se tiñe suavemente del color del hábito.
+    val base = MaterialTheme.colorScheme.surfaceContainerLow
+    val fondo by animateColorAsState(
+        if (cumplido) color.copy(alpha = 0.12f).compositeOver(base) else base,
+        label = "fondo",
+    )
+    Card(
+        onClick = onAbrir,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = fondo),
+        modifier = modifier.fillMaxWidth(),
+    ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            // Emoji dentro de un anillo de progreso del día
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(60.dp)) {
-                CircularProgressIndicator(
-                    progress = { progreso },
-                    modifier = Modifier.fillMaxSize(),
-                    color = color,
-                    trackColor = color.copy(alpha = 0.18f),
-                    strokeWidth = 5.dp,
-                    strokeCap = StrokeCap.Round,
-                )
-                Text(habito.emoji, fontSize = 26.sp)
-            }
+            // Emoji dentro de una forma expresiva + anillo de progreso del día.
+            // "compartido" = este icono vuela hasta la cabecera al abrir el detalle.
+            IconoHabito(
+                emoji = habito.emoji,
+                color = color,
+                progreso = progreso,
+                cumplido = cumplido,
+                modifier = Modifier.compartido(ClavesCompartidas.icono(habito.id)),
+            )
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     habito.nombre,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.compartido(ClavesCompartidas.nombre(habito.id)),
                 )
                 Text(
                     textoDelDia(habito, cuenta, cumplido) + if (racha > 0) "  ·  🔥 $racha" else "",
@@ -101,9 +117,11 @@ fun TarjetaHabito(
                 FilledIconButton(
                     onClick = {
                         if (habito.meta == 1 && cumplido) {
+                            Vibraciones.desmarcar(vibracion)
                             onRestar() // con meta 1 el botón funciona como casilla
                         } else {
-                            if (cuenta + 1 == habito.meta) vibracion.performHapticFeedback(HapticFeedbackType.Confirm)
+                            // Un toque normal en cada +1; uno más firme justo al llegar a la meta.
+                            if (cuenta + 1 == habito.meta) Vibraciones.cumplir(vibracion) else Vibraciones.sumar(vibracion)
                             onSumar()
                         }
                     },
@@ -120,7 +138,7 @@ fun TarjetaHabito(
                 if (habito.meta > 1 && cuenta > 0) {
                     val restar = stringResource(R.string.restar_uno)
                     FilledTonalIconButton(
-                        onClick = onRestar,
+                        onClick = { Vibraciones.restar(vibracion); onRestar() },
                         modifier = Modifier.size(36.dp).semantics { contentDescription = restar },
                     ) {
                         Text("−", fontSize = 18.sp)
