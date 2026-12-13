@@ -1,5 +1,11 @@
 package io.github.aloetacmd.pruebasandroid.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +46,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,7 +69,7 @@ private val Sugerencias = listOf(
     Habito(id = 0, nombre = "Caminar", emoji = "🚶", color = 7),
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Raíz de la app: decide si se ve la lista o el detalle de un hábito, y muestra los diálogos. */
 @Composable
 fun PantallaHabitos(vm: HabitosViewModel = viewModel()) {
     val habitos by vm.habitos.collectAsStateWithLifecycle()
@@ -73,18 +81,91 @@ fun PantallaHabitos(vm: HabitosViewModel = viewModel()) {
         onPauseOrDispose { }
     }
 
+    var detalleId by rememberSaveable { mutableStateOf<Long?>(null) }
     var creando by rememberSaveable { mutableStateOf(false) }
     var editandoId by rememberSaveable { mutableStateOf<Long?>(null) }
     var acercaDe by rememberSaveable { mutableStateOf(false) }
-    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
+    val lista = habitos
+    val detalle = lista?.find { it.id == detalleId }
+    // El gesto/botón "atrás" vuelve del detalle a la lista.
+    BackHandler(enabled = detalle != null) { detalleId = null }
+
+    AnimatedContent(
+        targetState = detalle?.id,
+        transitionSpec = {
+            val haciaDetalle = targetState != null
+            (slideInHorizontally { if (haciaDetalle) it / 4 else -it / 4 } + fadeIn()) togetherWith fadeOut()
+        },
+        label = "navegacion",
+    ) { id ->
+        val habito = lista?.find { it.id == id }
+        if (habito == null || lista == null) {
+            PantallaLista(
+                habitos = lista,
+                hoy = hoy,
+                onSumar = { h, delta -> vm.sumar(h.id, hoy, delta) },
+                onAbrir = { detalleId = it.id },
+                onCrear = { creando = true },
+                onSugerencia = vm::crear,
+                onAcercaDe = { acercaDe = true },
+            )
+        } else {
+            val indice = lista.indexOf(habito)
+            PantallaDetalle(
+                habito = habito,
+                hoy = hoy,
+                puedeSubir = indice > 0,
+                puedeBajar = indice < lista.lastIndex,
+                onVolver = { detalleId = null },
+                onEditar = { editandoId = habito.id },
+                onSumar = { dia, delta -> vm.sumar(habito.id, dia, delta) },
+                onMover = { vm.mover(habito.id, it) },
+            )
+        }
+    }
+
+    if (creando) {
+        EditorHabito(
+            inicial = null,
+            // Cada hábito nuevo toma el siguiente color de la paleta, para distinguirlos.
+            colorSugerido = (lista?.size ?: 0) % PaletaHabitos.size,
+            onGuardar = { vm.crear(it); creando = false },
+            onBorrar = null,
+            onCerrar = { creando = false },
+        )
+    }
+    val editando = lista?.find { it.id == editandoId }
+    if (editando != null) {
+        EditorHabito(
+            inicial = editando,
+            onGuardar = { vm.guardar(it); editandoId = null },
+            onBorrar = { vm.borrar(editando.id); editandoId = null; detalleId = null },
+            onCerrar = { editandoId = null },
+        )
+    }
+    if (acercaDe) DialogoAcercaDe(onCerrar = { acercaDe = false })
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PantallaLista(
+    habitos: List<Habito>?,
+    hoy: LocalDate,
+    onSumar: (Habito, Int) -> Unit,
+    onAbrir: (Habito) -> Unit,
+    onCrear: () -> Unit,
+    onSugerencia: (Habito) -> Unit,
+    onAcercaDe: () -> Unit,
+) {
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             LargeTopAppBar(
                 title = { Text("Mis hábitos") },
                 actions = {
-                    IconButton(onClick = { acercaDe = true }) {
+                    IconButton(onClick = onAcercaDe) {
                         Icon(Icons.Outlined.Info, contentDescription = "Acerca de")
                     }
                 },
@@ -93,19 +174,17 @@ fun PantallaHabitos(vm: HabitosViewModel = viewModel()) {
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { creando = true },
+                onClick = onCrear,
+                // Nombre explícito para lectores de pantalla (el emulador lo marcaba como botón sin nombre).
+                modifier = Modifier.semantics { contentDescription = "Nuevo hábito" },
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
                 text = { Text("Nuevo hábito") },
             )
         },
     ) { padding ->
-        val lista = habitos
         when {
-            lista == null -> Unit // cargando (es casi instantáneo)
-            lista.isEmpty() -> EstadoVacio(
-                onSugerencia = vm::crear,
-                modifier = Modifier.padding(padding),
-            )
+            habitos == null -> Unit // cargando (es casi instantáneo)
+            habitos.isEmpty() -> EstadoVacio(onSugerencia = onSugerencia, modifier = Modifier.padding(padding))
             else -> LazyColumn(
                 contentPadding = PaddingValues(
                     start = 16.dp,
@@ -115,39 +194,20 @@ fun PantallaHabitos(vm: HabitosViewModel = viewModel()) {
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item(key = "resumen") { ResumenDelDia(lista, hoy) }
-                items(lista, key = { it.id }) { habito ->
+                item(key = "resumen") { ResumenDelDia(habitos, hoy) }
+                items(habitos, key = { it.id }) { habito ->
                     TarjetaHabito(
                         habito = habito,
                         hoy = hoy,
-                        onSumar = { vm.sumar(habito.id, hoy, +1) },
-                        onRestar = { vm.sumar(habito.id, hoy, -1) },
-                        onAbrir = { editandoId = habito.id },
+                        onSumar = { onSumar(habito, +1) },
+                        onRestar = { onSumar(habito, -1) },
+                        onAbrir = { onAbrir(habito) },
                         modifier = Modifier.animateItem(),
                     )
                 }
             }
         }
     }
-
-    if (creando) {
-        EditorHabito(
-            inicial = null,
-            onGuardar = { vm.crear(it); creando = false },
-            onBorrar = null,
-            onCerrar = { creando = false },
-        )
-    }
-    val editando = habitos?.find { it.id == editandoId }
-    if (editando != null) {
-        EditorHabito(
-            inicial = editando,
-            onGuardar = { vm.guardar(it); editandoId = null },
-            onBorrar = { vm.borrar(editando.id); editandoId = null },
-            onCerrar = { editandoId = null },
-        )
-    }
-    if (acercaDe) DialogoAcercaDe(onCerrar = { acercaDe = false })
 }
 
 /** Tarjeta superior: fecha y cuántos hábitos van cumplidos hoy. */

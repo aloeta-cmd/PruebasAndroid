@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.glance.appwidget.updateAll
+import io.github.aloetacmd.pruebasandroid.widget.WidgetHabitos
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -26,5 +28,7 @@ class RepositorioHabitos(context: Context) {
         contexto.almacen.edit { prefs ->
             prefs[clave] = ListaHabitos.aJson(cambio(ListaHabitos.desdeJson(prefs[clave])))
         }
+        // Redibuja los widgets puestos en la pantalla de inicio (si no hay ninguno, no hace nada).
+        WidgetHabitos().updateAll(contexto)
     }
 }

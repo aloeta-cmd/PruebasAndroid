@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -44,6 +46,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,15 +61,17 @@ import io.github.aloetacmd.pruebasandroid.datos.Habito
 @Composable
 fun EditorHabito(
     inicial: Habito?,
+    colorSugerido: Int = 0,
     onGuardar: (Habito) -> Unit,
     onBorrar: (() -> Unit)?,
     onCerrar: () -> Unit,
 ) {
     var nombre by rememberSaveable { mutableStateOf(inicial?.nombre ?: "") }
-    var emoji by rememberSaveable { mutableStateOf(inicial?.emoji ?: EmojisHabitos.first()) }
-    var color by rememberSaveable { mutableIntStateOf(inicial?.color ?: 0) }
+    var emoji by rememberSaveable { mutableStateOf(inicial?.emoji ?: "✅") }
+    var color by rememberSaveable { mutableIntStateOf(inicial?.color ?: colorSugerido) }
     var meta by rememberSaveable { mutableIntStateOf(inicial?.meta ?: 1) }
     var confirmarBorrado by rememberSaveable { mutableStateOf(false) }
+    val teclado = LocalSoftwareKeyboardController.current
 
     ModalBottomSheet(
         onDismissRequest = onCerrar,
@@ -73,22 +79,38 @@ fun EditorHabito(
     ) {
         Column(
             Modifier
+                .imePadding() // sube el contenido por encima del teclado
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                if (inicial == null) "Nuevo hábito" else "Editar hábito",
-                style = MaterialTheme.typography.headlineSmall,
-            )
+            // Guardar arriba: así no queda tapado por el teclado.
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    if (inicial == null) "Nuevo hábito" else "Editar hábito",
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                Button(
+                    onClick = {
+                        val base = inicial ?: Habito(id = 0, nombre = "")
+                        onGuardar(base.copy(nombre = nombre.trim(), emoji = emoji, color = color, meta = meta))
+                    },
+                    enabled = nombre.isNotBlank(),
+                ) { Text("Guardar") }
+            }
             OutlinedTextField(
                 value = nombre,
                 onValueChange = { nombre = it.take(40) },
                 label = { Text("Nombre") },
                 placeholder = { Text("Ej.: Beber agua") },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(onDone = { teclado?.hide() }),
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -152,21 +174,10 @@ fun EditorHabito(
                 )
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                if (onBorrar != null) {
-                    TextButton(onClick = { confirmarBorrado = true }) {
-                        Text("Borrar", color = MaterialTheme.colorScheme.error)
-                    }
+            if (onBorrar != null) {
+                TextButton(onClick = { confirmarBorrado = true }) {
+                    Text("Borrar hábito", color = MaterialTheme.colorScheme.error)
                 }
-                Spacer(Modifier.weight(1f))
-                TextButton(onClick = onCerrar) { Text("Cancelar") }
-                Button(
-                    onClick = {
-                        val base = inicial ?: Habito(id = 0, nombre = "")
-                        onGuardar(base.copy(nombre = nombre.trim(), emoji = emoji, color = color, meta = meta))
-                    },
-                    enabled = nombre.isNotBlank(),
-                ) { Text("Guardar") }
             }
         }
     }

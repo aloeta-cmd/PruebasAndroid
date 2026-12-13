@@ -66,7 +66,7 @@ android {
             // R8: quita el código y los recursos que no se usan y compacta el resto (APK mucho más pequeño).
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Sin keystore (p. ej. en local) el APK release sale sin firmar.
             signingConfig = signingConfigs.findByName("release")
         }
@@ -96,6 +96,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
+    implementation(libs.androidx.work.runtime) // ver comentario en libs.versions.toml
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
