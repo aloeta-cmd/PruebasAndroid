@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    // Lección 10: incluye en el APK/AAB el Baseline Profile generado por el módulo :baselineprofile.
+    alias(libs.plugins.baselineprofile)
 }
 
 // Hash corto del commit actual (ej. "7eb79e5"), para mostrarlo en la app.
@@ -107,6 +109,10 @@ dependencies {
     implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.work.runtime) // ver comentario en libs.versions.toml
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // Instala el Baseline Profile en el teléfono al instalar la app (también fuera de Google Play).
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
