@@ -32,12 +32,21 @@ class HabitosViewModel(app: Application) : AndroidViewModel(app) {
 
     fun crear(habito: Habito) = cambiar { ListaHabitos.agregar(it, habito) }
 
-    /** Aplica lo editado (nombre, emoji, color, meta) sobre la versión actual, sin tocar los registros. */
+    /** Aplica lo editado (nombre, emoji, color, meta, recordatorio) sobre la versión actual, sin tocar los registros. */
     fun guardar(editado: Habito) = cambiar {
         ListaHabitos.modificar(it, editado.id) { actual ->
-            actual.copy(nombre = editado.nombre, emoji = editado.emoji, color = editado.color, meta = editado.meta)
+            actual.copy(
+                nombre = editado.nombre,
+                emoji = editado.emoji,
+                color = editado.color,
+                meta = editado.meta,
+                recordatorio = editado.recordatorio,
+            )
         }
     }
+
+    /** Reemplaza todos los hábitos por los de una copia de seguridad. */
+    fun reemplazarTodo(nuevos: List<Habito>) = cambiar { nuevos }
 
     fun borrar(id: Long) = cambiar { ListaHabitos.borrar(it, id) }
 

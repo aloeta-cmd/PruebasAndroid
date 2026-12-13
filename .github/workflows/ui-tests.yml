@@ -1,0 +1,110 @@
+# Lección 9: tests de interfaz (app/src/androidTest) en un emulador Android dentro de GitHub Actions.
+#
+# Un emulador es caro en minutos (arrancarlo ya lleva 1-2 min), así que este workflow NO corre en
+# cada push a main: solo en Pull Requests que tocan código de la app, o a mano con "Run workflow".
+name: Tests de UI
+
+on:
+  pull_request:
+    paths:
+      - 'app/src/**'
+      - 'app/build.gradle.kts'
+      - 'gradle/libs.versions.toml'
+      - '.github/workflows/ui-tests.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ui-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  API_LEVEL: 34   # versión de Android del emulador (Android 14)
+
+jobs:
+  ui-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # La máquina de GitHub trae muchas herramientas preinstaladas y solo quedaban ~3,5 GB libres;
+      # el emulador necesita ~7,4 GB para su "almacenamiento interno". Borramos lo que no usamos.
+      - name: Liberar espacio en disco
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL \
+                      /usr/local/share/boost /usr/share/swift /usr/local/lib/node_modules /usr/local/share/powershell
+          df -h / | tail -1
+
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Preparar Gradle (con caché)
+        uses: gradle/actions/setup-gradle@v6
+
+      # Las máquinas Linux de GitHub tienen KVM (virtualización por hardware): sin él el emulador
+      # sería muchísimo más lento. Este paso da permiso para usarlo.
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Compilar ANTES de arrancar el emulador: así el emulador no está encendido (gastando) mientras compila.
+      - name: Compilar la app y los tests
+        run: ./gradlew assembleDebug assembleDebugAndroidTest
+
+      # Caché del emulador ya arrancado (una "foto" de su memoria): las siguientes veces arranca en segundos.
+      - name: Caché del emulador (AVD)
+        uses: actions/cache@v6
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}-atd-v3
+
+      - name: Crear el emulador y su foto (solo la primera vez)
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: aosp_atd       # imagen "Automated Test Device": sin apps de Google, pensada para tests
+          arch: x86_64
+          # Pedimos 2 GB de almacenamiento interno (de sobra para esta app). Ojo: esta versión del emulador
+          # igualmente exige ~7,4 GB libres al crearlo; por eso también está el paso "Liberar espacio".
+          disk-size: 2048M
+          # Si no arranca en 5 min, algo va mal: mejor fallar pronto que gastar minutos esperando.
+          emulator-boot-timeout: 300
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "Emulador creado y foto guardada para la caché."
+
+      - name: Ejecutar los tests de UI
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: aosp_atd
+          arch: x86_64
+          disk-size: 2048M
+          emulator-boot-timeout: 300
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true   # las animaciones hacen los tests lentos e inestables
+          script: ./gradlew connectedDebugAndroidTest
+
+      - name: Subir el informe de los tests
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-ui-tests-${{ github.run_number }}
+          path: app/build/reports/androidTests/connected/
+          retention-days: 7

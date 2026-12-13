@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.glance.appwidget.updateAll
+import io.github.aloetacmd.pruebasandroid.recordatorios.Alarmas
 import io.github.aloetacmd.pruebasandroid.widget.WidgetHabitos
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -25,9 +26,15 @@ class RepositorioHabitos(context: Context) {
 
     /** Cambia la lista de forma atómica (leer + modificar + guardar en un solo paso). */
     suspend fun actualizar(cambio: (List<Habito>) -> List<Habito>) {
+        var antes = emptyList<Habito>()
+        var despues = emptyList<Habito>()
         contexto.almacen.edit { prefs ->
-            prefs[clave] = ListaHabitos.aJson(cambio(ListaHabitos.desdeJson(prefs[clave])))
+            antes = ListaHabitos.desdeJson(prefs[clave])
+            despues = cambio(antes)
+            prefs[clave] = ListaHabitos.aJson(despues)
         }
+        // Programa o cancela solo los recordatorios que cambiaron.
+        Alarmas.aplicar(contexto, antes, despues)
         // Redibuja los widgets puestos en la pantalla de inicio (si no hay ninguno, no hace nada).
         WidgetHabitos().updateAll(contexto)
     }

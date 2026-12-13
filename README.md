@@ -6,8 +6,14 @@
 - Racha 🔥 de días seguidos y los últimos 7 días de un vistazo.
 - Pantalla de detalle con estadísticas e historial de 16 semanas. Tocando un día se puede corregir.
 - Widget de pantalla de inicio (Glance) para marcar hábitos sin abrir la app.
+- Recordatorio diario por hábito, a la hora que elijas, con botón "Hecho" en la notificación.
+- Exportar e importar una copia de seguridad en JSON (menú ⋮).
+- En español e inglés, según el idioma del teléfono (o el elegido para la app en Ajustes, Android 13+).
 - Material 3 con color dinámico (Android 12+), modo oscuro e icono adaptativo.
-- Datos guardados en el teléfono (DataStore). No usa internet ni pide permisos.
+- Datos guardados en el teléfono (DataStore). No usa internet. Solo pide permiso de notificaciones,
+  y únicamente al activar un recordatorio.
+
+Cómo funcionan los recordatorios (AlarmManager vs WorkManager), las copias y los idiomas: [docs/recordatorios.md](docs/recordatorios.md).
 
 Hecha con Kotlin, Jetpack Compose y Gradle (Kotlin DSL + version catalog). La lógica (`datos/`) tiene tests unitarios.
 
@@ -31,6 +37,9 @@ Android Studio lo crea solo al abrir el proyecto.
 
 - El CI (`.github/workflows/ci.yml`) compila cada push a `main` y cada PR. Deja el APK debug como artefacto en la pestaña **Actions**.
 - Para publicar una versión: `git tag v1.2.3 && git push origin v1.2.3`. El workflow `release.yml` compila el APK firmado y crea la **Release** con el APK adjunto.
+- Los **tests de interfaz** (`app/src/androidTest`) corren en un emulador dentro de Actions con `ui-tests.yml`,
+  solo en Pull Requests y a mano (un emulador gasta muchos minutos). En local: `./gradlew connectedDebugAndroidTest`
+  con un emulador abierto.
 - `versionName` = el tag sin la "v"; `versionCode` = major·10000 + minor·100 + patch.
 
 ## Build release y R8

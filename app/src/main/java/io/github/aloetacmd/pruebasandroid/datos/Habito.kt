@@ -2,6 +2,7 @@ package io.github.aloetacmd.pruebasandroid.datos
 
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * Un hábito que se quiere repetir cada día (p. ej. "Beber agua", 8 veces).
@@ -10,6 +11,7 @@ import java.time.LocalDate
  * @property meta cuántas veces al día hay que hacerlo para "cumplir" ese día.
  * @property registros veces hechas por día, con la fecha en formato ISO ("2026-12-13").
  *   Los días con 0 no se guardan.
+ * @property recordatorio hora del aviso diario ("20:00"), o null si no tiene.
  */
 @Serializable
 data class Habito(
@@ -19,10 +21,14 @@ data class Habito(
     val color: Int = 0,
     val meta: Int = 1,
     val registros: Map<String, Int> = emptyMap(),
+    val recordatorio: String? = null,
 ) {
     init {
         require(meta >= 1) { "La meta debe ser al menos 1" }
     }
+
+    /** La hora del recordatorio, o null si no tiene (o si el texto guardado no es una hora válida). */
+    fun horaRecordatorio(): LocalTime? = recordatorio?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
 
     fun cuenta(dia: LocalDate): Int = registros[dia.toString()] ?: 0
 

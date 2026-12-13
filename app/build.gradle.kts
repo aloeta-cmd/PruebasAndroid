@@ -40,6 +40,8 @@ android {
         applicationId = "io.github.aloetacmd.pruebasandroid"
         minSdk = 26
         targetSdk = 37
+        // Quién ejecuta los tests de app/src/androidTest en el emulador.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = appVersionCode
         versionName = appVersionName
 
@@ -77,6 +79,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Idioma por app (Android 13+, Ajustes > Apps > Hábitos > Idioma): genera la lista a partir de values-xx.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -102,4 +109,9 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
