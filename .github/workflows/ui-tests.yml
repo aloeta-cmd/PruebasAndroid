@@ -60,7 +60,7 @@ jobs:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: avd-${{ env.API_LEVEL }}-atd
+          key: avd-${{ env.API_LEVEL }}-atd-2g
 
       - name: Crear el emulador y su foto (solo la primera vez)
         if: steps.avd-cache.outputs.cache-hit != 'true'
@@ -69,6 +69,11 @@ jobs:
           api-level: ${{ env.API_LEVEL }}
           target: aosp_atd       # imagen "Automated Test Device": sin apps de Google, pensada para tests
           arch: x86_64
+          # Por defecto el emulador reserva 7 GB de "almacenamiento interno" y la máquina de GitHub solo
+          # tenía 3,5 GB libres → no arrancaba ("Not enough space to create userdata partition").
+          disk-size: 2048M
+          # Si no arranca en 5 min, algo va mal: mejor fallar pronto que gastar minutos esperando.
+          emulator-boot-timeout: 300
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: false
@@ -80,6 +85,8 @@ jobs:
           api-level: ${{ env.API_LEVEL }}
           target: aosp_atd
           arch: x86_64
+          disk-size: 2048M
+          emulator-boot-timeout: 300
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true   # las animaciones hacen los tests lentos e inestables
