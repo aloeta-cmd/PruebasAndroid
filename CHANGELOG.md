@@ -3,6 +3,15 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen
 [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. El `versionCode` es `MAYOR·10000 + MENOR·100 + PARCHE`.
 
+## [0.8.0] - 2026-12-13 · Lista para la tienda
+Nada cambia en la app: esta versión prepara todo lo necesario para publicarla en Google Play (sin subirla).
+### Añadido
+- `docs/PRIVACIDAD.md`: política de privacidad en español e inglés. La app no recoge datos y no tiene permiso de Internet.
+- `docs/tienda/FICHA.md`: nombre, descripciones (es/en), respuestas de "Seguridad de los datos" y de la clasificación de contenido.
+- `docs/tienda/*.png`: imagen destacada 1024×500 y 5 capturas 1080×1920 con titular por idioma.
+  Las genera el test `RecursosTienda`, que solo se ejecuta a mano, con datos de ejemplo y la barra de estado en modo demo.
+- Lista de comprobación para Play en `docs/INDICE.md` (incluye la verificación de páginas de 16 KB).
+
 ## [0.7.0] - 2026-12-13 · Premium
 Una identidad propia y una app que se siente viva.
 ### Añadido
@@ -69,6 +78,7 @@ Por dentro cambia casi todo; por fuera, nada. Al actualizar, tus hábitos se con
 - Un contador con Compose que muestra su versión (versionName, versionCode y commit).
 - CI en cada push, APK firmado y Release automática al subir un tag.
 
+[0.8.0]: https://github.com/aloeta-cmd/PruebasAndroid/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/aloeta-cmd/PruebasAndroid/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/aloeta-cmd/PruebasAndroid/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/aloeta-cmd/PruebasAndroid/compare/v0.4.0...v0.5.0
