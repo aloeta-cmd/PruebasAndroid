@@ -8,7 +8,7 @@ data class Contador(val valor: Int = 0, val paso: Int = 1) {
     fun incrementar(): Contador = copy(valor = valor + paso)
 
     /** Nunca baja de cero. */
-    fun decrementar(): Contador = copy(valor = (valor - paso).coerceAtLeast(0))
+    fun decrementar(): Contador = copy(valor = valor - paso) // BUG a propósito (lección 6): falta coerceAtLeast(0)
 
     fun reiniciar(): Contador = copy(valor = 0)
 }
