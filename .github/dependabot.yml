@@ -1,0 +1,23 @@
+# Dependabot: revisa cada semana si hay versiones nuevas y abre PRs para actualizarlas.
+# Cada PR dispara el CI, así que agrupamos todo en pocas PRs para cuidar los minutos.
+version: 2
+updates:
+  # Dependencias de Gradle (lee gradle/libs.versions.toml y el wrapper)
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      gradle:
+        patterns: ["*"]
+
+  # Versiones de las acciones usadas en .github/workflows/
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      github-actions:
+        patterns: ["*"]
