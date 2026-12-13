@@ -116,6 +116,10 @@ Identidad propia (verde bosque + coral, fuente Nunito) y **Material 3 Expressive
 
 El diseño está explicado en [ARQUITECTURA.md](ARQUITECTURA.md#diseño-desde-v07).
 
+### v0.8.0 · Lista para la tienda
+La política de privacidad, la ficha completa en dos idiomas y las imágenes **generadas con un test**.
+Está la lista de comprobación para Play, con lo que falta y quién lo hace (ver abajo). No se ha subido nada a Play.
+
 ---
 
 ## Minutos de GitHub Actions gastados
@@ -188,26 +192,36 @@ Trucos usados para ahorrar:
 
 ---
 
-## ¿Y si quisiera publicar en Google Play?
+## Lista de comprobación para Google Play (v0.8.0)
 
-Resumen. El detalle está en [google-play.md](google-play.md).
+Todo lo que se puede preparar **sin** subir nada está hecho. Lo que queda requiere tu cuenta o tu decisión.
+El detalle está en [google-play.md](google-play.md), y los textos e imágenes en [tienda/FICHA.md](tienda/FICHA.md).
 
-1. **Cuenta de desarrollador** en Play Console (pago único de 25 USD y verificación de identidad).
-2. **Crear la app** en Play Console y rellenar la ficha: descripción, capturas, icono, clasificación de
-   contenido, política de privacidad (hace falta una URL aunque la app no recoja datos) y el formulario
-   de "seguridad de los datos".
-3. **Play App Signing**: Google guarda la clave con la que se firma lo que llega a los teléfonos. Tu
-   keystore pasa a ser la **clave de subida**: si un día la pierdes, Google puede cambiarla, cosa que
-   fuera de Play es imposible.
-4. **Primera subida a mano**: el `.aab` de una Release, al track de **prueba interna**, que se publica en
-   minutos y solo para la gente que tú invites.
-5. **Automatizar**:
-   - Crear una *service account* de Google Cloud con permiso en Play Console.
-   - Guardar su JSON como secreto (`PLAY_SERVICE_ACCOUNT_JSON`).
-   - Añadir al `release.yml` un paso con `r0adkll/upload-google-play` (o fastlane `supply`) que suba el `.aab` al track `internal`.
-6. **Tracks**: interna → cerrada (testers) → abierta → producción. Las cuentas personales nuevas deben
-   tener **una prueba cerrada con al menos 12 testers durante 14 días** antes de poder pasar a producción.
-7. Cada versión nueva necesita un `versionCode` mayor. El esquema de este repo ya lo garantiza.
+**La app**
+- ✅ Se compila como **AAB** firmado en cada Release (`release.yml`).
+- ✅ `targetSdk 37`, por encima del mínimo que exige Play.
+- ✅ `versionCode` siempre creciente (major·10000 + minor·100 + patch).
+- ✅ Páginas de **16 KB**: las 2 librerías nativas (de AndroidX) están alineadas a 16384, comprobado en el AAB de la v0.7.0.
+- ✅ Sin permisos sensibles: ni alarmas exactas, ni ubicación, ni Internet.
+- ✅ Accesibilidad: descripciones para TalkBack, textos en `sp` y contraste de la paleta propia.
+- ✅ Inglés y español, con selector de idioma por app.
+
+**La ficha**
+- ✅ Nombre, descripción breve (≤ 80) y completa, en es/en → [FICHA.md](tienda/FICHA.md).
+- ✅ Imagen destacada 1024×500 y 5 capturas 1080×1920 por idioma → [tienda/](tienda/), generadas con un test.
+- ✅ Respuestas del formulario **Seguridad de los datos** (no se recoge nada) y de la clasificación de contenido (PEGI 3).
+- ✅ **Política de privacidad** escrita → [PRIVACIDAD.md](PRIVACIDAD.md).
+
+**Lo que falta (solo tú puedes hacerlo)**
+- ⬜ **Cuenta de desarrollador** de Play Console: 25 USD una vez, y verificación de identidad.
+- ⬜ **URL pública de la política de privacidad.** Este repo es privado, así que su enlace no sirve. Opciones gratis:
+  - un *gist* público con el texto;
+  - GitHub Pages en un repo público aparte;
+  - Google Sites.
+- ⬜ **Correo de contacto** público para la ficha.
+- ⬜ **Prueba cerrada**: las cuentas personales nuevas necesitan **12 testers durante 14 días** antes de producción.
+- ⬜ (Opcional) **Subida automática** desde Actions con una *service account*, como explica [google-play.md](google-play.md).
+- ⬜ **Respaldar el keystore** (abajo). Con Play App Signing deja de ser irrecuperable, pero hasta entonces lo es.
 
 ---
 
