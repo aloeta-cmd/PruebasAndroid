@@ -2,6 +2,7 @@ plugins {
     // AGP 9 ya incluye soporte de Kotlin; solo falta el plugin del compilador de Compose.
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 // Hash corto del commit actual (ej. "7eb79e5"), para mostrarlo en la app.
@@ -62,7 +63,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: quita el código y los recursos que no se usan y compacta el resto (APK mucho más pequeño).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             // Sin keystore (p. ej. en local) el APK release sale sin firmar.
             signingConfig = signingConfigs.findByName("release")
         }
@@ -87,6 +91,11 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.core)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.serialization.json)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)

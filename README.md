@@ -1,6 +1,15 @@
 # PruebasAndroid
 
-App de contador (Kotlin + Jetpack Compose) para aprender a compilar, versionar y distribuir apps Android con GitHub Actions.
+**Hábitos**: app Android para llevar la cuenta de tus hábitos diarios. Es también un proyecto para aprender a compilar, versionar y distribuir apps con GitHub Actions.
+
+- Varios hábitos, cada uno con su meta diaria (p. ej. 💧 8 vasos de agua, 📚 leer 1 vez).
+- Racha 🔥 de días seguidos y los últimos 7 días de un vistazo.
+- Material 3 con color dinámico (Android 12+), modo oscuro e icono adaptativo.
+- Datos guardados en el teléfono (DataStore). No usa internet ni pide permisos.
+
+Hecha con Kotlin, Jetpack Compose y Gradle (Kotlin DSL + version catalog). La lógica (`datos/`) tiene tests unitarios.
+
+**Descargar:** última versión en [Releases](../../releases/latest).
 
 ## Compilar en local (Mac)
 

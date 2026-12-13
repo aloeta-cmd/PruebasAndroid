@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Descargar el código
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0    # historial completo, para listar los cambios desde el tag anterior
 
       - name: Instalar Java 21
         uses: actions/setup-java@v6
@@ -63,13 +65,21 @@ jobs:
           jarsigner -verify "$AAB" | grep "jar verified"   # falla si no está firmado
           mv "$AAB" "PruebasAndroid-$GITHUB_REF_NAME.aab"
 
-      # gh viene instalado en la máquina; --generate-notes escribe las notas a partir de los commits/PRs.
+      # Notas: lista de commits desde el tag anterior + las notas automáticas de GitHub.
+      # gh viene instalado en la máquina.
       - name: Publicar la GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          ANTERIOR=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          {
+            echo "## Cambios"
+            git log --no-merges --pretty='- %s' ${ANTERIOR:+$ANTERIOR..}"$GITHUB_REF_NAME"
+            echo
+            echo "**Instalar:** descarga el \`.apk\` desde el teléfono y ábrelo. El \`.aab\` es para Google Play."
+          } > notas.md
           gh release create "$GITHUB_REF_NAME" "PruebasAndroid-$GITHUB_REF_NAME.apk" "PruebasAndroid-$GITHUB_REF_NAME.aab" \
-            --title "Contador $GITHUB_REF_NAME" --generate-notes
+            --title "Hábitos $GITHUB_REF_NAME" --notes-file notas.md --generate-notes
 
       - name: Borrar el keystore
         if: always()
