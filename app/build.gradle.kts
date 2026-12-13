@@ -10,6 +10,24 @@ val gitSha: String = providers.exec {
     isIgnoreExitValue = true
 }.standardOutput.asText.get().trim().ifEmpty { "desconocido" }
 
+// --- Lección 3: versionado ---
+// versionName llega desde fuera: ./gradlew assembleRelease -PversionName=1.2.3
+// (el workflow de release lo saca del tag v1.2.3). Sin él, es una versión de desarrollo.
+val appVersionName: String = providers.gradleProperty("versionName").getOrElse("0.0.0-dev")
+
+// versionCode se calcula a partir del nombre: 1.2.3 -> 1*10000 + 2*100 + 3 = 10203.
+// Así cada versión nueva tiene un código mayor (Android lo exige para actualizar)
+// y el mismo tag siempre da el mismo código. Versiones de desarrollo: código 1.
+val appVersionCode: Int = Regex("""(\d+)\.(\d+)\.(\d+)""").matchEntire(appVersionName)
+    ?.destructured
+    ?.let { (major, minor, patch) ->
+        require(minor.toInt() < 100 && patch.toInt() < 100) {
+            "minor y patch deben ser menores que 100 (versión: $appVersionName)"
+        }
+        major.toInt() * 10_000 + minor.toInt() * 100 + patch.toInt()
+    }
+    ?: 1
+
 android {
     namespace = "io.github.aloetacmd.pruebasandroid"
     // Versión del API de Android contra la que se compila (37.2 = Android 17, revisión menor 2).
@@ -21,9 +39,8 @@ android {
         applicationId = "io.github.aloetacmd.pruebasandroid"
         minSdk = 26
         targetSdk = 37
-        // Lección 3: estos dos valores saldrán del tag de git y de GitHub Actions.
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
     }

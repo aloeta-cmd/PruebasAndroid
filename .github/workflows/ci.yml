@@ -38,7 +38,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Compilar, lint y tests
-        run: ./gradlew assembleDebug lintDebug testDebugUnitTest
+        # Versión de desarrollo con el número de ejecución, ej. 0.0.0-dev.7
+        run: ./gradlew assembleDebug lintDebug testDebugUnitTest -PversionName=0.0.0-dev.${{ github.run_number }}
 
       # El "artefacto" es un ZIP descargable desde la página de la ejecución (pestaña Actions).
       - name: Subir APK debug
