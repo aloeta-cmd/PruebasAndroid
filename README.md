@@ -17,7 +17,7 @@
 
 Cómo funcionan los recordatorios (AlarmManager vs WorkManager), las copias y los idiomas: [docs/recordatorios.md](docs/recordatorios.md).
 
-Hecha con Kotlin, Jetpack Compose y Gradle (Kotlin DSL + version catalog). La lógica (`datos/`) tiene tests unitarios.
+Hecha con Kotlin, Jetpack Compose y Gradle (Kotlin DSL + version catalog). Desde la v0.6 está dividida en módulos (`core/*`, `feature/*`, `app`) con Room: ver [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) y el [CHANGELOG](CHANGELOG.md).
 
 **Descargar:** última versión en [Releases](../../releases/latest).
 

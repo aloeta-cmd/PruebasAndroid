@@ -4,8 +4,8 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import io.github.aloetacmd.pruebasandroid.datos.Avisos
-import io.github.aloetacmd.pruebasandroid.datos.Habito
+import io.github.aloetacmd.pruebasandroid.core.model.Avisos
+import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import java.time.LocalDateTime
 import java.time.ZoneId
 

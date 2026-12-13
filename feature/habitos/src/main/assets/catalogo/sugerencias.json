@@ -1,0 +1,13 @@
+{
+  "esquema": 1,
+  "sugerencias": [
+    { "id": "agua",       "nombre": { "en": "Drink water",  "es": "Beber agua" },       "emoji": "💧", "color": 1, "meta": 8 },
+    { "id": "leer",       "nombre": { "en": "Read",         "es": "Leer" },             "emoji": "📚", "color": 2 },
+    { "id": "ejercicio",  "nombre": { "en": "Exercise",     "es": "Hacer ejercicio" },  "emoji": "🏃", "color": 5 },
+    { "id": "meditar",    "nombre": { "en": "Meditate",     "es": "Meditar" },          "emoji": "🧘", "color": 0, "recordatorio": "08:00" },
+    { "id": "caminar",    "nombre": { "en": "Walk",         "es": "Caminar" },          "emoji": "🚶", "color": 7 },
+    { "id": "dormir",     "nombre": { "en": "Sleep by 11",  "es": "Dormir antes de las 11" }, "emoji": "😴", "color": 2, "recordatorio": "22:30" },
+    { "id": "sin_movil",  "nombre": { "en": "Phone-free hour", "es": "Una hora sin móvil" }, "emoji": "📵", "color": 4 },
+    { "id": "fruta",      "nombre": { "en": "Eat fruit",    "es": "Comer fruta" },      "emoji": "🥗", "color": 7, "meta": 2 }
+  ]
+}

@@ -15,8 +15,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.aloetacmd.pruebasandroid.datos.Habito
-import io.github.aloetacmd.pruebasandroid.datos.RepositorioHabitos
+import io.github.aloetacmd.pruebasandroid.core.model.Habito
+import io.github.aloetacmd.pruebasandroid.core.ui.R
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
@@ -34,7 +34,7 @@ class PantallaHabitosTest {
     val app = createAndroidComposeRule<MainActivity>()
 
     private val contexto: Context = ApplicationProvider.getApplicationContext()
-    private val repo = RepositorioHabitos(contexto)
+    private val repo = contexto.contenedor.repositorio
 
     /** Los textos se buscan por su recurso: así el test pasa con el emulador en inglés o en español. */
     private fun texto(@StringRes id: Int, vararg args: Any): String = app.activity.getString(id, *args)
@@ -57,7 +57,7 @@ class PantallaHabitosTest {
     }
 
     private fun guardar(habitos: List<Habito>) {
-        runBlocking { repo.actualizar { habitos } }
+        runBlocking { repo.reemplazarTodo(habitos) }
         app.waitForIdle()
     }
 

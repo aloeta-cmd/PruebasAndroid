@@ -1,19 +1,17 @@
 package io.github.aloetacmd.pruebasandroid.recordatorios
 
-import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import io.github.aloetacmd.pruebasandroid.MainActivity
 import io.github.aloetacmd.pruebasandroid.R
-import io.github.aloetacmd.pruebasandroid.datos.Habito
+import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
+import io.github.aloetacmd.pruebasandroid.core.ui.notificacionesPermitidas
+import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import java.time.LocalDate
 
 /** Crea y muestra las notificaciones de recordatorio. */
@@ -24,19 +22,13 @@ object Notificaciones {
     fun crearCanal(context: Context) {
         val canal = NotificationChannel(
             CANAL,
-            context.getString(R.string.canal_recordatorios),
+            context.getString(RUi.string.canal_recordatorios),
             NotificationManager.IMPORTANCE_DEFAULT,
-        ).apply { description = context.getString(R.string.canal_recordatorios_desc) }
+        ).apply { description = context.getString(RUi.string.canal_recordatorios_desc) }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
     }
 
-    /** En Android 13+ hace falta el permiso POST_NOTIFICATIONS; antes, basta con no tenerlas bloqueadas. */
-    fun permitidas(context: Context): Boolean =
-        (
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-                PackageManager.PERMISSION_GRANTED
-            ) && NotificationManagerCompat.from(context).areNotificationsEnabled()
+    fun permitidas(context: Context): Boolean = notificacionesPermitidas(context)
 
     fun mostrar(context: Context, habito: Habito, hoy: LocalDate) {
         if (!permitidas(context)) return
@@ -54,9 +46,9 @@ object Notificaciones {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val texto = if (habito.meta == 1) {
-            context.getString(R.string.notif_pendiente)
+            context.getString(RUi.string.notif_pendiente)
         } else {
-            context.getString(R.string.notif_progreso, habito.cuenta(hoy), habito.meta)
+            context.getString(RUi.string.notif_progreso, habito.cuenta(hoy), habito.meta)
         }
         val notificacion = NotificationCompat.Builder(context, CANAL)
             .setSmallIcon(R.drawable.ic_notificacion)
@@ -66,7 +58,7 @@ object Notificaciones {
             .setAutoCancel(true)
             .addAction(
                 R.drawable.ic_widget_hecho,
-                context.getString(if (habito.meta == 1) R.string.notif_marcar else R.string.notif_sumar),
+                context.getString(if (habito.meta == 1) RUi.string.notif_marcar else RUi.string.notif_sumar),
                 marcar,
             )
             .build()

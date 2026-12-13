@@ -52,7 +52,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew testDebugUnitTest assembleRelease bundleRelease -PversionName=${{ steps.version.outputs.name }}
+        run: ./gradlew testDebugUnitTest :core:model:test assembleRelease bundleRelease -PversionName=${{ steps.version.outputs.name }}
 
       - name: Comprobar la firma
         run: |
