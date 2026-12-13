@@ -45,9 +45,26 @@ android {
         buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
     }
 
+    // --- Lección 4: firma de release ---
+    // Los datos llegan por variables de entorno (en GitHub Actions, desde los Secrets).
+    // Nunca se escriben en el código ni se sube el keystore al repo.
+    val keystoreFile = providers.environmentVariable("KEYSTORE_FILE").orNull
+    signingConfigs {
+        if (keystoreFile != null) {
+            create("release") {
+                storeFile = file(keystoreFile)
+                storePassword = providers.environmentVariable("KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("KEY_PASSWORD").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Sin keystore (p. ej. en local) el APK release sale sin firmar.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
