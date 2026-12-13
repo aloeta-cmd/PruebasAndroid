@@ -18,3 +18,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "PruebasAndroid"
 include(":app")
+include(":baselineprofile") // lección 10: genera el Baseline Profile y mide el arranque

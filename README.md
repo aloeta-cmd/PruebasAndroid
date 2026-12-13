@@ -40,6 +40,8 @@ Android Studio lo crea solo al abrir el proyecto.
 - Los **tests de interfaz** (`app/src/androidTest`) corren en un emulador dentro de Actions con `ui-tests.yml`,
   solo en Pull Requests y a mano (un emulador gasta muchos minutos). En local: `./gradlew connectedDebugAndroidTest`
   con un emulador abierto.
+- **Arranque rápido** (lección 10): la app lleva un *Baseline Profile* generado con el módulo `:baselineprofile`.
+  Explicación y mediciones en [docs/arranque.md](docs/arranque.md).
 - `versionName` = el tag sin la "v"; `versionCode` = major·10000 + minor·100 + patch.
 
 ## Build release y R8
