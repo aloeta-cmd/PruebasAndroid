@@ -25,7 +25,16 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import io.github.aloetacmd.pruebasandroid.core.ui.CargandoConRetraso
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -68,6 +77,7 @@ fun PantallaLista(
     sugerencias: List<Plantilla>,
     onSugerencia: (Habito) -> Unit,
     onAcercaDe: () -> Unit,
+    onLogros: () -> Unit,
     onExportar: () -> Unit,
     onImportar: () -> Unit,
     avisos: SnackbarHostState,
@@ -80,6 +90,10 @@ fun PantallaLista(
             LargeTopAppBar(
                 title = { Text(stringResource(R.string.mis_habitos)) },
                 actions = {
+                    val logros = stringResource(R.string.logros_titulo)
+                    IconButton(onClick = onLogros, modifier = Modifier.semantics { contentDescription = logros }) {
+                        Text("🏆", fontSize = 22.sp)
+                    }
                     IconButton(onClick = { menu = true }, modifier = Modifier.testTag("menu")) {
                         Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.mas_opciones))
                     }
@@ -115,7 +129,8 @@ fun PantallaLista(
         },
     ) { padding ->
         when {
-            habitos == null -> Unit // cargando (es casi instantáneo)
+            // Cargando: casi siempre es instantáneo; el indicador solo aparece si tarda (sin parpadeos).
+            habitos == null -> CargandoConRetraso(Modifier.padding(padding))
             habitos.isEmpty() -> EstadoVacio(sugerencias = sugerencias, onSugerencia = onSugerencia, modifier = Modifier.padding(padding))
             else -> LazyColumn(
                 contentPadding = PaddingValues(
@@ -143,6 +158,7 @@ fun PantallaLista(
 }
 
 /** Tarjeta superior: fecha y cuántos hábitos van cumplidos hoy. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ResumenDelDia(habitos: List<Habito>, hoy: LocalDate) {
     val cumplidos = habitos.count { it.cumplido(hoy) }
@@ -150,26 +166,50 @@ private fun ResumenDelDia(habitos: List<Habito>, hoy: LocalDate) {
     // "domingo, 13 de diciembre" / "Sunday, December 13": el orden correcto lo decide Android según el idioma.
     val fecha = hoy.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(idioma, "EEEEdMMMM"), idioma))
         .replaceFirstChar { it.uppercase(idioma) }
+    val todo = cumplidos == habitos.size
+    val esquema = MaterialTheme.colorScheme
+    // Con todo hecho, la tarjeta pasa al coral de "celebración" y aparece un 🎉 con un rebote.
+    val fondo by animateColorAsState(if (todo) esquema.tertiaryContainer else esquema.primaryContainer, label = "fondo")
+    val texto by animateColorAsState(if (todo) esquema.onTertiaryContainer else esquema.onPrimaryContainer, label = "texto")
+    val avance by animateFloatAsState(cumplidos.toFloat() / habitos.size, label = "avance")
+    val fiesta by animateFloatAsState(
+        if (todo) 1f else 0f,
+        spring(dampingRatio = Spring.DampingRatioHighBouncy, stiffness = Spring.StiffnessLow),
+        label = "fiesta",
+    )
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = fondo, contentColor = texto),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(20.dp)) {
-            Text(fecha, style = MaterialTheme.typography.labelLarge)
-            Text(
-                if (cumplidos == habitos.size) {
-                    stringResource(R.string.todo_hecho_hoy)
-                } else {
-                    stringResource(R.string.resumen_cumplidos, cumplidos, habitos.size)
-                },
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            Spacer(Modifier.height(12.dp))
-            LinearProgressIndicator(
-                progress = { cumplidos.toFloat() / habitos.size },
-                modifier = Modifier.fillMaxWidth().height(8.dp),
-                drawStopIndicator = {},
-            )
+        Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(fecha, style = MaterialTheme.typography.labelLarge)
+                Text(
+                    if (todo) stringResource(R.string.todo_hecho_hoy) else stringResource(R.string.resumen_cumplidos, cumplidos, habitos.size),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Spacer(Modifier.height(14.dp))
+                LinearWavyProgressIndicator(
+                    progress = { avance },
+                    modifier = Modifier.fillMaxWidth().height(12.dp),
+                    color = if (todo) esquema.tertiary else esquema.primary,
+                    trackColor = texto.copy(alpha = 0.15f),
+                )
+            }
+            if (fiesta > 0.01f) {
+                Text(
+                    "🎉",
+                    fontSize = 40.sp,
+                    modifier = Modifier
+                        .padding(start = 16.dp)
+                        .graphicsLayer {
+                            scaleX = fiesta
+                            scaleY = fiesta
+                            rotationZ = (1f - fiesta) * -45f
+                        },
+                )
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.glance.appwidget.updateAll
 import io.github.aloetacmd.pruebasandroid.core.data.MigracionDesdeDataStore
 import io.github.aloetacmd.pruebasandroid.core.data.ObservadorCambios
+import io.github.aloetacmd.pruebasandroid.core.data.Preferencias
 import io.github.aloetacmd.pruebasandroid.core.data.RepositorioHabitos
 import io.github.aloetacmd.pruebasandroid.core.data.RepositorioRoom
 import io.github.aloetacmd.pruebasandroid.core.data.bd.BaseDatosHabitos
@@ -34,6 +35,8 @@ class Contenedor(context: Context) {
     val repositorio: RepositorioHabitos by lazy {
         RepositorioRoom(baseDatos, MigracionDesdeDataStore(app), observador)
     }
+
+    val preferencias: Preferencias by lazy { Preferencias(app) }
 }
 
 /** La clase Application vive mientras viva el proceso: el sitio natural para el contenedor. */

@@ -105,6 +105,17 @@ La inyección de dependencias es manual, y las sugerencias salen de un **JSON va
 - Cómo está organizado y cómo añadir contenido, idiomas o pantallas: [ARQUITECTURA.md](ARQUITECTURA.md)
 - Qué cambió en cada versión: [CHANGELOG.md](../CHANGELOG.md)
 
+### v0.7.0 · Premium
+Identidad propia (verde bosque + coral, fuente Nunito) y **Material 3 Expressive**:
+- formas que se transforman al cumplir un hábito;
+- transición compartida de la tarjeta al detalle;
+- vibraciones con significado;
+- bienvenida de 3 páginas;
+- **logros** definidos en JSON;
+- widget adaptable a 2×1.
+
+El diseño está explicado en [ARQUITECTURA.md](ARQUITECTURA.md#diseño-desde-v07).
+
 ---
 
 ## Minutos de GitHub Actions gastados

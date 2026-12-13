@@ -3,25 +3,26 @@
 ## El mapa
 
 ```
-                         ┌──────────────────────────────┐
-                         │             :app             │  MainActivity, navegación, widget,
-                         │  (lo junta todo y lo arranca)│  recordatorios, Contenedor (DI)
-                         └───────┬───────────────┬──────┘
-                                 │               │
-                 ┌───────────────▼───┐     ┌─────▼────────────────┐
-                 │ :feature:habitos  │     │ :feature:estadisticas│   Pantallas. Una feature
-                 │ lista, editor, VM │     │ detalle e historial  │   NUNCA depende de otra.
-                 └───┬─────────┬─────┘     └─────┬───────┬────────┘
-                     │         │                 │       │
-              ┌──────▼──────┐  │   ┌─────────────▼─┐     │
-              │ :core:data  │  └──►│   :core:ui    │◄────┘           Tema, paleta, textos
-              │ Room, repo  │      │ tema, strings │                 (inglés + español)
-              └──────┬──────┘      └───────────────┘
-                     │
-              ┌──────▼──────────────────────────────┐
-              │ :core:model  (Kotlin puro, sin Android)│  Habito, rachas, calendario,
-              │ reglas + validación de contenido      │  copias, catálogo de contenido
-              └───────────────────────────────────────┘
+                    ┌─────────────────────────────────────────────┐
+                    │                    :app                     │  MainActivity, navegación, widget,
+                    │        (lo junta todo y lo arranca)         │  recordatorios, Contenedor (DI)
+                    └──┬──────────┬─────────────┬──────────┬──────┘
+                       │          │             │          │
+        ┌──────────────▼──┐ ┌─────▼──────────┐ ┌▼────────┐ ┌▼────────────┐
+        │:feature:habitos │ │:feature:       │ │:feature:│ │:feature:    │   Pantallas. Una feature
+        │lista, editor, VM│ │ estadisticas   │ │ logros  │ │ bienvenida  │   NUNCA depende de otra.
+        └──┬───────┬──────┘ └─────┬──────────┘ └┬────────┘ └┬────────────┘
+           │       │              │             │           │
+    ┌──────▼─────┐ │   ┌──────────▼─────────────▼───────────▼┐
+    │ :core:data │ └──►│              :core:ui               │   Tema, tipografía, formas,
+    │ Room, repo,│     │ tema, IconoHabito, movimiento, textos│  vibraciones, textos (en + es)
+    │ ajustes    │     └─────────────────────────────────────┘
+    └──────┬─────┘
+           │
+    ┌──────▼───────────────────────────────────────┐
+    │ :core:model  (Kotlin puro, sin Android)       │  Habito, rachas, calendario, copias,
+    │ reglas + validación de contenido              │  catálogos de sugerencias y de logros
+    └───────────────────────────────────────────────┘
 ```
 
 **La regla de oro:** las flechas solo van hacia abajo. `:core:model` no sabe que existe Android.
@@ -30,11 +31,13 @@ entre sí. Solo `:app` lo ve todo y lo conecta.
 
 | Módulo | Qué hay | Tests |
 |---|---|---|
-| `:core:model` | `Habito` (sumar, rachas, constancia), `Calendario`, `Avisos` (cuándo suena un recordatorio), `Copias` (formato de la copia de seguridad), `Catalogos` (lectura y validación del contenido JSON) | JUnit en la JVM, en segundos |
-| `:core:data` | Base de datos **Room** (tablas `habitos` y `registros`), `RepositorioHabitos` (interfaz) y `RepositorioRoom`, migración desde DataStore | Robolectric + Room en memoria, sin emulador |
-| `:core:ui` | `TemaHabitos`, paleta, emojis, idioma y formato de hora, permiso de notificaciones, **todos los textos** (`values/` en inglés, `values-es/`) | Lint |
+| `:core:model` | `Habito` (sumar, rachas, constancia), `Calendario`, `Avisos` (cuándo suena un recordatorio), `Copias` (formato de la copia de seguridad), `Catalogos` y `Logros` (lectura y validación del contenido JSON) | JUnit en la JVM, en segundos |
+| `:core:data` | Base de datos **Room** (tablas `habitos` y `registros`), `RepositorioHabitos` (interfaz) y `RepositorioRoom`, migración desde DataStore, `Preferencias` (bienvenida vista, logros anunciados) | Robolectric + Room en memoria, sin emulador |
+| `:core:ui` | `TemaHabitos` (colores, Nunito, formas, movimiento), `IconoHabito`, transiciones compartidas, `Vibraciones`, estados de carga, **todos los textos** (`values/` en inglés, `values-es/`) | Lint |
 | `:feature:habitos` | Lista, tarjeta, editor, `HabitosViewModel`, contenido en `assets/catalogo/` | Tests de UI (en `:app`) |
 | `:feature:estadisticas` | Pantalla de detalle: estadísticas, historial de 16 semanas, corregir días. **Sin estado**: recibe el hábito y devuelve eventos | Tests de UI |
+| `:feature:logros` | Pantalla de logros y lectura de `assets/catalogo/logros.json`. Recibe los logros ya evaluados | Tests de UI |
+| `:feature:bienvenida` | Las 3 páginas de la primera vez. Solo devuelve "terminado" | Tests de UI |
 | `:app` | `MainActivity`, navegación (`navegacion/AppHabitos.kt`), widget Glance, alarmas y notificaciones, `Contenedor` | Tests de UI (`androidTest`) |
 | `:baselineprofile` | Generador del Baseline Profile y benchmark de arranque | Macrobenchmark |
 
@@ -93,6 +96,7 @@ que solo apunta lo que pasa.
 El contenido que no es lógica vive en **archivos JSON con un esquema validado**, no en el código:
 
 - `feature/habitos/src/main/assets/catalogo/sugerencias.json`: los hábitos sugeridos con la lista vacía.
+- `feature/logros/src/main/assets/catalogo/logros.json`: los logros (desde la v0.7).
 
 Cada archivo tiene `"esquema": 1`. `Catalogos.leer()` (en `:core:model`) lo valida y devuelve **todos**
 los errores a la vez: ids repetidos o mal formados, falta el nombre en inglés, nombres vacíos o de más
@@ -110,11 +114,24 @@ usa `SharingStarted.Lazily`), no al arrancar la app.
 2. `./gradlew :core:model:test`. `CatalogoTest` valida el archivo real: si algo está mal, dice qué y dónde.
 3. Listo. El CI hace la misma comprobación en cada PR.
 
+### Cómo añadir un logro nuevo (sin tocar código)
+
+```json
+{ "id": "racha_100", "emoji": "💎", "tipo": "racha", "objetivo": 100,
+  "nombre": { "en": "Diamond", "es": "Diamante" },
+  "descripcion": { "en": "Keep a 100-day streak", "es": "Mantén una racha de 100 días" } }
+```
+
+Los `tipo` disponibles son `racha`, `dias_cumplidos`, `habitos`, `dias_perfectos` y `veces`. El motor que los mide
+está en `Logros.valor()` (`:core:model`). `LogrosTest` valida el archivo real: ids, idiomas, longitudes, y que no
+haya dos logros del mismo tipo con el mismo objetivo. Un **tipo** nuevo (por ejemplo "madrugador") sí requiere
+código: un valor más en `TipoLogro`, su cálculo en `Logros.valor()` y un test.
+
 ### Cómo añadir un idioma (por ejemplo, francés)
 
 1. Copia `core/ui/src/main/res/values-es/strings.xml` a `values-fr/strings.xml` y traduce. Lint avisa
    si falta algún texto (`MissingTranslation`).
-2. Añade `"fr": "..."` a los nombres de `sugerencias.json`. Si falta alguno, se usa el inglés.
+2. Añade `"fr": "..."` a los nombres de `sugerencias.json` y de `logros.json`. Si falta alguno, se usa el inglés.
 3. Nada más. `generateLocaleConfig` añade el francés al selector de idioma por app de Android 13+.
 
 ### Cómo añadir una pantalla nueva (una feature)
@@ -123,6 +140,27 @@ usa `SharingStarted.Lazily`), no al arrancar la app.
 2. Inclúyela en `settings.gradle.kts` y añádela como dependencia de `:app`.
 3. Que dependa solo de `:core:*`. Si necesita datos, recibe el repositorio o un ViewModel desde `:app`.
 4. Conéctala en `navegacion/AppHabitos.kt`.
+
+## Diseño (desde v0.7)
+
+Toda la identidad visual vive en `:core:ui`, así que cambiarla es tocar un solo módulo:
+
+| Pieza | Dónde | Decisión |
+|---|---|---|
+| Colores | `Tema.kt` (`EsquemaClaro` / `EsquemaOscuro`) | Verde bosque (constancia) + coral (celebración), fondos cálidos. Fijos, no Material You: una marca se reconoce. |
+| Tipografía | `res/font/nunito.ttf` (variable, OFL) | Redondeada y legible en números. Títulos en ExtraBold y texto en Regular. |
+| Formas | `MaterialShapes` de M3 Expressive | Icono de hábito: galleta → sol al cumplirlo. Logros: "explosión" si está conseguido y trébol si no. |
+| Movimiento | `MotionScheme.expressive()` + muelles propios | Todo rebota un poco. Las transiciones compartidas conectan lista y detalle. |
+| Tacto | `Vibraciones` | Cada acción tiene siempre la misma vibración. |
+| Carga | `CargandoConRetraso` | Solo aparece si tarda más de 0,4 s: sin parpadeos. |
+
+**Accesibilidad**: los iconos decorativos se ocultan a TalkBack (`clearAndSetSemantics`). Las tarjetas de logro se
+leen de una vez ("nombre, descripción, progreso"). Los botones de solo icono llevan descripción, los puntos de la
+bienvenida dicen "Página 2 de 3", y los textos usan `sp`, así que respetan el tamaño de letra del sistema.
+
+**Rendimiento**: las animaciones que dependen del dedo (la bienvenida) leen la posición solo al **dibujar**
+(`graphicsLayer`/`drawBehind`), no al componer. Lint lo vigila (`FrequentlyChangingValue`). El Baseline Profile
+se regeneró para incluir la bienvenida y las formas nuevas.
 
 ## Lo siguiente que haría si la app creciera
 

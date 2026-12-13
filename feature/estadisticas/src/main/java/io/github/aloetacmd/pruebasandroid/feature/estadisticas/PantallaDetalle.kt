@@ -60,7 +60,12 @@ import android.text.format.DateFormat
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.aloetacmd.pruebasandroid.core.ui.R
+import io.github.aloetacmd.pruebasandroid.core.ui.ClavesCompartidas
+import io.github.aloetacmd.pruebasandroid.core.ui.IconoHabito
 import io.github.aloetacmd.pruebasandroid.core.ui.colorHabito
+import io.github.aloetacmd.pruebasandroid.core.ui.compartido
+import io.github.aloetacmd.pruebasandroid.core.ui.Vibraciones
+import io.github.aloetacmd.pruebasandroid.core.ui.vibracion
 import io.github.aloetacmd.pruebasandroid.core.ui.formatoHora
 import io.github.aloetacmd.pruebasandroid.core.ui.idiomaActual
 import java.time.DayOfWeek
@@ -129,7 +134,7 @@ fun PantallaDetalle(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Cabecera(habito, color)
+            Cabecera(habito, hoy, color)
             Estadisticas(habito, hoy)
             Historial(habito, hoy, color, diaElegido, onElegir = { diaElegidoTexto = it.toString() })
             CorregirDia(habito, diaElegido, hoy, color, onSumar)
@@ -138,15 +143,24 @@ fun PantallaDetalle(
 }
 
 @Composable
-private fun Cabecera(habito: Habito, color: Color) {
+private fun Cabecera(habito: Habito, hoy: LocalDate, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.size(72.dp).background(color.copy(alpha = 0.18f), CircleShape),
-        ) { Text(habito.emoji, fontSize = 36.sp) }
+        // Mismo icono y misma clave que en la tarjeta: Compose anima el paso de uno a otro.
+        IconoHabito(
+            emoji = habito.emoji,
+            color = color,
+            progreso = habito.progreso(hoy),
+            cumplido = habito.cumplido(hoy),
+            tamano = 88.dp,
+            modifier = Modifier.compartido(ClavesCompartidas.icono(habito.id)),
+        )
         Spacer(Modifier.width(16.dp))
         Column {
-            Text(habito.nombre, style = MaterialTheme.typography.headlineSmall)
+            Text(
+                habito.nombre,
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.compartido(ClavesCompartidas.nombre(habito.id)),
+            )
             Text(
                 pluralStringResource(R.plurals.meta_veces, habito.meta, habito.meta),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -306,6 +320,7 @@ private fun CorregirDia(
     color: Color,
     onSumar: (LocalDate, Int) -> Unit,
 ) {
+    val vib = vibracion()
     val cuenta = habito.cuenta(dia)
     Card(colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.12f))) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -320,12 +335,12 @@ private fun CorregirDia(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            FilledTonalIconButton(onClick = { onSumar(dia, -1) }, enabled = cuenta > 0) {
+            FilledTonalIconButton(onClick = { Vibraciones.restar(vib); onSumar(dia, -1) }, enabled = cuenta > 0) {
                 Text("−", fontSize = 20.sp)
             }
             Spacer(Modifier.width(8.dp))
             FilledIconButton(
-                onClick = { onSumar(dia, +1) },
+                onClick = { Vibraciones.sumar(vib); onSumar(dia, +1) },
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = color, contentColor = Color.White),
             ) { Text("+", fontSize = 20.sp) }
         }

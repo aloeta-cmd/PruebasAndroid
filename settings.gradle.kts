@@ -24,4 +24,6 @@ include(":core:data")              // base de datos Room + repositorio
 include(":core:ui")                // tema, paleta, textos en inglés/español
 include(":feature:habitos")        // lista, tarjeta y editor de hábitos
 include(":feature:estadisticas")   // pantalla de detalle y estadísticas
+include(":feature:logros")         // logros (definidos en JSON)
+include(":feature:bienvenida")     // bienvenida la primera vez que se abre la app
 include(":baselineprofile") // lección 10: genera el Baseline Profile y mide el arranque

@@ -109,6 +109,8 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":feature:habitos"))
     implementation(project(":feature:estadisticas"))
+    implementation(project(":feature:logros"))
+    implementation(project(":feature:bienvenida"))
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.work.runtime) // ver comentario en libs.versions.toml

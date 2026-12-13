@@ -74,6 +74,22 @@ import io.github.aloetacmd.pruebasandroid.core.model.Copias
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import io.github.aloetacmd.pruebasandroid.core.ui.R
 import io.github.aloetacmd.pruebasandroid.feature.estadisticas.PantallaDetalle
+import io.github.aloetacmd.pruebasandroid.feature.bienvenida.PantallaBienvenida
+import io.github.aloetacmd.pruebasandroid.feature.logros.PantallaLogros
+import io.github.aloetacmd.pruebasandroid.feature.logros.cargarLogros
+import io.github.aloetacmd.pruebasandroid.core.model.Logro
+import io.github.aloetacmd.pruebasandroid.core.model.Logros
+import io.github.aloetacmd.pruebasandroid.core.ui.ConEscenaCompartida
+import io.github.aloetacmd.pruebasandroid.core.ui.EscenaCompartida
+import io.github.aloetacmd.pruebasandroid.core.ui.Vibraciones
+import io.github.aloetacmd.pruebasandroid.core.ui.vibracion
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
 import io.github.aloetacmd.pruebasandroid.feature.habitos.EditorHabito
 import io.github.aloetacmd.pruebasandroid.feature.habitos.HabitosViewModel
 import io.github.aloetacmd.pruebasandroid.feature.habitos.PantallaLista
@@ -88,9 +104,36 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-/** Raíz de la app: decide si se ve la lista o el detalle de un hábito, y muestra los diálogos. */
+/**
+ * Raíz de la app. La primera vez muestra la bienvenida; después, la app.
+ * Mientras se lee la preferencia (unos milisegundos) no se dibuja nada: la ventana ya tiene el color
+ * de fondo de la marca, así que no se nota.
+ */
 @Composable
 fun PantallaHabitos() {
+    val contenedor = LocalContext.current.applicationContext.contenedor
+    val vista by contenedor.preferencias.bienvenidaVista.collectAsStateWithLifecycle(initialValue = null)
+    val corrutinas = rememberCoroutineScope()
+    AnimatedContent(targetState = vista, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "bienvenida") { v ->
+        when (v) {
+            null -> Unit
+            false -> PantallaBienvenida(onTerminar = { corrutinas.launch { contenedor.preferencias.marcarBienvenidaVista() } })
+            true -> AppPrincipal()
+        }
+    }
+}
+
+/** Qué pantalla se ve. Se guarda como texto para sobrevivir a giros y a la muerte del proceso. */
+private sealed interface Destino {
+    data object Lista : Destino
+    data object Logros : Destino
+    data class Detalle(val id: Long) : Destino
+}
+
+/** Lista, detalle o logros, con transiciones compartidas, y los diálogos. */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun AppPrincipal() {
     // El ViewModel recibe sus dependencias del contenedor (inyección manual, ver Contenedor.kt).
     val contextoApp = LocalContext.current.applicationContext
     val vm: HabitosViewModel = viewModel(
@@ -109,6 +152,7 @@ fun PantallaHabitos() {
     }
 
     var detalleId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var verLogros by rememberSaveable { mutableStateOf(false) }
     var creando by rememberSaveable { mutableStateOf(false) }
     var editandoId by rememberSaveable { mutableStateOf<Long?>(null) }
     var acercaDe by rememberSaveable { mutableStateOf(false) }
@@ -146,45 +190,88 @@ fun PantallaHabitos() {
 
     val lista = habitos
     val detalle = lista?.find { it.id == detalleId }
-    // El gesto/botón "atrás" vuelve del detalle a la lista.
-    BackHandler(enabled = detalle != null) { detalleId = null }
+    val destino: Destino = when {
+        detalle != null -> Destino.Detalle(detalle.id)
+        verLogros -> Destino.Logros
+        else -> Destino.Lista
+    }
+    // El gesto/botón "atrás" vuelve a la lista.
+    BackHandler(enabled = destino != Destino.Lista) { detalleId = null; verLogros = false }
 
-    AnimatedContent(
-        targetState = detalle?.id,
-        transitionSpec = {
-            val haciaDetalle = targetState != null
-            (slideInHorizontally { if (haciaDetalle) it / 4 else -it / 4 } + fadeIn()) togetherWith fadeOut()
-        },
-        label = "navegacion",
-    ) { id ->
-        val habito = lista?.find { it.id == id }
-        if (habito == null || lista == null) {
-            PantallaLista(
-                habitos = lista,
-                hoy = hoy,
-                onSumar = { h, delta -> vm.sumar(h.id, hoy, delta) },
-                onAbrir = { detalleId = it.id },
-                onCrear = { creando = true },
-                sugerencias = sugerencias,
-                onSugerencia = vm::crear,
-                onAcercaDe = { acercaDe = true },
-                onExportar = { exportar.launch(Copias.nombreArchivo(hoy)) },
-                // Algunos gestores marcan los .json como text/plain u octet-stream: aceptamos esos también.
-                onImportar = { importar.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
-                avisos = avisos,
-            )
+    // --- Logros: se leen del JSON en segundo plano y se evalúan con los hábitos actuales ---
+    val contenedor = contextoApp.contenedor
+    val catalogoLogros by produceState<List<Logro>?>(null) { value = cargarLogros(contextoApp) }
+    val estadosLogros = remember(catalogoLogros, lista) {
+        val c = catalogoLogros
+        if (c == null || lista == null) null else Logros.evaluar(c, lista)
+    }
+    val anunciados by contenedor.preferencias.logrosAnunciados.collectAsStateWithLifecycle(initialValue = emptySet())
+    val vib = vibracion()
+    // Si hay logros conseguidos que aún no se anunciaron: aviso con opción de verlos.
+    LaunchedEffect(estadosLogros, anunciados) {
+        val nuevos = estadosLogros.orEmpty().filter { it.conseguido && it.logro.id !in anunciados.orEmpty() }
+        if (nuevos.isEmpty()) return@LaunchedEffect
+        contenedor.preferencias.anunciarLogros(nuevos.map { it.logro.id }.toSet())
+        val idioma = recursos.configuration.locales[0].language
+        val texto = if (nuevos.size == 1) {
+            recursos.getString(R.string.logro_nuevo, nuevos.single().logro.nombreEn(idioma))
         } else {
-            val indice = lista.indexOf(habito)
-            PantallaDetalle(
-                habito = habito,
-                hoy = hoy,
-                puedeSubir = indice > 0,
-                puedeBajar = indice < lista.lastIndex,
-                onVolver = { detalleId = null },
-                onEditar = { editandoId = habito.id },
-                onSumar = { dia, delta -> vm.sumar(habito.id, dia, delta) },
-                onMover = { vm.mover(habito.id, it) },
-            )
+            recursos.getQuantityString(R.plurals.logros_nuevos, nuevos.size, nuevos.size)
+        }
+        // OJO: el aviso va en otra corrutina. Al guardar "ya anunciado" cambia `anunciados`, que es
+        // la clave de este efecto: Compose lo cancela y relanza, y se llevaría el aviso por delante.
+        corrutinas.launch {
+            Vibraciones.cumplir(vib)
+            val r = avisos.showSnackbar(texto, actionLabel = recursos.getString(R.string.ver), withDismissAction = true)
+            if (r == SnackbarResult.ActionPerformed) { detalleId = null; verLogros = true }
+        }
+    }
+
+    // SharedTransitionLayout es el "escenario" donde el icono puede volar de una pantalla a otra.
+    SharedTransitionLayout {
+        AnimatedContent(
+            targetState = destino,
+            transitionSpec = {
+                val haciaDentro = targetState != Destino.Lista
+                (slideInHorizontally { if (haciaDentro) it / 5 else -it / 5 } + fadeIn()) togetherWith
+                    (slideOutHorizontally { if (haciaDentro) -it / 8 else it / 8 } + fadeOut())
+            },
+            label = "navegacion",
+        ) { d ->
+            ConEscenaCompartida(EscenaCompartida(this@SharedTransitionLayout, this@AnimatedContent)) {
+                val habito = (d as? Destino.Detalle)?.let { dd -> lista?.find { it.id == dd.id } }
+                when {
+                    d == Destino.Logros -> PantallaLogros(estados = estadosLogros, onVolver = { verLogros = false })
+                    habito != null && lista != null -> {
+                        val indice = lista.indexOf(habito)
+                        PantallaDetalle(
+                            habito = habito,
+                            hoy = hoy,
+                            puedeSubir = indice > 0,
+                            puedeBajar = indice < lista.lastIndex,
+                            onVolver = { detalleId = null },
+                            onEditar = { editandoId = habito.id },
+                            onSumar = { dia, delta -> vm.sumar(habito.id, dia, delta) },
+                            onMover = { vm.mover(habito.id, it) },
+                        )
+                    }
+                    else -> PantallaLista(
+                        habitos = lista,
+                        hoy = hoy,
+                        onSumar = { h, delta -> vm.sumar(h.id, hoy, delta) },
+                        onAbrir = { detalleId = it.id },
+                        onCrear = { creando = true },
+                        sugerencias = sugerencias,
+                        onSugerencia = vm::crear,
+                        onAcercaDe = { acercaDe = true },
+                        onLogros = { verLogros = true },
+                        onExportar = { exportar.launch(Copias.nombreArchivo(hoy)) },
+                        // Algunos gestores marcan los .json como text/plain u octet-stream: aceptamos esos también.
+                        onImportar = { importar.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+                        avisos = avisos,
+                    )
+                }
+            }
         }
     }
 

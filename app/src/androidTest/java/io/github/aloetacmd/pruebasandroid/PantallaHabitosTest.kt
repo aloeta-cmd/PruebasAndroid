@@ -2,7 +2,12 @@ package io.github.aloetacmd.pruebasandroid
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.isRoot
+import android.util.Log
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -21,6 +26,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import java.time.LocalDate
 
@@ -30,11 +37,23 @@ import java.time.LocalDate
  */
 @RunWith(AndroidJUnit4::class)
 class PantallaHabitosTest {
-    @get:Rule
-    val app = createAndroidComposeRule<MainActivity>()
-
     private val contexto: Context = ApplicationProvider.getApplicationContext()
     private val repo = contexto.contenedor.repositorio
+    private val preferencias = contexto.contenedor.preferencias
+
+    val app = createAndroidComposeRule<MainActivity>()
+
+    /**
+     * Antes de abrir la app: bienvenida ya vista y logros ya anunciados, para que cada test vea
+     * directamente la lista. RuleChain asegura el orden (primero esto, luego abrir la actividad).
+     */
+    @get:Rule
+    val reglas: RuleChain = RuleChain.outerRule(object : ExternalResource() {
+        override fun before() = runBlocking {
+            preferencias.marcarBienvenidaVista(true)
+            preferencias.anunciarLogros(setOf("primer_paso", "racha_3", "perfecto_1"))
+        }
+    }).around(app)
 
     /** Los textos se buscan por su recurso: así el test pasa con el emulador en inglés o en español. */
     private fun texto(@StringRes id: Int, vararg args: Any): String = app.activity.getString(id, *args)
@@ -51,8 +70,19 @@ class PantallaHabitosTest {
      * Sin esto el test fallaría "a veces" (un test inestable o *flaky*).
      */
     private fun esperarTexto(texto: String, substring: Boolean = false) {
-        app.waitUntil(timeoutMillis = 5_000) {
-            runCatching { app.onNodeWithText(texto, substring = substring).assertIsDisplayed() }.isSuccess
+        try {
+            app.waitUntil(timeoutMillis = 5_000) {
+                runCatching { app.onNodeWithText(texto, substring = substring).assertIsDisplayed() }.isSuccess
+            }
+        } catch (e: ComposeTimeoutException) {
+            // Si falla, deja en el log (logcat, etiqueta "ARBOL") lo que SÍ había en pantalla.
+            // (puede haber varias "raíces": la app, un panel inferior, un aviso...)
+            val nodos = app.onAllNodes(isRoot().not(), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
+            for (n in nodos) {
+                val textos = n.config.getOrNull(SemanticsProperties.Text)?.joinToString() ?: continue
+                Log.i("ARBOL", "raíz ${n.root?.hashCode()} · \"$textos\" en ${n.boundsInRoot}")
+            }
+            throw AssertionError("No apareció \"$texto\" en 5 s (ver el árbol en logcat: ARBOL)", e)
         }
     }
 
@@ -73,6 +103,8 @@ class PantallaHabitosTest {
         app.onNodeWithTag("guardar").assertIsNotEnabled()
         app.onNodeWithTag("nombre").performTextInput("Estirar")
         app.onNodeWithTag("guardar").assertIsEnabled().performClick()
+        // Deja que Compose procese el toque y cierre el panel antes de buscar en la lista.
+        app.waitForIdle()
 
         esperarTexto("Estirar")
         esperarTexto(texto(R.string.resumen_cumplidos, 0, 1))
@@ -102,5 +134,27 @@ class PantallaHabitosTest {
         // "3 días" sale dos veces: en la racha actual y en la mejor racha.
         val tresDias = app.activity.resources.getQuantityString(R.plurals.dias, 3, 3)
         app.onAllNodesWithText(tresDias).assertCountEquals(2)
+    }
+
+    @Test
+    fun laBienvenidaSeMuestraLaPrimeraVezYSePuedeSaltar() {
+        runBlocking { preferencias.marcarBienvenidaVista(false) }
+        esperarTexto(texto(R.string.bienvenida_1_titulo))
+        app.onNodeWithText(texto(R.string.bienvenida_siguiente)).performClick()
+        esperarTexto(texto(R.string.bienvenida_2_titulo))
+        app.onNodeWithText(texto(R.string.bienvenida_saltar)).performClick()
+        esperarTexto(texto(R.string.vacio_titulo))
+    }
+
+    @Test
+    fun losLogrosMuestranElProgreso() {
+        val hoy = LocalDate.now()
+        val habito = (0L..2L).fold(Habito(id = 1, nombre = "Leer")) { h, atras -> h.sumar(hoy.minusDays(atras)) }
+        guardar(listOf(habito))
+        esperarTexto("Leer")
+
+        app.onNodeWithContentDescription(texto(R.string.logros_titulo)).performClick()
+        // Racha de 3 días: "primer paso", "calentando" y "día perfecto" conseguidos.
+        esperarTexto(texto(R.string.logros_resumen, 3, 12))
     }
 }
