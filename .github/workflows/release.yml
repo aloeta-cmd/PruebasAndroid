@@ -43,13 +43,14 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
 
-      - name: Tests y APK release firmado
+      # assembleRelease = APK (se instala directo); bundleRelease = AAB (lo que pide Google Play)
+      - name: Tests, APK y AAB release firmados
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew testDebugUnitTest assembleRelease -PversionName=${{ steps.version.outputs.name }}
+        run: ./gradlew testDebugUnitTest assembleRelease bundleRelease -PversionName=${{ steps.version.outputs.name }}
 
       - name: Comprobar la firma
         run: |
@@ -57,13 +58,17 @@ jobs:
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
           "$APKSIGNER" verify --print-certs "$APK"
           mv "$APK" "PruebasAndroid-$GITHUB_REF_NAME.apk"
+          # El AAB se firma igual (formato JAR); jarsigner comprueba la firma.
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$AAB" | grep "jar verified"   # falla si no está firmado
+          mv "$AAB" "PruebasAndroid-$GITHUB_REF_NAME.aab"
 
       # gh viene instalado en la máquina; --generate-notes escribe las notas a partir de los commits/PRs.
       - name: Publicar la GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "PruebasAndroid-$GITHUB_REF_NAME.apk" \
+          gh release create "$GITHUB_REF_NAME" "PruebasAndroid-$GITHUB_REF_NAME.apk" "PruebasAndroid-$GITHUB_REF_NAME.aab" \
             --title "Contador $GITHUB_REF_NAME" --generate-notes
 
       - name: Borrar el keystore
