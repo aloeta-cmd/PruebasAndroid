@@ -34,18 +34,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.aloetacmd.pruebasandroid.R
 import io.github.aloetacmd.pruebasandroid.datos.Habito
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
-
-private val ES: Locale = Locale.forLanguageTag("es")
 
 /** Tarjeta de un hábito en la lista principal. */
 @Composable
@@ -111,11 +110,17 @@ fun TarjetaHabito(
                 ) {
                     Icon(
                         if (cumplido && habito.meta == 1) Icons.Default.Check else Icons.Default.Add,
-                        contentDescription = if (cumplido && habito.meta == 1) "Desmarcar" else "Sumar uno",
+                        contentDescription = stringResource(
+                            if (cumplido && habito.meta == 1) R.string.desmarcar else R.string.sumar_uno,
+                        ),
                     )
                 }
                 if (habito.meta > 1 && cuenta > 0) {
-                    FilledTonalIconButton(onClick = onRestar, modifier = Modifier.size(36.dp)) {
+                    val restar = stringResource(R.string.restar_uno)
+                    FilledTonalIconButton(
+                        onClick = onRestar,
+                        modifier = Modifier.size(36.dp).semantics { contentDescription = restar },
+                    ) {
                         Text("−", fontSize = 18.sp)
                     }
                 }
@@ -124,15 +129,17 @@ fun TarjetaHabito(
     }
 }
 
+@Composable
 private fun textoDelDia(habito: Habito, cuenta: Int, cumplido: Boolean): String = when {
-    habito.meta == 1 -> if (cumplido) "Hecho hoy" else "Pendiente hoy"
-    cumplido -> "$cuenta de ${habito.meta} ✓"
-    else -> "$cuenta de ${habito.meta} hoy"
+    habito.meta == 1 -> stringResource(if (cumplido) R.string.hecho_hoy else R.string.pendiente_hoy)
+    cumplido -> stringResource(R.string.cuenta_de_meta, cuenta, habito.meta) + " ✓"
+    else -> stringResource(R.string.cuenta_hoy, cuenta, habito.meta)
 }
 
 /** Siete puntos (de hace 6 días a hoy): lleno = cumplido, tenue = empezado, borde = nada. */
 @Composable
 private fun UltimosSieteDias(habito: Habito, hoy: LocalDate, color: Color) {
+    val idioma = idiomaActual()
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         for (atras in 6 downTo 0) {
             val dia = hoy.minusDays(atras.toLong())
@@ -141,13 +148,14 @@ private fun UltimosSieteDias(habito: Habito, hoy: LocalDate, color: Color) {
                 habito.cuenta(dia) > 0 -> color.copy(alpha = 0.35f)
                 else -> Color.Transparent
             }
-            val inicial = dia.dayOfWeek.getDisplayName(TextStyle.NARROW, ES).uppercase(ES)
+            val inicial = dia.dayOfWeek.getDisplayName(TextStyle.NARROW, idioma).uppercase(idioma)
+            val descripcion = stringResource(
+                if (habito.cumplido(dia)) R.string.dia_cumplido else R.string.dia_no_cumplido,
+                dia.dayOfWeek.getDisplayName(TextStyle.FULL, idioma),
+            )
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.semantics {
-                    contentDescription = "${dia.dayOfWeek.getDisplayName(TextStyle.FULL, ES)}: " +
-                        if (habito.cumplido(dia)) "cumplido" else "no cumplido"
-                },
+                modifier = Modifier.semantics { contentDescription = descripcion },
             ) {
                 Box(
                     Modifier

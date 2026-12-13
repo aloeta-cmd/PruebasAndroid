@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Mostrar notificaciones (en Android 13+ se pide al usuario la primera vez). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Saber que el teléfono se reinició, para volver a programar los recordatorios. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -15,6 +20,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Recordatorios: la alarma de cada hábito y el botón de la notificación (solo los usa la app). -->
+        <receiver android:name=".recordatorios.ReceptorRecordatorio" android:exported="false" />
+        <receiver android:name=".recordatorios.ReceptorAccion" android:exported="false" />
+        <!-- Reprogramar al reiniciar, al actualizar la app o al cambiar la hora. -->
+        <receiver android:name=".recordatorios.ReceptorArranque" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Widget de pantalla de inicio (Glance) -->
         <receiver

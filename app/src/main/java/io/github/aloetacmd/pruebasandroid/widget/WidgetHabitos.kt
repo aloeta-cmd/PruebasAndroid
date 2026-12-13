@@ -45,6 +45,7 @@ import io.github.aloetacmd.pruebasandroid.datos.Habito
 import io.github.aloetacmd.pruebasandroid.datos.ListaHabitos
 import io.github.aloetacmd.pruebasandroid.datos.RepositorioHabitos
 import java.time.LocalDate
+import androidx.glance.LocalContext
 
 /**
  * Widget de pantalla de inicio hecho con Glance ("Compose para widgets").
@@ -94,18 +95,19 @@ private fun Contenido(habitos: List<Habito>?, hoy: LocalDate) {
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         val (hechos, total) = Calendario.resumen(habitos.orEmpty(), hoy)
+        val context = LocalContext.current
         Row(
             GlanceModifier.fillMaxWidth().clickable(abrirApp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Hoy",
+                context.getString(R.string.hoy),
                 style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface),
                 modifier = GlanceModifier.defaultWeight(),
             )
             if (total > 0) {
                 Text(
-                    if (hechos == total) "¡Todo hecho! 🎉" else "$hechos de $total",
+                    if (hechos == total) context.getString(R.string.todo_hecho_hoy) else context.getString(R.string.cuenta_de_meta, hechos, total),
                     style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = GlanceTheme.colors.primary),
                 )
             }
@@ -114,7 +116,7 @@ private fun Contenido(habitos: List<Habito>?, hoy: LocalDate) {
         when {
             habitos == null -> Unit
             habitos.isEmpty() -> Text(
-                "Toca aquí para crear tu primer hábito",
+                context.getString(R.string.widget_vacio),
                 style = TextStyle(fontSize = 14.sp, color = GlanceTheme.colors.onSurfaceVariant),
                 modifier = GlanceModifier.clickable(abrirApp),
             )
@@ -129,6 +131,7 @@ private fun Contenido(habitos: List<Habito>?, hoy: LocalDate) {
 private fun Fila(habito: Habito, hoy: LocalDate) {
     val cumplido = habito.cumplido(hoy)
     val cuenta = habito.cuenta(hoy)
+    val context = LocalContext.current
     Row(
         GlanceModifier.fillMaxWidth().padding(vertical = 4.dp).clickable(actionStartActivity<MainActivity>()),
         verticalAlignment = Alignment.CenterVertically,
@@ -143,9 +146,9 @@ private fun Fila(habito: Habito, hoy: LocalDate) {
             )
             Text(
                 when {
-                    habito.meta == 1 -> if (cumplido) "Hecho ✓" else "Pendiente"
-                    cumplido -> "$cuenta de ${habito.meta} ✓"
-                    else -> "$cuenta de ${habito.meta}"
+                    habito.meta == 1 -> context.getString(if (cumplido) R.string.widget_hecho else R.string.widget_pendiente)
+                    cumplido -> context.getString(R.string.cuenta_de_meta, cuenta, habito.meta) + " ✓"
+                    else -> context.getString(R.string.cuenta_de_meta, cuenta, habito.meta)
                 },
                 style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant),
             )
@@ -154,7 +157,10 @@ private fun Fila(habito: Habito, hoy: LocalDate) {
             imageProvider = ImageProvider(
                 if (cumplido && habito.meta == 1) R.drawable.ic_widget_hecho else R.drawable.ic_widget_sumar,
             ),
-            contentDescription = if (cumplido && habito.meta == 1) "Desmarcar ${habito.nombre}" else "Sumar uno a ${habito.nombre}",
+            contentDescription = context.getString(
+                if (cumplido && habito.meta == 1) R.string.desmarcar_a else R.string.sumar_a,
+                habito.nombre,
+            ),
             onClick = actionRunCallback<SumarDesdeWidget>(actionParametersOf(SumarDesdeWidget.ClaveId to habito.id)),
             backgroundColor = if (cumplido) GlanceTheme.colors.primary else GlanceTheme.colors.secondaryContainer,
             contentColor = if (cumplido) GlanceTheme.colors.onPrimary else GlanceTheme.colors.onSecondaryContainer,

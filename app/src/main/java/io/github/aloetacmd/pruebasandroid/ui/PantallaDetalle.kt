@@ -56,9 +56,14 @@ import io.github.aloetacmd.pruebasandroid.datos.Calendario
 import io.github.aloetacmd.pruebasandroid.datos.Habito
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import android.text.format.DateFormat
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import io.github.aloetacmd.pruebasandroid.R
+import java.time.DayOfWeek
+import java.time.format.TextStyle
 import java.util.Locale
 
-private val ES: Locale = Locale.forLanguageTag("es")
 private const val SEMANAS_HISTORIAL = 16
 
 /** Estadísticas e historial de un hábito; permite corregir días pasados. */
@@ -86,24 +91,24 @@ fun PantallaDetalle(
                 title = { Text(habito.nombre, maxLines = 1) },
                 navigationIcon = {
                     IconButton(onClick = onVolver) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.volver))
                     }
                 },
                 actions = {
-                    IconButton(onClick = onEditar) { Icon(Icons.Default.Edit, contentDescription = "Editar") }
+                    IconButton(onClick = onEditar) { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.editar)) }
                     Box {
                         IconButton(onClick = { menu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "Más opciones")
+                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.mas_opciones))
                         }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(
-                                text = { Text("Subir en la lista") },
+                                text = { Text(stringResource(R.string.subir)) },
                                 leadingIcon = { Icon(Icons.Default.KeyboardArrowUp, null) },
                                 enabled = puedeSubir,
                                 onClick = { onMover(-1); menu = false },
                             )
                             DropdownMenuItem(
-                                text = { Text("Bajar en la lista") },
+                                text = { Text(stringResource(R.string.bajar)) },
                                 leadingIcon = { Icon(Icons.Default.KeyboardArrowDown, null) },
                                 enabled = puedeBajar,
                                 onClick = { onMover(+1); menu = false },
@@ -140,9 +145,16 @@ private fun Cabecera(habito: Habito, color: Color) {
         Column {
             Text(habito.nombre, style = MaterialTheme.typography.headlineSmall)
             Text(
-                if (habito.meta == 1) "Meta: una vez al día" else "Meta: ${habito.meta} veces al día",
+                pluralStringResource(R.plurals.meta_veces, habito.meta, habito.meta),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            habito.horaRecordatorio()?.let { hora ->
+                Text(
+                    stringResource(R.string.recordatorio_a, formatoHora(hora, idiomaActual())),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -153,17 +165,23 @@ private fun Estadisticas(habito: Habito, hoy: LocalDate) {
     val mejor = habito.mejorRacha()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Dato("🔥", "Racha actual", dias(racha), Modifier.weight(1f))
-            Dato("🏆", "Mejor racha", dias(mejor), Modifier.weight(1f))
+            Dato("🔥", stringResource(R.string.racha_actual), dias(racha), Modifier.weight(1f))
+            Dato("🏆", stringResource(R.string.mejor_racha), dias(mejor), Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Dato("✅", "Días cumplidos", "${habito.diasCumplidos().size}", Modifier.weight(1f))
-            Dato("📈", "Últimos 30 días", "${(habito.constancia(hoy, 30) * 100).toInt()} %", Modifier.weight(1f))
+            Dato("✅", stringResource(R.string.dias_cumplidos), "${habito.diasCumplidos().size}", Modifier.weight(1f))
+            Dato(
+                "📈",
+                stringResource(R.string.ultimos_30),
+                stringResource(R.string.porcentaje, (habito.constancia(hoy, 30) * 100).toInt()),
+                Modifier.weight(1f),
+            )
         }
     }
 }
 
-private fun dias(n: Int) = if (n == 1) "1 día" else "$n días"
+@Composable
+private fun dias(n: Int) = pluralStringResource(R.plurals.dias, n, n)
 
 @Composable
 private fun Dato(emoji: String, etiqueta: String, valor: String, modifier: Modifier = Modifier) {
@@ -191,9 +209,9 @@ private fun Historial(
     val vacio = MaterialTheme.colorScheme.surfaceVariant
     OutlinedCard {
         Column(Modifier.padding(16.dp)) {
-            Text("Historial", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.historial), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Últimas $SEMANAS_HISTORIAL semanas · toca un día para corregirlo",
+                pluralStringResource(R.plurals.historial_sub, SEMANAS_HISTORIAL, SEMANAS_HISTORIAL),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -201,7 +219,11 @@ private fun Historial(
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 // Columna de letras de los días
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.weight(1f)) {
-                    listOf("L", "", "X", "", "V", "", "D").forEach { letra ->
+                    // Solo lunes, miércoles, viernes y domingo, para no saturar (L X V D / M W F S).
+                    val idioma = idiomaActual()
+                    DayOfWeek.entries.map {
+                        if (it.value % 2 == 1) it.getDisplayName(TextStyle.NARROW, idioma).uppercase(idioma) else ""
+                    }.forEach { letra ->
                         Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
                             Text(letra, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -217,7 +239,7 @@ private fun Historial(
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.End)) {
-                Text("Menos ", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.menos) + " ", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 listOf(0f, 0.33f, 0.66f, 1f).forEach { p ->
                     Box(
                         Modifier
@@ -226,7 +248,7 @@ private fun Historial(
                             .background(colorCelda(p, color, vacio), RoundedCornerShape(2.dp)),
                     )
                 }
-                Text(" Más", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(" " + stringResource(R.string.mas), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -246,6 +268,7 @@ private fun Celda(
     onElegir: (LocalDate) -> Unit,
 ) {
     val forma = RoundedCornerShape(3.dp)
+    val idioma = idiomaActual()
     val base = Modifier.fillMaxWidth().aspectRatio(1f)
     if (dia == null) {
         Spacer(base) // día futuro
@@ -256,17 +279,20 @@ private fun Celda(
         esHoy -> color
         else -> Color.Transparent
     }
+    val descripcion = stringResource(R.string.dia_cuenta, formatoDia(dia, idioma), habito.cuenta(dia), habito.meta)
     Box(
         base
             .background(colorCelda(habito.progreso(dia), color, vacio), forma)
             .border(if (elegido) 2.dp else 1.dp, borde, forma)
             .clickable { onElegir(dia) }
-            .semantics { contentDescription = "${formatoDia(dia)}: ${habito.cuenta(dia)} de ${habito.meta}" },
+            .semantics { contentDescription = descripcion },
     )
 }
 
-private fun formatoDia(dia: LocalDate): String =
-    dia.format(DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", ES)).replaceFirstChar { it.uppercase() }
+/** "Domingo, 13 de diciembre" / "Sunday, December 13", según el idioma. */
+private fun formatoDia(dia: LocalDate, idioma: Locale): String =
+    dia.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(idioma, "EEEEdMMMM"), idioma))
+        .replaceFirstChar { it.uppercase(idioma) }
 
 /** Permite sumar o restar en el día elegido (útil si se olvidó marcar ayer). */
 @Composable
@@ -282,11 +308,11 @@ private fun CorregirDia(
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (dia == hoy) "Hoy" else formatoDia(dia),
+                    if (dia == hoy) stringResource(R.string.hoy) else formatoDia(dia, idiomaActual()),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
-                    "$cuenta de ${habito.meta}" + if (habito.cumplido(dia)) " ✓" else "",
+                    stringResource(R.string.cuenta_de_meta, cuenta, habito.meta) + if (habito.cumplido(dia)) " ✓" else "",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
