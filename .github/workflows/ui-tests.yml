@@ -28,6 +28,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # La máquina de GitHub trae muchas herramientas preinstaladas y solo quedaban ~3,5 GB libres;
+      # el emulador necesita ~7,4 GB para su "almacenamiento interno". Borramos lo que no usamos.
+      - name: Liberar espacio en disco
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL \
+                      /usr/local/share/boost /usr/share/swift /usr/local/lib/node_modules /usr/local/share/powershell
+          df -h / | tail -1
+
       - name: Descargar el código
         uses: actions/checkout@v7
 
@@ -60,7 +69,7 @@ jobs:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: avd-${{ env.API_LEVEL }}-atd-2g
+          key: avd-${{ env.API_LEVEL }}-atd-v3
 
       - name: Crear el emulador y su foto (solo la primera vez)
         if: steps.avd-cache.outputs.cache-hit != 'true'
@@ -69,8 +78,8 @@ jobs:
           api-level: ${{ env.API_LEVEL }}
           target: aosp_atd       # imagen "Automated Test Device": sin apps de Google, pensada para tests
           arch: x86_64
-          # Por defecto el emulador reserva 7 GB de "almacenamiento interno" y la máquina de GitHub solo
-          # tenía 3,5 GB libres → no arrancaba ("Not enough space to create userdata partition").
+          # Pedimos 2 GB de almacenamiento interno (de sobra para esta app). Ojo: esta versión del emulador
+          # igualmente exige ~7,4 GB libres al crearlo; por eso también está el paso "Liberar espacio".
           disk-size: 2048M
           # Si no arranca en 5 min, algo va mal: mejor fallar pronto que gastar minutos esperando.
           emulator-boot-timeout: 300
