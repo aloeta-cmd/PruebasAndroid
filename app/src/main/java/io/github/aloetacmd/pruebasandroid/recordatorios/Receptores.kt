@@ -3,11 +3,9 @@ package io.github.aloetacmd.pruebasandroid.recordatorios
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import io.github.aloetacmd.pruebasandroid.datos.ListaHabitos
-import io.github.aloetacmd.pruebasandroid.datos.RepositorioHabitos
+import io.github.aloetacmd.pruebasandroid.contenedor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -32,7 +30,7 @@ class ReceptorRecordatorio : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val id = intent.getLongExtra(Alarmas.EXTRA_ID, -1)
         enSegundoPlano {
-            val habito = RepositorioHabitos(context).habitos.first().find { it.id == id } ?: return@enSegundoPlano
+            val habito = context.contenedor.repositorio.todos().find { it.id == id } ?: return@enSegundoPlano
             if (habito.horaRecordatorio() == null) return@enSegundoPlano
             val hoy = LocalDate.now()
             if (!habito.cumplido(hoy)) Notificaciones.mostrar(context, habito, hoy)
@@ -48,9 +46,9 @@ class ReceptorAccion : BroadcastReceiver() {
         val id = intent.getLongExtra(Alarmas.EXTRA_ID, -1)
         enSegundoPlano {
             val hoy = LocalDate.now()
-            val repo = RepositorioHabitos(context)
-            repo.actualizar { lista -> ListaHabitos.modificar(lista, id) { it.sumar(hoy) } }
-            val habito = repo.habitos.first().find { it.id == id }
+            val repo = context.contenedor.repositorio
+            repo.sumar(id, hoy, +1)
+            val habito = repo.todos().find { it.id == id }
             if (habito == null || habito.cumplido(hoy)) {
                 Notificaciones.quitar(context, id)
             } else {
@@ -70,6 +68,6 @@ class ReceptorArranque : BroadcastReceiver() {
             Intent.ACTION_TIMEZONE_CHANGED,
         )
         if (intent.action !in acciones) return
-        enSegundoPlano { Alarmas.programarTodos(context, RepositorioHabitos(context).habitos.first()) }
+        enSegundoPlano { Alarmas.programarTodos(context, context.contenedor.repositorio.todos()) }
     }
 }

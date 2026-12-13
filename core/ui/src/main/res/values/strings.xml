@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default texts (English). Spanish ones are in values-es/strings.xml. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Habits</string>
+    <string name="mis_habitos">My habits</string>
+    <string name="nuevo_habito">New habit</string>
+    <string name="acerca_de">About</string>
+    <string name="mas_opciones">More options</string>
+    <string name="cerrar">Close</string>
+    <string name="cancelar">Cancel</string>
+    <string name="guardar">Save</string>
+    <string name="aceptar">OK</string>
+    <string name="borrar">Delete</string>
+    <string name="volver">Back</string>
+    <string name="editar">Edit</string>
+
+    <!-- Lista -->
+    <string name="todo_hecho_hoy">All done today! 🎉</string>
+    <string name="resumen_cumplidos" tools:ignore="PluralsCandidate">%1$d of %2$d done</string>
+    <string name="vacio_titulo">Start a habit</string>
+    <string name="vacio_texto">Check off what you do each day and watch your streak grow. Try one of these:</string>
+    <string name="acerca_texto">Version %1$s (code %2$d)\nCommit %3$s\n\nMade with Kotlin and Jetpack Compose. Built, signed and published with GitHub Actions.</string>
+
+    <!-- Tarjeta -->
+    <string name="hecho_hoy">Done today</string>
+    <string name="pendiente_hoy">Not yet today</string>
+    <string name="cuenta_hoy" tools:ignore="PluralsCandidate">%1$d of %2$d today</string>
+    <string name="cuenta_de_meta">%1$d of %2$d</string>
+    <string name="sumar_uno">Add one</string>
+    <string name="restar_uno">Remove one</string>
+    <string name="desmarcar">Uncheck</string>
+    <string name="dia_cumplido">%1$s: done</string>
+    <string name="dia_no_cumplido">%1$s: not done</string>
+
+    <!-- Editor -->
+    <string name="editar_habito">Edit habit</string>
+    <string name="nombre">Name</string>
+    <string name="nombre_ejemplo">E.g. Drink water</string>
+    <string name="icono">Icon</string>
+    <string name="color">Color</string>
+    <string name="color_n">Color %1$d</string>
+    <string name="veces_al_dia">Times per day</string>
+    <plurals name="veces">
+        <item quantity="one">once</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <string name="borrar_habito">Delete habit</string>
+    <string name="borrar_titulo">Delete “%1$s”?</string>
+    <string name="borrar_texto">All its history will be lost. This can’t be undone.</string>
+    <string name="recordatorio">Daily reminder</string>
+    <string name="recordatorio_hora">Notify me at %1$s</string>
+    <string name="elegir_hora">Choose a time</string>
+    <string name="permiso_denegado">Notifications are turned off for this app, so the reminder won’t show.</string>
+    <string name="abrir_ajustes">Open settings</string>
+
+    <!-- Detalle -->
+    <string name="subir">Move up</string>
+    <string name="bajar">Move down</string>
+    <plurals name="meta_veces">
+        <item quantity="one">Goal: once a day</item>
+        <item quantity="other">Goal: %d times a day</item>
+    </plurals>
+    <string name="recordatorio_a">🔔 Reminder at %1$s</string>
+    <string name="racha_actual">Current streak</string>
+    <string name="mejor_racha">Best streak</string>
+    <string name="dias_cumplidos">Days done</string>
+    <string name="ultimos_30">Last 30 days</string>
+    <plurals name="dias">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="porcentaje">%1$d%%</string>
+    <string name="historial">History</string>
+    <plurals name="historial_sub">
+        <item quantity="one">Last week · tap a day to fix it</item>
+        <item quantity="other">Last %d weeks · tap a day to fix it</item>
+    </plurals>
+    <string name="menos">Less</string>
+    <string name="mas">More</string>
+    <string name="hoy">Today</string>
+    <string name="dia_cuenta">%1$s: %2$d of %3$d</string>
+
+    <!-- Copia de seguridad -->
+    <string name="exportar">Export backup</string>
+    <string name="importar">Import backup</string>
+    <string name="copia_guardada">Backup saved</string>
+    <string name="copia_error_guardar">Couldn’t save the backup</string>
+    <string name="copia_invalida">That file isn’t a valid Habits backup</string>
+    <string name="copia_version_nueva">That backup comes from a newer version of the app. Update the app first.</string>
+    <string name="importar_titulo">Import backup?</string>
+    <string name="importar_texto">Your current habits (%1$d) will be replaced by the ones in the file (%2$d).</string>
+    <string name="importar_reemplazar">Replace</string>
+    <string name="importar_ok">Backup imported</string>
+
+    <!-- Notificaciones -->
+    <string name="canal_recordatorios">Reminders</string>
+    <string name="canal_recordatorios_desc">A daily reminder for each habit that has one</string>
+    <string name="notif_pendiente">You haven’t checked it off today yet</string>
+    <string name="notif_progreso">%1$d of %2$d so far today</string>
+    <string name="notif_marcar">Done</string>
+    <string name="notif_sumar">+1</string>
+
+    <!-- Widget -->
+    <string name="widget_descripcion">Check off today’s habits without opening the app</string>
+    <string name="widget_vacio">Tap here to create your first habit</string>
+    <string name="widget_hecho">Done ✓</string>
+    <string name="widget_pendiente">Not yet</string>
+    <string name="sumar_a">Add one to %1$s</string>
+    <string name="desmarcar_a">Uncheck %1$s</string>
+</resources>

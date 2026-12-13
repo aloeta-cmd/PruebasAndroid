@@ -40,10 +40,10 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import io.github.aloetacmd.pruebasandroid.MainActivity
 import io.github.aloetacmd.pruebasandroid.R
-import io.github.aloetacmd.pruebasandroid.datos.Calendario
-import io.github.aloetacmd.pruebasandroid.datos.Habito
-import io.github.aloetacmd.pruebasandroid.datos.ListaHabitos
-import io.github.aloetacmd.pruebasandroid.datos.RepositorioHabitos
+import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
+import io.github.aloetacmd.pruebasandroid.contenedor
+import io.github.aloetacmd.pruebasandroid.core.model.Calendario
+import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import java.time.LocalDate
 import androidx.glance.LocalContext
 
@@ -54,7 +54,7 @@ import androidx.glance.LocalContext
  */
 class WidgetHabitos : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val repo = RepositorioHabitos(context)
+        val repo = context.contenedor.repositorio
         provideContent {
             val habitos by repo.habitos.collectAsState(initial = null)
             GlanceTheme { Contenido(habitos, LocalDate.now()) }
@@ -72,10 +72,8 @@ class SumarDesdeWidget : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val id = parameters[ClaveId] ?: return
         val hoy = LocalDate.now()
-        RepositorioHabitos(context).actualizar { lista ->
-            // Con meta 1 el botón funciona como casilla (marca/desmarca), igual que en la app.
-            ListaHabitos.modificar(lista, id) { h -> h.sumar(hoy, if (h.meta == 1 && h.cumplido(hoy)) -1 else +1) }
-        }
+        // Con meta 1 el botón funciona como casilla (marca/desmarca), igual que en la app.
+        context.contenedor.repositorio.alternarOSumar(id, hoy)
     }
 
     companion object {
@@ -101,13 +99,13 @@ private fun Contenido(habitos: List<Habito>?, hoy: LocalDate) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                context.getString(R.string.hoy),
+                context.getString(RUi.string.hoy),
                 style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface),
                 modifier = GlanceModifier.defaultWeight(),
             )
             if (total > 0) {
                 Text(
-                    if (hechos == total) context.getString(R.string.todo_hecho_hoy) else context.getString(R.string.cuenta_de_meta, hechos, total),
+                    if (hechos == total) context.getString(RUi.string.todo_hecho_hoy) else context.getString(RUi.string.cuenta_de_meta, hechos, total),
                     style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = GlanceTheme.colors.primary),
                 )
             }
@@ -116,7 +114,7 @@ private fun Contenido(habitos: List<Habito>?, hoy: LocalDate) {
         when {
             habitos == null -> Unit
             habitos.isEmpty() -> Text(
-                context.getString(R.string.widget_vacio),
+                context.getString(RUi.string.widget_vacio),
                 style = TextStyle(fontSize = 14.sp, color = GlanceTheme.colors.onSurfaceVariant),
                 modifier = GlanceModifier.clickable(abrirApp),
             )
@@ -146,9 +144,9 @@ private fun Fila(habito: Habito, hoy: LocalDate) {
             )
             Text(
                 when {
-                    habito.meta == 1 -> context.getString(if (cumplido) R.string.widget_hecho else R.string.widget_pendiente)
-                    cumplido -> context.getString(R.string.cuenta_de_meta, cuenta, habito.meta) + " ✓"
-                    else -> context.getString(R.string.cuenta_de_meta, cuenta, habito.meta)
+                    habito.meta == 1 -> context.getString(if (cumplido) RUi.string.widget_hecho else RUi.string.widget_pendiente)
+                    cumplido -> context.getString(RUi.string.cuenta_de_meta, cuenta, habito.meta) + " ✓"
+                    else -> context.getString(RUi.string.cuenta_de_meta, cuenta, habito.meta)
                 },
                 style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant),
             )
@@ -158,7 +156,7 @@ private fun Fila(habito: Habito, hoy: LocalDate) {
                 if (cumplido && habito.meta == 1) R.drawable.ic_widget_hecho else R.drawable.ic_widget_sumar,
             ),
             contentDescription = context.getString(
-                if (cumplido && habito.meta == 1) R.string.desmarcar_a else R.string.sumar_a,
+                if (cumplido && habito.meta == 1) RUi.string.desmarcar_a else RUi.string.sumar_a,
                 habito.nombre,
             ),
             onClick = actionRunCallback<SumarDesdeWidget>(actionParametersOf(SumarDesdeWidget.ClaveId to habito.id)),

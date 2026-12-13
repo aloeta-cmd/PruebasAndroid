@@ -96,6 +96,15 @@ Medido con Macrobenchmark en el emulador (mediana de 20 arranques en frío):
 Explicación completa, incluida una primera medición que salió "al revés" por el ruido, en [arranque.md](arranque.md).
 - PR: [#2](https://github.com/aloeta-cmd/PruebasAndroid/pull/2) · [Release v0.5.0](https://github.com/aloeta-cmd/PruebasAndroid/releases/tag/v0.5.0)
 
+## Mejoras "profesional, premium y escalable"
+
+### v0.6.0 · Escalable
+La app se divide en **módulos** (`:core:model`, `:core:data`, `:core:ui`, `:feature:habitos`,
+`:feature:estadisticas`, `:app`). Los datos pasan a **Room** con una migración probada desde la v0.5.
+La inyección de dependencias es manual, y las sugerencias salen de un **JSON validado**.
+- Cómo está organizado y cómo añadir contenido, idiomas o pantallas: [ARQUITECTURA.md](ARQUITECTURA.md)
+- Qué cambió en cada versión: [CHANGELOG.md](../CHANGELOG.md)
+
 ---
 
 ## Minutos de GitHub Actions gastados

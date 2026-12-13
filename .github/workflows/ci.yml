@@ -37,9 +37,11 @@ jobs:
       - name: Preparar Gradle (con caché)
         uses: gradle/actions/setup-gradle@v6
 
+      # testDebugUnitTest = tests de los módulos Android (incluye Room con Robolectric);
+      # :core:model:test = los del módulo de Kotlin puro.
       - name: Compilar, lint y tests
         # Versión de desarrollo con el número de ejecución, ej. 0.0.0-dev.7
-        run: ./gradlew assembleDebug lintDebug testDebugUnitTest -PversionName=0.0.0-dev.${{ github.run_number }}
+        run: ./gradlew assembleDebug lintDebug testDebugUnitTest :core:model:test -PversionName=0.0.0-dev.${{ github.run_number }}
 
       # El "artefacto" es un ZIP descargable desde la página de la ejecución (pestaña Actions).
       - name: Subir APK debug
@@ -56,6 +58,6 @@ jobs:
         with:
           name: informes-${{ github.run_number }}
           path: |
-            app/build/reports/
-            app/build/test-results/
+            **/build/reports/
+            **/build/test-results/
           retention-days: 7

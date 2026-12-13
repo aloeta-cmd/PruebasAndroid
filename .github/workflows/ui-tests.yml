@@ -8,6 +8,8 @@ on:
   pull_request:
     paths:
       - 'app/src/**'
+      - 'core/**'
+      - 'feature/**'
       - 'app/build.gradle.kts'
       - 'gradle/libs.versions.toml'
       - '.github/workflows/ui-tests.yml'
