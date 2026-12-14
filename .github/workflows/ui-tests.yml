@@ -61,7 +61,7 @@ jobs:
 
       # Compilar ANTES de arrancar el emulador: así el emulador no está encendido (gastando) mientras compila.
       - name: Compilar la app y los tests
-        run: ./gradlew assembleDebug assembleDebugAndroidTest
+        run: ./gradlew assembleGithubDebug assembleGithubDebugAndroidTest
 
       # Caché del emulador ya arrancado (una "foto" de su memoria): las siguientes veces arranca en segundos.
       - name: Caché del emulador (AVD)
@@ -101,7 +101,7 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true   # las animaciones hacen los tests lentos e inestables
-          script: ./gradlew connectedDebugAndroidTest
+          script: ./gradlew connectedGithubDebugAndroidTest
 
       - name: Subir el informe de los tests
         if: always()

@@ -9,6 +9,10 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
+import androidx.datastore.preferences.core.Preferences
+import androidx.glance.currentState
+import androidx.glance.state.PreferencesGlanceStateDefinition
+import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.ImageProvider
@@ -42,7 +46,6 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
-import androidx.glance.material3.ColorProviders
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -52,30 +55,34 @@ import io.github.aloetacmd.pruebasandroid.R
 import io.github.aloetacmd.pruebasandroid.contenedor
 import io.github.aloetacmd.pruebasandroid.core.model.Calendario
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
-import io.github.aloetacmd.pruebasandroid.core.ui.EsquemaClaro
-import io.github.aloetacmd.pruebasandroid.core.ui.EsquemaOscuro
 import io.github.aloetacmd.pruebasandroid.core.ui.colorHabito
 import java.time.LocalDate
 import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 
-/** Los mismos colores de marca que la app (claro y oscuro), no los del fondo de pantalla. */
-private val ColoresMarca = ColorProviders(light = EsquemaClaro, dark = EsquemaOscuro)
-
 /**
- * Widget de pantalla de inicio hecho con Glance ("Compose para widgets").
+ * Widget «Lista de hoy» hecho con Glance ("Compose para widgets"). Es el widget original de la app
+ * (por eso conserva el nombre de clase: así los widgets ya puestos siguen funcionando al actualizar).
  * Se adapta a su tamaño: pequeño = un contador grande; normal = la lista con botón para marcar.
  */
 class WidgetHabitos : GlanceAppWidget() {
+    override val stateDefinition = PreferencesGlanceStateDefinition
 
     /** Android elige el diseño más grande que quepa en el tamaño que el usuario le dio al widget. */
     override val sizeMode = SizeMode.Responsive(setOf(COMPACTO, LISTA))
+    override val previewSizeMode = SizeMode.Responsive(setOf(COMPACTO, LISTA))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repo = context.contenedor.repositorio
         provideContent {
+            val config = currentState<Preferences>().config()
             val habitos by repo.habitos.collectAsState(initial = null)
-            GlanceTheme(colors = ColoresMarca) { Contenido(habitos, LocalDate.now()) }
+            GlanceTheme(colors = ColoresMarca) { Contenido(habitos, LocalDate.now(), config) }
         }
+    }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        val hoy = LocalDate.now()
+        provideContent { GlanceTheme(colors = ColoresMarca) { Contenido(Ejemplos.habitos(hoy), hoy, ConfigWidget()) } }
     }
 
     companion object {
@@ -103,7 +110,7 @@ class SumarDesdeWidget : ActionCallback {
 }
 
 @Composable
-private fun Contenido(habitos: List<Habito>?, hoy: LocalDate) {
+private fun Contenido(habitos: List<Habito>?, hoy: LocalDate, config: ConfigWidget) {
     val compacto = LocalSize.current.width < WidgetHabitos.LISTA.width
     Column(
         GlanceModifier
@@ -113,13 +120,13 @@ private fun Contenido(habitos: List<Habito>?, hoy: LocalDate) {
             .cornerRadius(28.dp)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
-        if (compacto) Compacto(habitos, hoy) else Lista(habitos, hoy)
+        if (compacto) Compacto(habitos, hoy, config) else Lista(habitos, hoy, config)
     }
 }
 
 /** Tamaño pequeño: "2/3" bien grande y la barra del día. Tocar abre la app. */
 @Composable
-private fun Compacto(habitos: List<Habito>?, hoy: LocalDate) {
+private fun Compacto(habitos: List<Habito>?, hoy: LocalDate, config: ConfigWidget) {
     val context = LocalContext.current
     val (hechos, total) = Calendario.resumen(habitos.orEmpty(), hoy)
     val todo = total > 0 && hechos == total
@@ -138,23 +145,24 @@ private fun Compacto(habitos: List<Habito>?, hoy: LocalDate) {
             style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant),
         )
         Spacer(GlanceModifier.height(6.dp))
-        BarraDelDia(hechos, total)
+        BarraDelDia(hechos, total, config)
     }
 }
 
 @Composable
-private fun BarraDelDia(hechos: Int, total: Int) {
+private fun BarraDelDia(hechos: Int, total: Int, config: ConfigWidget) {
     val todo = total > 0 && hechos == total
+    val color = config.color?.let { colorHabito(it).suave(1f) } ?: GlanceTheme.colors.primary
     LinearProgressIndicator(
         progress = if (total == 0) 0f else hechos.toFloat() / total,
         modifier = GlanceModifier.fillMaxWidth().height(6.dp).cornerRadius(3.dp),
-        color = if (todo) GlanceTheme.colors.tertiary else GlanceTheme.colors.primary,
+        color = if (todo) GlanceTheme.colors.tertiary else color,
         backgroundColor = GlanceTheme.colors.surfaceVariant,
     )
 }
 
 @Composable
-private fun Lista(habitos: List<Habito>?, hoy: LocalDate) {
+private fun Lista(habitos: List<Habito>?, hoy: LocalDate, config: ConfigWidget) {
     val context = LocalContext.current
     val abrirApp = actionStartActivity<MainActivity>()
     val (hechos, total) = Calendario.resumen(habitos.orEmpty(), hoy)
@@ -178,7 +186,7 @@ private fun Lista(habitos: List<Habito>?, hoy: LocalDate) {
         }
         if (total > 0) {
             Spacer(GlanceModifier.height(6.dp))
-            BarraDelDia(hechos, total)
+            BarraDelDia(hechos, total, config)
         }
     }
     Spacer(GlanceModifier.height(6.dp))

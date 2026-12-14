@@ -16,7 +16,7 @@ Base de los enlaces: `https://github.com/aloeta-cmd/PruebasAndroid`
 Una app Kotlin + Jetpack Compose con Gradle (Kotlin DSL) y un **version catalog**
 (`gradle/libs.versions.toml`, todas las versiones de librerías en un solo sitio). En la Mac se compila
 con el Java que trae Android Studio. GitHub Actions no necesita nada instalado en la Mac.
-- `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`
+- `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk` (desde la v0.9: `assembleGithubDebug` → `apk/github/debug/`)
 
 ### 2. CI: compilar en cada push y dejar el APK descargable
 `.github/workflows/ci.yml`: en cada push a `main` y en cada PR compila, pasa el **lint** y los

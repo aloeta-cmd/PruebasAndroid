@@ -1,0 +1,28 @@
+{
+  "url": "https://api.github.com/repos/aloeta-cmd/PruebasAndroid/releases/1",
+  "html_url": "https://github.com/aloeta-cmd/PruebasAndroid/releases/tag/v1.2.0",
+  "id": 1,
+  "author": { "login": "github-actions[bot]", "id": 41898282 },
+  "tag_name": "v1.2.0",
+  "target_commitish": "main",
+  "name": "v1.2.0",
+  "draft": false,
+  "prerelease": false,
+  "created_at": "2026-12-20T10:00:00Z",
+  "published_at": "2026-12-20T10:05:00Z",
+  "assets": [
+    {
+      "name": "PruebasAndroid-v1.2.0.aab",
+      "content_type": "application/octet-stream",
+      "size": 6221038,
+      "browser_download_url": "https://github.com/aloeta-cmd/PruebasAndroid/releases/download/v1.2.0/PruebasAndroid-v1.2.0.aab"
+    },
+    {
+      "name": "PruebasAndroid-v1.2.0.apk",
+      "content_type": "application/vnd.android.package-archive",
+      "size": 2942897,
+      "browser_download_url": "https://github.com/aloeta-cmd/PruebasAndroid/releases/download/v1.2.0/PruebasAndroid-v1.2.0.apk"
+    }
+  ],
+  "body": "## Novedades\n- Más widgets\n- Actualizador"
+}

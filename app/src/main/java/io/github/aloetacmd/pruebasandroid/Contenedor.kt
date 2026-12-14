@@ -2,7 +2,8 @@ package io.github.aloetacmd.pruebasandroid
 
 import android.app.Application
 import android.content.Context
-import androidx.glance.appwidget.updateAll
+import io.github.aloetacmd.pruebasandroid.actualizador.Actualizador
+import io.github.aloetacmd.pruebasandroid.actualizador.crearActualizador
 import io.github.aloetacmd.pruebasandroid.core.data.MigracionDesdeDataStore
 import io.github.aloetacmd.pruebasandroid.core.data.ObservadorCambios
 import io.github.aloetacmd.pruebasandroid.core.data.Preferencias
@@ -10,7 +11,12 @@ import io.github.aloetacmd.pruebasandroid.core.data.RepositorioHabitos
 import io.github.aloetacmd.pruebasandroid.core.data.RepositorioRoom
 import io.github.aloetacmd.pruebasandroid.core.data.bd.BaseDatosHabitos
 import io.github.aloetacmd.pruebasandroid.recordatorios.Alarmas
-import io.github.aloetacmd.pruebasandroid.widget.WidgetHabitos
+import io.github.aloetacmd.pruebasandroid.widget.actualizarWidgets
+import io.github.aloetacmd.pruebasandroid.widget.publicarVistasPrevias
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Inyección de dependencias "a mano": aquí se crea cada pieza una sola vez y se conectan entre sí.
@@ -26,10 +32,10 @@ class Contenedor(context: Context) {
 
     private val baseDatos: BaseDatosHabitos by lazy { BaseDatosHabitos.crear(app) }
 
-    /** Lo que pasa después de cada cambio: reprogramar alarmas y redibujar el widget. */
+    /** Lo que pasa después de cada cambio: reprogramar alarmas y redibujar todos los widgets. */
     private val observador = ObservadorCambios { antes, despues ->
         Alarmas.aplicar(app, antes, despues)
-        WidgetHabitos().updateAll(app)
+        actualizarWidgets(app)
     }
 
     val repositorio: RepositorioHabitos by lazy {
@@ -37,11 +43,22 @@ class Contenedor(context: Context) {
     }
 
     val preferencias: Preferencias by lazy { Preferencias(app) }
+
+    /** Solo existe en la versión de GitHub; en la de Play es null (ver actualizador/Actualizador.kt). */
+    val actualizador: Actualizador? by lazy { crearActualizador(app) }
 }
 
 /** La clase Application vive mientras viva el proceso: el sitio natural para el contenedor. */
 class HabitosApp : Application() {
     val contenedor: Contenedor by lazy { Contenedor(this) }
+
+    /** Trabajo en segundo plano que vive lo que vive la app (no depende de ninguna pantalla). */
+    val corrutinas = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    override fun onCreate() {
+        super.onCreate()
+        corrutinas.launch { publicarVistasPrevias(this@HabitosApp) }
+    }
 }
 
 /** Atajo para receptores y widget, que solo tienen un Context. */

@@ -5,6 +5,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -36,8 +38,35 @@ class Preferencias(private val almacen: DataStore<Preferences>) {
         almacen.edit { it[LOGROS] = (it[LOGROS] ?: emptySet()) + ids }
     }
 
+    // --- Actualizador (solo lo usa la versión de GitHub; en la de Play no existe) ---
+
+    /** ¿Buscar versiones nuevas al abrir la app? (activado por defecto) */
+    val comprobarActualizaciones: Flow<Boolean> =
+        almacen.data.map { it[COMPROBAR] ?: true }.distinctUntilChanged()
+
+    suspend fun cambiarComprobarActualizaciones(activo: Boolean) {
+        almacen.edit { it[COMPROBAR] = activo }
+    }
+
+    /** Cuándo se preguntó a GitHub por última vez (milisegundos desde 1970), o null si nunca. */
+    val ultimaComprobacion: Flow<Long?> = almacen.data.map { it[ULTIMA] }.distinctUntilChanged()
+
+    suspend fun marcarComprobacion(instante: Long) {
+        almacen.edit { it[ULTIMA] = instante }
+    }
+
+    /** Versión a la que el usuario dijo «Más tarde» (no se vuelve a ofrecer sola). */
+    val versionOmitida: Flow<String?> = almacen.data.map { it[OMITIDA] }.distinctUntilChanged()
+
+    suspend fun omitirVersion(tag: String) {
+        almacen.edit { it[OMITIDA] = tag }
+    }
+
     private companion object {
         val BIENVENIDA = booleanPreferencesKey("bienvenida_vista")
         val LOGROS = stringSetPreferencesKey("logros_anunciados")
+        val COMPROBAR = booleanPreferencesKey("comprobar_actualizaciones")
+        val ULTIMA = longPreferencesKey("ultima_comprobacion")
+        val OMITIDA = stringPreferencesKey("version_omitida")
     }
 }

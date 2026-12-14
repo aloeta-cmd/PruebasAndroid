@@ -130,4 +130,46 @@
         <item quantity="other">🏆 %d new achievements</item>
     </plurals>
     <string name="ver">View</string>
+    <!-- v0.9: catálogo de widgets -->
+    <string name="widget_habito_nombre">Habit</string>
+    <string name="widget_habito_desc">One habit with its ring. Tap to check it off</string>
+    <string name="widget_racha_nombre">Streak</string>
+    <string name="widget_racha_desc">Your streak with the flame, and your record</string>
+    <string name="widget_calor_nombre">Heatmap</string>
+    <string name="widget_calor_desc">Your last weeks at a glance, GitHub style</string>
+    <string name="widget_lista_nombre">Today’s list</string>
+    <string name="widget_progreso_nombre">Day progress</string>
+    <string name="widget_progreso_desc">A ring with how many habits you’ve done today</string>
+    <string name="widget_dias_seguidos">days in a row</string>
+    <string name="widget_record">Record %1$d</string>
+    <string name="widget_todos">All habits</string>
+    <string name="widget_hoy_cuenta" tools:ignore="PluralsCandidate">%1$d/%2$d today</string>
+    <string name="widget_pendientes">To do: %1$s</string>
+    <string name="config_titulo">Set up the widget</string>
+    <string name="config_habito">What does it show?</string>
+    <string name="config_color">Color</string>
+    <string name="config_color_auto">Automatic</string>
+    <string name="config_listo">Add widget</string>
+    <string name="config_sin_habitos">Create a habit in the app first. In the meantime, the widget will invite you to.</string>
+    <!-- v0.9: actualizador (solo versión de GitHub) -->
+    <string name="ajustes_y_acerca">Settings and about</string>
+    <string name="act_seccion">Updates</string>
+    <string name="act_nueva_titulo">New version %1$s available</string>
+    <string name="act_actualizar">Update</string>
+    <string name="act_mas_tarde">Later</string>
+    <string name="act_descargando">Downloading the update…</string>
+    <string name="act_permiso_titulo">One more step</string>
+    <string name="act_permiso_texto">To install the update, Android needs you to allow Habits to install apps. Settings will open: turn on “Allow from this source” and come back.</string>
+    <string name="act_abrir_ajustes">Open Settings</string>
+    <string name="act_instalando">Opening the Android installer…</string>
+    <string name="act_al_dia">You have the latest version.</string>
+    <string name="act_error_conexion">No connection to GitHub. Try again later.</string>
+    <string name="act_error_firma">The downloaded file isn’t signed with the same key as your app, so it wasn’t installed.</string>
+    <string name="act_error_descarga">The download failed. Try again.</string>
+    <string name="act_error_instalacion">Android couldn’t install the update.</string>
+    <string name="act_buscar">Check for updates</string>
+    <string name="act_buscando">Checking…</string>
+    <string name="act_auto">Check automatically</string>
+    <string name="act_auto_sub">At most every 12 hours, when you open the app</string>
+    <string name="act_notas">What’s new</string>
 </resources>
