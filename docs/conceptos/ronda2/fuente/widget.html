@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Ronda 2 · widget</title>
+<link rel="stylesheet" href="comun.css">
+<script src="personajes.js"></script>
+<style>
+  body { background: radial-gradient(120% 70% at 10% 0%, #A8DDF7 0%, transparent 60%),
+                     radial-gradient(90% 60% at 100% 40%, #CDBDF3 0%, transparent 60%),
+                     radial-gradient(100% 60% at 20% 100%, #FFD2BC 0%, transparent 60%), #E9EEF8; color: #fff; }
+  .barra-estado { color: #fff; }
+  .fecha { padding: 18px 24px 6px; font-size: 18px; font-weight: 800; text-shadow: 0 1px 6px rgba(0,0,0,.15); }
+  .rejilla { display: grid; grid-template-columns: 176px 176px; gap: 26px 20px; padding: 14px 20px 0; justify-content: center; }
+  .w { position: relative; width: 176px; height: 176px; border-radius: 30px; overflow: hidden; box-shadow: 0 10px 24px rgba(30,40,70,.18); }
+  .w .et { position: absolute; left: 16px; top: 14px; font-size: 12.5px; font-weight: 1000; letter-spacing: .6px; }
+  .w .n { position: absolute; left: 14px; top: 34px; font-size: 54px; font-weight: 1000; letter-spacing: -2px; line-height: 1; }
+  .w .t { position: absolute; left: 16px; top: 92px; font-size: 12.5px; font-weight: 900; line-height: 1.2; width: 90px; }
+  .w .pj { position: absolute; right: -8px; top: 24px; }
+  .w .pts { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; justify-content: space-between; }
+  .w .pts i { width: 17px; height: 17px; border-radius: 50%; }
+  .leyenda { text-align: center; margin-top: 8px; font-size: 12.5px; font-weight: 900; color: #2B3A4F; background: rgba(255,255,255,.65); border-radius: 99px; padding: 4px 10px; }
+  .pareja { display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; }
+  .pareja .fila { display: flex; gap: 16px; }
+  .w1 { position: relative; width: 80px; height: 80px; border-radius: 26px; display: grid; place-items: center; box-shadow: 0 8px 18px rgba(30,40,70,.18); }
+  .w1 b { position: absolute; right: 4px; bottom: 4px; font-size: 12px; font-weight: 1000; padding: 2px 7px; border-radius: 99px; color: #fff; }
+  .apps { display: flex; justify-content: space-around; padding: 40px 28px 0; }
+  .apps div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; text-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .apps i { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-style: normal; background: rgba(255,255,255,.9); box-shadow: 0 4px 10px rgba(0,0,0,.12); }
+  .buscar { position: absolute; left: 22px; right: 22px; bottom: 34px; height: 54px; border-radius: 27px; background: rgba(255,255,255,.88); color: #4A5A6E; display: flex; align-items: center; padding: 0 20px; font-weight: 800; font-size: 15px; }
+</style></head>
+<body>
+<section class="pantalla activa">
+  <div class="barra-estado"><span>9:41</span><span class="iconos"><i></i><i></i><i></i></span></div>
+  <div class="fecha">Lunes, 14 dic</div>
+  <div class="rejilla">
+    <div><div class="w" id="wFresca"></div><div class="leyenda">Fresca</div></div>
+    <div><div class="w" id="wCalida"></div><div class="leyenda">Cálida</div></div>
+    <div><div class="w" id="wOscuro"></div><div class="leyenda">Oscuro · racha en peligro</div></div>
+    <div class="pareja"><div class="fila"><div class="w1" id="u1"></div><div class="w1" id="u2"></div></div>
+      <div class="fila"><div class="w1" id="u3"></div><div class="w1" id="u4"></div></div><div class="leyenda">1×1 · se reconoce</div></div>
+  </div>
+  <div class="apps"><div><i>📷</i>Cámara</div><div><i>💬</i>Mensajes</div><div><i style="background:#E6F4FF">☁️</i>Hábitos</div><div><i>🎵</i>Música</div></div>
+  <div class="buscar">🔍 &nbsp;Buscar</div>
+</section>
+<script>
+const W = {
+  fresca: { fondo: "linear-gradient(160deg,#FFFFFF,#E6F5FF)", tinta: "#16324A", fuego: "#C2512A", suave: "#6B8299", punto: "#22B8A8", vacio: "#DCEAF4", pose: "animado", texto: "días seguidos" },
+  calida: { fondo: "linear-gradient(160deg,#FFFFFF,#FFF0E0)", tinta: "#1D2420", fuego: "#B4492F", suave: "#66706A", punto: "#B4492F", vacio: "#EDE3D6", pose: "animado", texto: "días seguidos" },
+  oscuro: { fondo: "linear-gradient(160deg,#1E2B38,#141C25)", tinta: "#EEF3F7", fuego: "#FFB38A", suave: "#9DB0C2", punto: "#3CC7B6", vacio: "#2E3D4C", pose: "preocupado", texto: "¡Aún estás a tiempo!" },
+};
+function w2x2(k, tono) {
+  const c = W[k], semana = [1, 1, 1, 1, 1, 1, k === "oscuro" ? 0 : 0];
+  return `<div style="position:absolute;inset:0;background:${c.fondo}"></div>
+    <div class="et" style="color:${c.fuego}">🔥 RACHA</div>
+    <div class="n num" style="color:${c.tinta}">12</div>
+    <div class="t" style="color:${c.suave}">${c.texto}</div>
+    ${k === "oscuro" ? "" : `<div style="position:absolute;left:16px;top:118px;font-size:12px;font-weight:1000;color:${c.fuego};background:${c.vacio};padding:3px 9px;border-radius:99px">Récord 31</div>`}
+    <div class="pj">${personaje("nubi", c.pose, 98, "", tono)}</div>
+    <div class="pts">${semana.map((x, i) => `<i style="background:${x ? c.punto : "transparent"};${x ? "" : `border:2.5px dashed ${c.punto}`};box-sizing:border-box"></i>`).join("")}</div>`;
+}
+document.getElementById("wFresca").innerHTML = w2x2("fresca", "fresca");
+document.getElementById("wCalida").innerHTML = w2x2("calida", "calida");
+document.getElementById("wOscuro").innerHTML = w2x2("oscuro", "fresca");
+const u = [["u1", "#fff", "saludo", "fresca", "#22B8A8"], ["u2", "#FFF4E8", "saludo", "calida", "#B4492F"],
+           ["u3", "#1E2B38", "animado", "fresca", "#3CC7B6"], ["u4", "#fff", "celebracion", "fresca", "#22B8A8"]];
+u.forEach(([id, bg, pose, tono, col]) => {
+  document.getElementById(id).style.background = bg;
+  document.getElementById(id).innerHTML = personaje("nubi", pose, 62, "margin-top:-6px", tono) + `<b style="background:${col}">12</b>`;
+});
+</script>
+</body></html>

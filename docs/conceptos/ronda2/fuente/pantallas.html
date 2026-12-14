@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Ronda 2 · pantallas</title>
+<link rel="stylesheet" href="comun.css">
+<script src="../../fuente/formas.js"></script>
+<script src="personajes.js"></script>
+<style>
+  /* Paleta fresca (por defecto) */
+  body { --fondo:#F5FAFE; --sup:#FFFFFF; --sup2:#EEF6FC; --tinta:#16324A; --suave:#6B8299; --linea:#E1ECF5; --linea2:#CFE0EE;
+         --pri:#2AA7E0; --pri-osc:#1C84B6; --pri-c:#D9F0FC; --acento:#22B8A8; --acento-osc:#15907F;
+         --fuego:#FF8A5B; --fuego-c:#FFE9DE; --fuego-t:#C2512A; --racha1:#E6F6FF; --racha2:#E3FBF5; }
+  body.calida { --fondo:#FBF8F3; --sup:#FFFFFF; --sup2:#F3EEE6; --tinta:#1D2420; --suave:#66706A; --linea:#E7E0D5; --linea2:#DDD3C4;
+         --pri:#1F6B57; --pri-osc:#154D3E; --pri-c:#CDEBDD; --acento:#B4492F; --acento-osc:#8E3520;
+         --fuego:#E0603F; --fuego-c:#FFE7D6; --fuego-t:#B4492F; --racha1:#FFE7C7; --racha2:#FFD7C9; }
+  body { background: var(--fondo); color: var(--tinta); }
+  .barra-estado { color: var(--tinta); }
+  /* volumen 3D suave: sombra inferior sólida + sombra difusa */
+  .v3d { box-shadow: 0 4px 0 var(--linea2), 0 10px 18px rgba(22,50,74,.06); }
+  .cab { padding: 6px 20px 0; display: flex; align-items: center; justify-content: space-between; }
+  .fecha { font-size: 13px; font-weight: 900; color: var(--suave); letter-spacing: 1.4px; }
+  .pildora { height: 38px; padding: 0 14px; border-radius: 19px; background: var(--sup); display: inline-flex; align-items: center; gap: 6px; font-weight: 1000; font-size: 16px; }
+  .heroe { display: flex; align-items: flex-end; gap: 26px; padding: 6px 16px 0 14px; height: 196px; }
+  .globo { position: relative; margin-bottom: 64px; background: var(--sup); border-radius: 24px; padding: 14px 16px; font-size: 16.5px; font-weight: 800; line-height: 1.35; max-width: 220px; }
+  .globo:after { content: ""; position: absolute; left: -9px; bottom: 18px; width: 18px; height: 18px; background: var(--sup); transform: rotate(45deg); border-radius: 3px; box-shadow: -3px 3px 0 -1px transparent; }
+  .globo b { color: var(--pri); }
+  .progreso { margin: 4px 20px 14px; }
+  .progreso .txt { display: flex; justify-content: space-between; font-size: 14px; font-weight: 900; color: var(--suave); margin-bottom: 7px; }
+  .progreso .txt b { color: var(--tinta); }
+  .pista { height: 16px; border-radius: 8px; background: var(--sup2); box-shadow: inset 0 2px 0 var(--linea); overflow: hidden; }
+  .pista i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(180deg, color-mix(in srgb, var(--acento) 70%, #fff), var(--acento)); box-shadow: inset 0 -3px 0 var(--acento-osc); }
+  .lista { display: flex; flex-direction: column; gap: 14px; padding: 0 16px; }
+  .tarjeta { background: var(--sup); border-radius: 28px; padding: 14px 14px 14px 14px; display: flex; align-items: center; gap: 14px; }
+  .tarjeta .nombre { font-size: 18.5px; font-weight: 900; }
+  .tarjeta .sub { font-size: 13.5px; font-weight: 800; color: var(--suave); margin-top: 2px; }
+  .boton3d { margin-left: auto; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 1000; position: relative; flex: none; }
+  .boton3d.hecho { color: #fff; }
+  .boton3d.pend { background: var(--sup); border: 3px solid var(--linea2); box-shadow: 0 5px 0 var(--linea2); }
+  .tarjeta.hecha .nombre { color: var(--suave); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--linea2); }
+  .navbar { position: absolute; bottom: 22px; left: 16px; right: 16px; height: 70px; border-radius: 26px; background: var(--sup); display: flex; justify-content: space-around; align-items: center; }
+  .navbar div { width: 64px; height: 48px; border-radius: 18px; display: grid; place-items: center; font-size: 22px; filter: grayscale(.2); }
+  .navbar .sel { background: var(--pri-c); box-shadow: 0 3px 0 color-mix(in srgb, var(--pri) 35%, transparent); }
+  /* detalle */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px; font-size: 22px; }
+  .tit-det { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 0 8px; }
+  .tit-det h2 { font-size: 28px; font-weight: 1000; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 900; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 8px 16px; }
+  .stat { background: var(--sup); border-radius: 22px; padding: 12px 6px; text-align: center; }
+  .stat b { display: block; font-size: 26px; font-weight: 1000; }
+  .stat span { font-size: 12px; font-weight: 800; color: var(--suave); }
+  .bloque { margin: 10px 16px; background: var(--sup); border-radius: 28px; padding: 16px; }
+  .bloque h3 { font-size: 16px; font-weight: 1000; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .bloque h3 small { font-size: 13px; color: var(--suave); font-weight: 800; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; font-size: 13px; font-weight: 800; text-align: center; }
+  .cal .cab-d { color: var(--suave); font-size: 11px; }
+  .cal div.c { height: 34px; display: grid; place-items: center; }
+  .cal .banda { background: var(--pri-c); }
+  .cal .ini { border-radius: 17px 0 0 17px; } .cal .fin { border-radius: 0 17px 17px 0; } .cal .sola { border-radius: 17px; }
+  .cal .hoyc span { background: var(--pri); color: #fff; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 3px 0 var(--pri-osc); }
+  .cal .fut { color: #BFC9D2; }
+  .heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 11px); gap: 3px; }
+  .heat i { width: 11px; height: 11px; border-radius: 3px; }
+  /* logros */
+  .racha { margin: 6px 16px; padding: 20px 20px 18px; border-radius: 34px; background: linear-gradient(160deg, var(--racha1), var(--racha2)); position: relative; overflow: hidden; }
+  .racha .n { font-size: 76px; font-weight: 1000; line-height: .9; color: var(--fuego-t); letter-spacing: -2px; }
+  .racha .t { font-size: 20px; font-weight: 1000; color: var(--fuego-t); }
+  .racha .r { font-size: 14px; font-weight: 800; color: var(--suave); margin-top: 6px; }
+  .puntos { display: flex; gap: 8px; margin-top: 14px; }
+  .puntos div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 1000; color: var(--suave); }
+  .puntos i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 15px; color: #fff; }
+  .insignias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 6px; padding: 2px 16px; }
+  .ins { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+  .ins b { font-size: 13px; font-weight: 1000; line-height: 1.15; }
+  .ins span { font-size: 11px; font-weight: 800; color: var(--suave); }
+  .sec { padding: 12px 22px 6px; font-size: 18px; font-weight: 1000; display: flex; justify-content: space-between; align-items: baseline; }
+  .sec small { font-size: 13px; color: var(--suave); }
+  .confeti i { position: absolute; width: 8px; height: 14px; border-radius: 3px; }
+  h1 { font-size: 34px; font-weight: 1000; letter-spacing: -.6px; padding: 4px 22px 6px; }
+</style></head>
+<body>
+<section class="pantalla" id="hoy">
+  <div class="barra-estado"><span>9:41</span><span class="iconos"><i></i><i></i><i></i></span></div>
+  <div class="cab"><div class="fecha">LUNES · 14 DIC</div>
+    <div style="display:flex;gap:8px"><span class="pildora v3d" style="color:var(--fuego-t)">🔥 12</span><span class="pildora v3d" style="width:38px;padding:0;justify-content:center">⚙︎</span></div></div>
+  <div class="heroe"><div id="pjHoy"></div>
+    <div class="globo v3d">¡Buenos días! ☀️<br>Hoy tienes <b>4 hábitos</b>. ¿Empezamos por el agua?</div></div>
+  <div class="progreso"><div class="txt"><span>Hoy</span><b>1 de 4</b></div><div class="pista"><i style="width:25%"></i></div></div>
+  <div class="lista" id="lista"></div>
+  <div class="navbar v3d"><div class="sel">🏠</div><div>📈</div><div>🏅</div></div>
+</section>
+
+<section class="pantalla" id="detalle">
+  <div class="barra-estado"><span>9:41</span><span class="iconos"><i></i><i></i><i></i></span></div>
+  <div class="top"><span>←</span><span style="font-size:18px">✎ &nbsp; ⋮</span></div>
+  <div class="tit-det"><div id="iconoDet"></div><h2>Leer 20 páginas</h2>
+    <span class="chip" style="background:var(--pri-c);color:var(--pri-osc)">Todos los días · 21:30</span></div>
+  <div class="stats">
+    <div class="stat v3d"><b class="num" style="color:var(--fuego-t)">🔥12</b><span>racha actual</span></div>
+    <div class="stat v3d"><b class="num">31</b><span>récord</span></div>
+    <div class="stat v3d"><b class="num">87%</b><span>últimos 30 días</span></div>
+  </div>
+  <div class="bloque v3d"><h3>Diciembre <small>‹ &nbsp; ›</small></h3><div class="cal" id="cal"></div></div>
+  <div class="bloque v3d"><h3>Últimas 20 semanas <small>148 días</small></h3><div class="heat" id="heat"></div>
+    <div style="display:flex;gap:4px;margin-top:10px;font-size:11px;font-weight:800;color:var(--suave);justify-content:flex-end;align-items:center">menos <span id="ley" style="display:flex;gap:3px"></span> más</div></div>
+  <div class="nav-gestos"></div>
+</section>
+
+<section class="pantalla" id="logros">
+  <div class="barra-estado"><span>9:41</span><span class="iconos"><i></i><i></i><i></i></span></div>
+  <h1>Logros</h1>
+  <div class="racha v3d">
+    <div class="confeti" id="confeti"></div>
+    <div style="display:flex;justify-content:space-between;position:relative">
+      <div><div class="n num">12</div><div class="t">días seguidos 🔥</div><div class="r">Récord: 31 · ¡ya vas a la mitad!</div></div>
+      <div id="pjLogros" style="margin:-14px -10px 0 0"></div>
+    </div>
+    <div class="puntos" id="puntos"></div>
+  </div>
+  <div class="sec">Insignias <small>7 de 12</small></div>
+  <div class="insignias" id="ins"></div>
+  <div class="navbar v3d"><div>🏠</div><div>📈</div><div class="sel">🏅</div></div>
+</section>
+
+<script>
+const [pantalla, paleta] = (location.hash || "#hoy-fresca").slice(1).split("-");
+const calida = paleta === "calida";
+if (calida) document.body.classList.add("calida");
+const P = calida ? {
+  pri: "#1F6B57", priC: "#CDEBDD", acento: "#B4492F", linea: "#E7E0D5",
+  hab: { agua: ["#D9ECFF", "#2F7FD1", "#205E9E"], leer: ["#CDEBDD", "#1F6B57", "#154D3E"], med: ["#EADFFF", "#6B4FB8", "#523A93"], correr: ["#FFDBD0", "#B4492F", "#8E3520"], hilo: ["#FFF0C2", "#B37A00", "#8A5E00"] },
+  heat: ["#EDE7DD", "#B9DCCB", "#7FBFA4", "#3F8F73", "#1F6B57"], conf: ["#F2A93B", "#B4492F", "#1F6B57", "#6B4FB8", "#2F7FD1"],
+  punto: "#B4492F", puntoOsc: "#8E3520", anillo: "#B4492F", bloq: "#F3EEE6", pista: "#EDE7DD",
+} : {
+  pri: "#2AA7E0", priC: "#D9F0FC", acento: "#22B8A8", linea: "#E1ECF5",
+  hab: { agua: ["#D7EEFF", "#3D9BE9", "#2C7BC0"], leer: ["#D4F5E9", "#2DBE8C", "#1F9870"], med: ["#E7E0FF", "#8C6BE0", "#6E50C2"], correr: ["#FFE2D8", "#F08A6B", "#CF6A4C"], hilo: ["#FFF1C7", "#E8B52A", "#C2931A"] },
+  heat: ["#EAF2F8", "#BFE6F7", "#86D0EE", "#45B3E4", "#1C84B6"], conf: ["#FFC93C", "#FF8FA3", "#5CC8FF", "#7EDC9A", "#B79CFF"],
+  punto: "#22B8A8", puntoOsc: "#15907F", anillo: "#2AA7E0", bloq: "#EEF6FC", pista: "#E1ECF5",
+};
+const PJ = "nubi";
+
+function boton(estado, col, prog = 0) {
+  const [bg, fuerte, osc] = col;
+  if (estado === "hecho") return `<div class="boton3d hecho" style="background:radial-gradient(circle at 35% 30%, color-mix(in srgb, ${fuerte} 55%, #fff), ${fuerte} 70%);box-shadow:0 5px 0 ${osc}, 0 10px 16px ${fuerte}40">✓</div>`;
+  if (estado === "contar") return `<div class="boton3d" style="background:var(--sup);box-shadow:0 5px 0 var(--linea2)">
+      <div style="position:absolute;inset:0">${anillo(58, 6, prog, fuerte, bg)}</div><span style="color:${fuerte};position:relative">+</span></div>`;
+  return `<div class="boton3d pend"></div>`;
+}
+
+if (pantalla === "hoy") {
+  document.getElementById("pjHoy").innerHTML = personaje(PJ, "saludo", 150, "", paleta);
+  const habs = [
+    ["💧", P.hab.agua, "Beber agua", "2 de 8 vasos", "contar", .25, "galleta"],
+    ["🧘", P.hab.med, "Meditar 10 min", "🔥 5 días · hecho", "hecho", 1, "sol"],
+    ["🏃", P.hab.correr, "Salir a correr", "L · X · V", "pend", 0, "trebol"],
+    ["📖", P.hab.leer, "Leer 20 páginas", "🔥 12 días · antes de dormir", "pend", 0, "flor"],
+  ];
+  document.getElementById("lista").innerHTML = habs.map(([e, col, n, s, est, p, f]) => `
+    <div class="tarjeta v3d ${est === "hecho" ? "hecha" : ""}">
+      ${forma(f, 60, col[0], e)}
+      <div><div class="nombre">${n}</div><div class="sub">${s}</div></div>
+      ${boton(est, col, p)}
+    </div>`).join("");
+}
+
+if (pantalla === "detalle") {
+  document.getElementById("iconoDet").innerHTML = forma("sol", 104, P.hab.leer[0], "📖");
+  let h = ["L", "M", "X", "J", "V", "S", "D"].map(d => `<div class="cab-d">${d}</div>`).join("") + `<div class="c"></div>`;
+  const hechos = new Set([1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  for (let d = 1; d <= 31; d++) {
+    const col = d % 7; // dic-2026 empieza en martes
+    const hecho = hechos.has(d), prev = hechos.has(d - 1) && col !== 0, next = hechos.has(d + 1) && col !== 6 && d < 14;
+    let cls = "c";
+    if (d > 14) cls += " fut"; else if (hecho) cls += " banda " + (prev && next ? "" : prev ? "fin" : next ? "ini" : "sola");
+    h += `<div class="${cls} ${d == 14 ? "hoyc" : ""}"><span>${d}</span></div>`;
+  }
+  document.getElementById("cal").innerHTML = h;
+  const r = semilla(7);
+  document.getElementById("heat").innerHTML = Array.from({ length: 140 }, (_, i) => {
+    const x = r(); const v = i > 137 ? 0 : x < .12 ? 0 : x < .25 ? 1 : x < .45 ? 2 : x < .7 ? 3 : 4; return `<i style="background:${P.heat[v]}"></i>`;
+  }).join("");
+  document.getElementById("ley").innerHTML = P.heat.map(t => `<i style="display:block;width:11px;height:11px;border-radius:3px;background:${t}"></i>`).join("");
+}
+
+if (pantalla === "logros") {
+  document.getElementById("pjLogros").innerHTML = personaje(PJ, "celebracion", 150, "", paleta);
+  document.getElementById("puntos").innerHTML = ["M", "X", "J", "V", "S", "D", "L"].map((d, i) => `<div>
+    <i style="${i < 6 ? `background:radial-gradient(circle at 35% 30%, color-mix(in srgb, ${P.punto} 55%, #fff), ${P.punto} 70%);box-shadow:0 3px 0 ${P.puntoOsc}` : `background:#fff;border:3px dashed ${P.punto}`}">${i < 6 ? "✓" : ""}</i>${d}</div>`).join("");
+  const rc = semilla(3);
+  document.getElementById("confeti").innerHTML = Array.from({ length: 12 }, (_, i) => `<i style="left:${(40 + rc() * 56).toFixed(0)}%;top:${(rc() * 50).toFixed(0)}%;
+    background:${P.conf[i % 5]};transform:rotate(${(rc() * 180).toFixed(0)}deg);opacity:.6"></i>`).join("");
+  const h = P.hab;
+  const ins = [
+    ["sol", h.hilo[0], "🔥", "Una semana", "7 días seguidos", 1], ["galleta", h.leer[0], "🌱", "Primer paso", "primer hábito", 1],
+    ["trebol", h.agua[0], "💧", "Hidratado", "100 vasos", 1], ["flor", h.med[0], "✨", "Día perfecto", "todo en un día", 1],
+    ["sol", h.correr[0], "🏃", "Constante", "30 días cumplidos", 1], ["galleta", h.hilo[0], "📚", "Lector", "50 veces", 1],
+    ["flor", h.leer[0], "🌳", "Un mes", "racha de 30", .4], ["trebol", P.bloq, "💯", "Cien", "100 días", .22], ["sol", P.bloq, "👑", "Leyenda", "racha de 100", .12],
+  ];
+  document.getElementById("ins").innerHTML = ins.map(([f, bg, e, n, s, p]) => `<div class="ins">
+    ${p >= 1 ? forma(f, 88, bg, e) : `<div style="position:relative;width:88px;height:88px">${forma(f, 88, P.bloq, `<tspan opacity=".35">${e}</tspan>`)}
+       <div style="position:absolute;inset:-4px">${anillo(96, 5, p, P.anillo, P.pista)}</div></div>`}
+    <b>${n}</b><span>${p >= 1 ? s : Math.round(p * 100) + "% · " + s}</span></div>`).join("");
+}
+
+document.getElementById(pantalla).classList.add("activa");
+</script>
+</body></html>
