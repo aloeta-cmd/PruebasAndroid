@@ -128,4 +128,46 @@
         <item quantity="other">🏆 %d logros nuevos</item>
     </plurals>
     <string name="ver">Ver</string>
+    <!-- v0.9: catálogo de widgets -->
+    <string name="widget_habito_nombre">Hábito</string>
+    <string name="widget_habito_desc">Un hábito con su anillo. Tócalo para marcarlo</string>
+    <string name="widget_racha_nombre">Racha</string>
+    <string name="widget_racha_desc">Tu racha con la llama, y tu récord</string>
+    <string name="widget_calor_nombre">Mapa de calor</string>
+    <string name="widget_calor_desc">Tus últimas semanas de un vistazo, estilo GitHub</string>
+    <string name="widget_lista_nombre">Lista de hoy</string>
+    <string name="widget_progreso_nombre">Progreso del día</string>
+    <string name="widget_progreso_desc">Un anillo con cuántos hábitos llevas hoy</string>
+    <string name="widget_dias_seguidos">días seguidos</string>
+    <string name="widget_record">Récord %1$d</string>
+    <string name="widget_todos">Todos los hábitos</string>
+    <string name="widget_hoy_cuenta">%1$d/%2$d hoy</string>
+    <string name="widget_pendientes">Falta: %1$s</string>
+    <string name="config_titulo">Configura el widget</string>
+    <string name="config_habito">¿Qué muestra?</string>
+    <string name="config_color">Color</string>
+    <string name="config_color_auto">Automático</string>
+    <string name="config_listo">Añadir widget</string>
+    <string name="config_sin_habitos">Primero crea un hábito en la app. Mientras tanto, el widget te invitará a hacerlo.</string>
+    <!-- v0.9: actualizador (solo versión de GitHub) -->
+    <string name="ajustes_y_acerca">Ajustes y acerca de</string>
+    <string name="act_seccion">Actualizaciones</string>
+    <string name="act_nueva_titulo">Nueva versión %1$s disponible</string>
+    <string name="act_actualizar">Actualizar</string>
+    <string name="act_mas_tarde">Más tarde</string>
+    <string name="act_descargando">Descargando la actualización…</string>
+    <string name="act_permiso_titulo">Un paso más</string>
+    <string name="act_permiso_texto">Para instalar la actualización, Android necesita que permitas a Hábitos instalar apps. Se abrirá Ajustes: activa «Permitir de esta fuente» y vuelve.</string>
+    <string name="act_abrir_ajustes">Abrir Ajustes</string>
+    <string name="act_instalando">Abriendo el instalador de Android…</string>
+    <string name="act_al_dia">Tienes la última versión.</string>
+    <string name="act_error_conexion">Sin conexión con GitHub. Inténtalo más tarde.</string>
+    <string name="act_error_firma">El archivo descargado no está firmado con la misma llave que tu app, así que no se instaló.</string>
+    <string name="act_error_descarga">La descarga falló. Inténtalo de nuevo.</string>
+    <string name="act_error_instalacion">Android no pudo instalar la actualización.</string>
+    <string name="act_buscar">Buscar actualizaciones</string>
+    <string name="act_buscando">Buscando…</string>
+    <string name="act_auto">Buscar automáticamente</string>
+    <string name="act_auto_sub">Como mucho cada 12 horas, al abrir la app</string>
+    <string name="act_notas">Novedades</string>
 </resources>

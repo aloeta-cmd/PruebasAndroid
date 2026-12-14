@@ -76,6 +76,22 @@ android {
         }
     }
 
+    // --- v0.9: dos "sabores" (flavors) de la misma app ---
+    // github: la que se descarga desde GitHub Releases. Trae el actualizador (busca versiones nuevas).
+    // play:   la de Google Play. Play prohíbe que una app se actualice sola fuera de la tienda, así que
+    //         este sabor NO incluye el actualizador ni sus permisos (INTERNET, instalar paquetes).
+    // El código común vive en src/main; lo propio de cada sabor, en src/github y src/play.
+    flavorDimensions += "distribucion"
+    productFlavors {
+        create("github") {
+            dimension = "distribucion"
+            isDefault = true // el que usa Android Studio y los tests por defecto
+        }
+        create("play") {
+            dimension = "distribucion"
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -113,6 +129,7 @@ dependencies {
     implementation(project(":feature:bienvenida"))
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
+    implementation(libs.androidx.datastore.preferences) // estado (configuración) de cada widget
     implementation(libs.androidx.work.runtime) // ver comentario en libs.versions.toml
     debugImplementation(libs.androidx.compose.ui.tooling)
 
@@ -121,6 +138,9 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
+    // Servidor HTTP falso para probar el actualizador sin internet ni releases de verdad.
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)

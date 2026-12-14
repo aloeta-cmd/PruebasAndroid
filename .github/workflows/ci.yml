@@ -39,16 +39,18 @@ jobs:
 
       # testDebugUnitTest = tests de los módulos Android (incluye Room con Robolectric);
       # :core:model:test = los del módulo de Kotlin puro.
+      # Desde la v0.9 la app tiene dos sabores (github y play): sus tareas llevan el nombre del sabor
+      # (assembleGithubDebug, lintPlayDebug…). Los módulos de librería siguen con lintDebug/testDebugUnitTest.
       - name: Compilar, lint y tests
         # Versión de desarrollo con el número de ejecución, ej. 0.0.0-dev.7
-        run: ./gradlew assembleDebug lintDebug testDebugUnitTest :core:model:test -PversionName=0.0.0-dev.${{ github.run_number }}
+        run: ./gradlew assembleGithubDebug lintDebug lintGithubDebug lintPlayDebug testDebugUnitTest testGithubDebugUnitTest :core:model:test -PversionName=0.0.0-dev.${{ github.run_number }}
 
       # El "artefacto" es un ZIP descargable desde la página de la ejecución (pestaña Actions).
       - name: Subir APK debug
         uses: actions/upload-artifact@v7
         with:
           name: app-debug-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/github/debug/*.apk
           retention-days: 14
 
       # Si algo falla, sube los informes de lint y tests para ver qué pasó.

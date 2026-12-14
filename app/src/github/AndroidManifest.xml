@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo el sabor «github»: lo que necesita el actualizador. La versión de Play no lleva nada de esto. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Preguntar a GitHub si hay versión nueva y descargar el APK. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Pedir al sistema que instale el APK descargado (el usuario lo autoriza en Ajustes y confirma cada vez). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <receiver android:name=".actualizador.ReceptorInstalacion" android:exported="false" />
+    </application>
+</manifest>

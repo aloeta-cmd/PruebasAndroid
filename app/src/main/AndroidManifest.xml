@@ -35,11 +35,11 @@
             </intent-filter>
         </receiver>
 
-        <!-- Widget de pantalla de inicio (Glance) -->
+        <!-- Catálogo de widgets (Glance). Cada uno tiene su "receptor" y su ficha en res/xml. -->
         <receiver
             android:name=".widget.ReceptorWidgetHabitos"
             android:exported="true"
-            android:label="@string/app_name">
+            android:label="@string/widget_lista_nombre">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -47,6 +47,60 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_habitos_info" />
         </receiver>
+        <receiver
+            android:name=".widget.ReceptorWidgetHabito"
+            android:exported="true"
+            android:label="@string/widget_habito_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_habito_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.ReceptorWidgetRacha"
+            android:exported="true"
+            android:label="@string/widget_racha_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_racha_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.ReceptorWidgetCalor"
+            android:exported="true"
+            android:label="@string/widget_calor_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_calor_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.ReceptorWidgetProgreso"
+            android:exported="true"
+            android:label="@string/widget_progreso_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_progreso_info" />
+        </receiver>
+        <!-- Se abre al añadir (o reconfigurar) un widget: elegir hábito y color. Lo lanza el launcher. -->
+        <activity
+            android:name=".widget.ConfigurarWidget"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.Habitos">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
     </application>
 
 </manifest>

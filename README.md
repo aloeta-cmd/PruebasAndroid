@@ -7,13 +7,16 @@
 - Varios hábitos, cada uno con su meta diaria (p. ej. 💧 8 vasos de agua, 📚 leer 1 vez).
 - Racha 🔥 de días seguidos y los últimos 7 días de un vistazo.
 - Pantalla de detalle con estadísticas e historial de 16 semanas. Tocando un día se puede corregir.
-- Widget de pantalla de inicio (Glance) para marcar hábitos sin abrir la app.
+- Cinco widgets (Glance): un hábito con su anillo (1×1/2×1), racha 🔥 (2×2), mapa de calor estilo GitHub (4×2),
+  lista de hoy (3×3) y progreso del día (2×2). Al añadirlos eliges hábito y color; capturas en [docs/widgets](docs/widgets/).
 - Recordatorio diario por hábito, a la hora que elijas, con botón "Hecho" en la notificación.
 - Exportar e importar una copia de seguridad en JSON (menú ⋮).
 - En español e inglés, según el idioma del teléfono (o el elegido para la app en Ajustes, Android 13+).
 - Material 3 con color dinámico (Android 12+), modo oscuro e icono adaptativo.
-- Datos guardados en el teléfono (DataStore). No usa internet. Solo pide permiso de notificaciones,
-  y únicamente al activar un recordatorio.
+- Datos guardados en el teléfono (Room). Solo pide permiso de notificaciones, y únicamente al activar un recordatorio.
+- **Se actualiza sola** (versión de GitHub): al abrir, como mucho cada 12 h, pregunta a GitHub si hay una Release nueva,
+  muestra las novedades y, si aceptas, descarga el APK, comprueba que está firmado con la misma llave y abre el instalador.
+  Se desactiva en ⋮ › Ajustes y acerca de. Es lo único que usa internet; la versión de Google Play no lo trae.
 
 Cómo funcionan los recordatorios (AlarmManager vs WorkManager), las copias y los idiomas: [docs/recordatorios.md](docs/recordatorios.md).
 
@@ -21,16 +24,24 @@ Hecha con Kotlin, Jetpack Compose y Gradle (Kotlin DSL + version catalog). Desde
 
 **Descargar:** última versión en [Releases](../../releases/latest).
 
+**Con Obtainium** (app libre que instala y actualiza apps directamente desde GitHub): añade la URL
+`https://github.com/aloeta-cmd/PruebasAndroid` y te avisará de cada Release nueva. Es una alternativa al actualizador
+integrado; puedes desactivar este en ⋮ › Ajustes y acerca de para no recibir dos avisos.
+
 ## Compilar en local (Mac)
 
 No hace falta instalar Java: se usa el que trae Android Studio.
 
 ```sh
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-./gradlew assembleDebug       # APK en app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest   # tests unitarios
-./gradlew lintDebug           # informe en app/build/reports/lint-results-debug.html
+./gradlew assembleGithubDebug                     # APK en app/build/outputs/apk/github/debug/
+./gradlew testDebugUnitTest testGithubDebugUnitTest :core:model:test   # tests unitarios
+./gradlew lintGithubDebug                         # informe en app/build/reports/lint-results-githubDebug.html
 ```
+
+Desde la v0.9 la app tiene dos **sabores** (*product flavors*): `github` (la de las Releases, con actualizador) y
+`play` (la de Google Play, sin actualizador ni permisos de internet o instalación). Por eso las tareas llevan el nombre
+del sabor. El APK de cada Release es el sabor `github` y el AAB es el sabor `play`.
 
 `local.properties` (no se sube al repo) indica dónde está el SDK: `sdk.dir=/Users/<tú>/Library/Android/sdk`.
 Android Studio lo crea solo al abrir el proyecto.
@@ -40,7 +51,7 @@ Android Studio lo crea solo al abrir el proyecto.
 - El CI (`.github/workflows/ci.yml`) compila cada push a `main` y cada PR. Deja el APK debug como artefacto en la pestaña **Actions**.
 - Para publicar una versión: `git tag v1.2.3 && git push origin v1.2.3`. El workflow `release.yml` compila el APK firmado y crea la **Release** con el APK adjunto.
 - Los **tests de interfaz** (`app/src/androidTest`) corren en un emulador dentro de Actions con `ui-tests.yml`,
-  solo en Pull Requests y a mano (un emulador gasta muchos minutos). En local: `./gradlew connectedDebugAndroidTest`
+  solo en Pull Requests y a mano (un emulador gasta muchos minutos). En local: `./gradlew connectedGithubDebugAndroidTest`
   con un emulador abierto.
 - **Arranque rápido** (lección 10): la app lleva un *Baseline Profile* generado con el módulo `:baselineprofile`.
   Explicación y mediciones en [docs/arranque.md](docs/arranque.md).

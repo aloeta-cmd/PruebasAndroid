@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ficha del widget «progreso». Tamaños en dp (una celda ≈ 73 dp − 16). targetCell* y widgetFeatures son de Android 12+. -->
+<!-- configure: al añadirlo se abre ConfigurarWidget; "reconfigurable" permite cambiarlo después (mantener pulsado). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedAttribute"
+    android:description="@string/widget_progreso_desc"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:previewImage="@drawable/vista_widget_progreso"
+    android:configure="io.github.aloetacmd.pruebasandroid.widget.ConfigurarWidget"
+    android:widgetFeatures="reconfigurable"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="3600000"
+    android:widgetCategory="home_screen" />

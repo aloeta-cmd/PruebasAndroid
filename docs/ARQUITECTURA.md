@@ -4,7 +4,7 @@
 
 ```
                     ┌─────────────────────────────────────────────┐
-                    │                    :app                     │  MainActivity, navegación, widget,
+                    │                    :app                     │  MainActivity, navegación, widgets,
                     │        (lo junta todo y lo arranca)         │  recordatorios, Contenedor (DI)
                     └──┬──────────┬─────────────┬──────────┬──────┘
                        │          │             │          │
@@ -161,6 +161,46 @@ bienvenida dicen "Página 2 de 3", y los textos usan `sp`, así que respetan el 
 **Rendimiento**: las animaciones que dependen del dedo (la bienvenida) leen la posición solo al **dibujar**
 (`graphicsLayer`/`drawBehind`), no al componer. Lint lo vigila (`FrequentlyChangingValue`). El Baseline Profile
 se regeneró para incluir la bienvenida y las formas nuevas.
+
+## Widgets (desde v0.9)
+
+Viven en `app/.../widget/`. Cada widget es una clase `GlanceAppWidget` + su receptor, y comparte piezas de `Comun.kt`:
+
+| Pieza | Para qué |
+|---|---|
+| `ColoresMarca` | Los colores de `:core:ui` (`EsquemaClaro`/`EsquemaOscuro`). **Para re-temar los widgets basta con cambiar el tema**. |
+| `Acento` | Color de cada widget con versión día y noche. Si eliges un color o un hábito, es ese; si no, el de la marca. |
+| `dibujarAnillo` / `dibujarMapa` | Glance no dibuja arcos ni rejillas: se pintan como bitmap **blanco** y se tiñen con `acento.tinte`, así el launcher cambia el color al pasar a modo oscuro. |
+| `ConfigEstado.kt` | Guarda qué hábito y qué color eligió cada widget en su propio estado de Glance. |
+| `ConfigurarWidget` | La pantalla que sale al añadir un widget (y desde «Ajustes» del widget). |
+| `VistasPrevias.kt` | En Android 15+ publica las vistas previas del selector, generadas con `providePreview` y datos de ejemplo. |
+
+Los cálculos (racha global, niveles del mapa de calor...) están en `:core:model` (`Tablero.kt`), con tests.
+
+**Tamaños**: cada widget usa `SizeMode.Responsive` con varios tamaños de referencia; Glance compone una versión
+por tamaño y el launcher elige la que cabe. Ojo: `LocalSize` es el tamaño de **referencia**, no el real. Por eso las
+imágenes usan `ContentScale.Fit` para llenar el hueco.
+
+**Límites de Glance que hemos encontrado**: una `Row`/`Column` admite como máximo 10 hijos, y no hay `Canvas`.
+
+**Actualización**: al cambiar un hábito, `Contenedor` llama a `actualizarWidgets()`, que redibuja todos los
+widgets de la lista `catalogoWidgets()`. Un widget nuevo hay que añadirlo ahí, en el manifiesto y en `res/xml/`.
+
+## Sabores y actualizador (desde v0.9)
+
+```
+app/src/main/     → código común (la interfaz `Actualizador` y sus diálogos)
+app/src/github/   → ActualizadorGitHub, ClienteGitHub, Instalador + permisos INTERNET y REQUEST_INSTALL_PACKAGES
+app/src/play/     → crearActualizador() = null  (sin red, sin permisos)
+```
+
+La app solo conoce la interfaz; cada sabor decide si hay implementación. Así la versión de Play no lleva
+ni una línea del actualizador ni sus permisos (se puede comprobar en el manifiesto final de cada sabor).
+
+Flujo: `comprobarAlAbrir()` (si toca: 12 h y no es versión `-dev`) → `Comprobador` pide
+`/releases/latest` → `Actualizaciones.evaluar()` compara semver y mira si la omitiste → diálogo →
+descarga a `cache/actualizacion/` (primero `.parcial`, luego se renombra) → `Instalador.mismaFirma()`
+compara los certificados SHA-256 del APK con los de la app instalada → `PackageInstaller`.
 
 ## Lo siguiente que haría si la app creciera
 

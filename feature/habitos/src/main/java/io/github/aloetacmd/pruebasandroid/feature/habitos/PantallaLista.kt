@@ -108,7 +108,7 @@ fun PantallaLista(
                             onClick = { menu = false; onImportar() },
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.acerca_de)) },
+                            text = { Text(stringResource(R.string.ajustes_y_acerca)) },
                             onClick = { menu = false; onAcercaDe() },
                         )
                     }

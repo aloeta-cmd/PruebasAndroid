@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Personajes</title>
+<link rel="stylesheet" href="comun.css">
+<script src="personajes.js"></script>
+<style>
+  html, body { width: 1600px; height: 950px; background: #F4F9FD; color: #16324A; }
+  h1 { font-size: 40px; font-weight: 1000; padding: 34px 44px 4px; }
+  .sub { font-size: 18px; font-weight: 700; color: #6B8299; padding: 0 44px 14px; }
+  .fila { display: flex; align-items: center; gap: 18px; margin: 12px 36px; padding: 16px 24px; background: #fff; border-radius: 32px; box-shadow: 0 4px 0 #E3EEF6; }
+  .ficha { width: 300px; }
+  .ficha h2 { font-size: 30px; font-weight: 1000; display: flex; align-items: center; gap: 10px; }
+  .ficha h2 small { font-size: 13px; font-weight: 900; color: #fff; background: #22B8A8; padding: 4px 10px; border-radius: 99px; letter-spacing: .5px; }
+  .ficha p { font-size: 15.5px; font-weight: 700; color: #4D6478; line-height: 1.4; margin-top: 6px; }
+  .pose { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 230px; }
+  .pose span { font-size: 14px; font-weight: 900; color: #6B8299; letter-spacing: 1px; text-transform: uppercase; }
+  .mini { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-left: auto; }
+  .mini div { display: flex; gap: 10px; align-items: flex-end; }
+  .mini span { font-size: 12px; font-weight: 900; color: #6B8299; }
+</style></head>
+<body>
+<h1>Personajes compañeros · 3 propuestas</h1>
+<div class="sub">Originales, 3D suave con sombreado real. Cuatro poses: saluda por la mañana, se anima al marcar, celebra el día completo y se preocupa si la racha peligra. A la derecha, cómo se ven en pequeño (48 y 24 dp).</div>
+<div id="filas"></div>
+<script>
+const fichas = [
+  ["nubi", "Nubi", "recomendada", "Una nubecita esponjosa y optimista. Cuando cumples el día sale un arcoíris; si la racha peligra se pone gris y suelta una gotita. Combina con la paleta fresca."],
+  ["lumi", "Lumi", "", "Una luciérnaga curiosa: su barriga brilla más cuanto más larga es tu racha y casi se apaga si está en peligro. La luz es la racha."],
+  ["canto", "Canto", "", "Un guijarro de río tranquilo con un mechón de musgo y una florecita. Habla de constancia: «gota a gota se pule la piedra»."],
+];
+const poses = [["saludo", "Saluda"], ["animado", "Se anima"], ["celebracion", "Celebra"], ["preocupado", "Se preocupa"]];
+document.getElementById("filas").innerHTML = fichas.map(([k, n, tag, txt]) => `<div class="fila">
+  <div class="ficha"><h2>${n}${tag ? `<small>${tag.toUpperCase()}</small>` : ""}</h2><p>${txt}</p></div>
+  ${poses.map(([p, t]) => `<div class="pose">${personaje(k, p, 190)}<span>${t}</span></div>`).join("")}
+  <div class="mini"><div>${personaje(k, "saludo", 48)}${personaje(k, "saludo", 24)}</div><span>48 · 24 dp</span></div>
+</div>`).join("");
+</script>
+</body></html>

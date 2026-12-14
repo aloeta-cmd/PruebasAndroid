@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Dirección A · Jardín</title>
+<link rel="stylesheet" href="comun.css">
+<script src="formas.js"></script>
+<style>
+  :root { --fondo:#FBF8F3; --sup:#FFFFFF; --sup2:#F3EEE6; --tinta:#1D2420; --suave:#66706A; --verde:#1F6B57; --verde-c:#CDEBDD;
+          --coral:#B4492F; --coral-c:#FFDBD0; --ambar:#F2A93B; --linea:#E7E0D5; }
+  body { background: var(--fondo); color: var(--tinta); }
+  .barra-estado { color: var(--tinta); }
+  .cab { padding: 10px 22px 0; }
+  .fecha { font-size: 14px; font-weight: 700; color: var(--suave); letter-spacing: .3px; }
+  h1 { font-size: 34px; font-weight: 900; letter-spacing: -.6px; line-height: 1.1; }
+  .semana { display: flex; justify-content: space-between; padding: 16px 18px 6px; }
+  .dia { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; color: var(--suave); }
+  .dia.hoy span { color: var(--verde); }
+  .heroe { margin: 12px 16px; border-radius: 32px; padding: 18px 20px; background: var(--verde); color: #fff; display: flex; align-items: center; gap: 16px; position: relative; overflow: hidden; }
+  .heroe .grande { font-size: 30px; font-weight: 900; line-height: 1; }
+  .heroe .chico { font-size: 14px; font-weight: 700; opacity: .85; margin-top: 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 99px; font-size: 13px; font-weight: 800; }
+  .lista { padding: 4px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .tarjeta { background: var(--sup); border-radius: 26px; padding: 12px 14px 12px 12px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 0 var(--linea); }
+  .tarjeta .nombre { font-size: 17px; font-weight: 800; }
+  .tarjeta .sub { font-size: 13px; font-weight: 700; color: var(--suave); display: flex; gap: 8px; align-items: center; margin-top: 2px; }
+  .tarjeta.hecha { background: var(--sup2); }
+  .tarjeta.hecha .nombre { color: var(--suave); }
+  .segm { display: flex; gap: 3px; margin-top: 6px; }
+  .segm i { width: 16px; height: 6px; border-radius: 3px; background: var(--linea); }
+  .check { margin-left: auto; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 900; }
+  .fab { position: absolute; right: 18px; bottom: 96px; height: 60px; padding: 0 22px; border-radius: 20px; background: var(--coral); color: #fff; display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 16px; box-shadow: 0 6px 16px rgba(180,73,47,.28); }
+  .navbar { position: absolute; bottom: 0; left: 0; right: 0; height: 80px; background: var(--sup2); display: flex; justify-content: space-around; padding-top: 12px; }
+  .navbar div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: var(--suave); }
+  .navbar .pill { width: 60px; height: 30px; border-radius: 15px; display: grid; place-items: center; font-size: 17px; }
+  .navbar .sel .pill { background: var(--verde-c); }
+  .navbar .sel { color: var(--tinta); }
+  /* detalle */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px; font-size: 22px; }
+  .tit-det { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0 8px; }
+  .tit-det h2 { font-size: 28px; font-weight: 900; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px 16px; }
+  .stat { background: var(--sup); border-radius: 22px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 26px; font-weight: 900; }
+  .stat span { font-size: 12px; font-weight: 800; color: var(--suave); }
+  .bloque { margin: 8px 16px; background: var(--sup); border-radius: 28px; padding: 16px; }
+  .bloque h3 { font-size: 16px; font-weight: 900; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .bloque h3 small { font-size: 13px; color: var(--suave); font-weight: 800; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; font-size: 13px; font-weight: 800; text-align: center; }
+  .cal .cab-d { color: var(--suave); font-size: 11px; }
+  .cal div.c { height: 34px; display: grid; place-items: center; position: relative; }
+  .cal .banda { background: var(--verde-c); }
+  .cal .ini { border-radius: 17px 0 0 17px; } .cal .fin { border-radius: 0 17px 17px 0; } .cal .sola { border-radius: 17px; }
+  .cal .hoyc span { background: var(--verde); color: #fff; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; }
+  .cal .fut { color: #C2BBB0; }
+  .heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 11px); gap: 3px; }
+  .heat i { width: 11px; height: 11px; border-radius: 3px; }
+  /* logros */
+  .racha { margin: 8px 16px; padding: 22px; border-radius: 34px; background: linear-gradient(160deg, #FFE7C7, #FFD7C9); position: relative; overflow: hidden; }
+  .racha .n { font-size: 76px; font-weight: 1000; line-height: .9; color: var(--coral); letter-spacing: -2px; }
+  .racha .t { font-size: 20px; font-weight: 900; color: var(--coral); }
+  .racha .r { font-size: 14px; font-weight: 800; color: #7A4B3A; margin-top: 6px; }
+  .puntos { display: flex; gap: 8px; margin-top: 16px; }
+  .puntos div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 900; color: #7A4B3A; }
+  .puntos i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 16px; }
+  .insignias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 6px; padding: 4px 16px; }
+  .ins { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .ins b { font-size: 13px; font-weight: 900; line-height: 1.15; }
+  .ins span { font-size: 11px; font-weight: 800; color: var(--suave); }
+  .sec { padding: 14px 22px 8px; font-size: 18px; font-weight: 900; display: flex; justify-content: space-between; align-items: baseline; }
+  .sec small { font-size: 13px; color: var(--suave); }
+  .confeti i { position: absolute; width: 8px; height: 14px; border-radius: 3px; }
+</style></head>
+<body>
+<!-- ===================== HOY ===================== -->
+<section class="pantalla" id="hoy">
+  <div class="barra-estado"><span>9:41</span><span class="iconos"><i></i><i></i><i></i></span></div>
+  <div class="cab"><div class="fecha">LUNES 14 DE DICIEMBRE</div><h1>¡Buenos días!</h1></div>
+  <div class="semana" id="semanaA"></div>
+  <div class="heroe">
+    <div id="anilloHeroe"></div>
+    <div><div class="grande num">4 de 6</div><div class="chico">hábitos hechos hoy</div>
+      <div style="margin-top:10px"><span class="chip" style="background:#FFE3B8;color:#7A3B12">🔥 12 días de racha</span></div></div>
+    <svg width="120" height="120" style="position:absolute;right:-26px;top:-30px;opacity:.12" id="decoHeroe"></svg>
+  </div>
+  <div class="lista" id="listaA"></div>
+  <div class="fab">＋ Nuevo</div>
+  <div class="navbar"><div class="sel"><span class="pill">☀️</span>Hoy</div><div><span class="pill">📈</span>Progreso</div><div><span class="pill">🏅</span>Logros</div></div>
+</section>
+
+<!-- ===================== DETALLE ===================== -->
+<section class="pantalla" id="detalle">
+  <div class="barra-estado"><span>9:41</span><span class="iconos"><i></i><i></i><i></i></span></div>
+  <div class="top"><span>←</span><span style="font-size:18px">✎ &nbsp; ⋮</span></div>
+  <div class="tit-det"><div id="iconoDet"></div><h2>Leer 20 páginas</h2>
+    <span class="chip" style="background:var(--verde-c);color:var(--verde)">Todos los días · 21:30</span></div>
+  <div class="stats">
+    <div class="stat"><b class="num" style="color:var(--coral)">🔥12</b><span>racha actual</span></div>
+    <div class="stat"><b class="num">31</b><span>récord</span></div>
+    <div class="stat"><b class="num">87%</b><span>últimos 30 días</span></div>
+  </div>
+  <div class="bloque"><h3>Diciembre <small>‹ &nbsp; ›</small></h3><div class="cal" id="calA"></div></div>
+  <div class="bloque"><h3>Últimas 20 semanas <small>148 días</small></h3><div class="heat" id="heatA"></div>
+    <div class="fila" style="gap:4px;margin-top:10px;font-size:11px;font-weight:800;color:var(--suave);justify-content:flex-end">menos <span id="leyA" class="fila" style="gap:3px"></span> más</div></div>
+  <div class="nav-gestos"></div>
+</section>
+
+<!-- ===================== LOGROS / RACHA ===================== -->
+<section class="pantalla" id="logros">
+  <div class="barra-estado"><span>9:41</span><span class="iconos"><i></i><i></i><i></i></span></div>
+  <div class="cab" style="padding-bottom:6px"><h1>Logros</h1></div>
+  <div class="racha">
+    <div class="confeti" id="confeti"></div>
+    <div class="fila" style="justify-content:space-between;position:relative">
+      <div><div class="n num">12</div><div class="t">días seguidos</div><div class="r">Récord: 31 · ¡ya vas a la mitad!</div></div>
+      <div id="llama"></div>
+    </div>
+    <div class="puntos" id="puntos"></div>
+  </div>
+  <div class="sec">Insignias <small>7 de 12</small></div>
+  <div class="insignias" id="insA"></div>
+  <div class="navbar"><div><span class="pill">☀️</span>Hoy</div><div><span class="pill">📈</span>Progreso</div><div class="sel"><span class="pill">🏅</span>Logros</div></div>
+</section>
+
+<script>
+const V = "#1F6B57", VC = "#CDEBDD", C = "#B4492F", L = "#E7E0D5";
+// Semana con anillos de cumplimiento del día
+const dias = [["M",1],["X",1],["J",.66],["V",1],["S",.5],["D",1],["L",.66]];
+document.getElementById("semanaA").innerHTML = dias.map(([d,p],i)=>`<div class="dia ${i==6?"hoy":""}">
+  ${anillo(40,5,p,i==6?V:"#6FA592",L,`<text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="900" fill="${i==6?V:"#1D2420"}">${8+i}</text>`)}
+  <span>${d}</span></div>`).join("");
+document.getElementById("anilloHeroe").innerHTML = anillo(84,10,4/6,"#fff","rgba(255,255,255,.22)",
+  `<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="24" font-weight="900" fill="#fff">67%</text>`);
+document.getElementById("decoHeroe").innerHTML = `<path d="${FORMAS.sol(120)}" fill="#fff"/>`;
+const habs = [
+  ["💧","#D9ECFF","Beber agua","6 de 8 vasos", "seg", .75, "#2F7FD1"],
+  ["📖","#CDEBDD","Leer 20 páginas","🔥 12 días", "hecho", 1, V],
+  ["🧘","#EADFFF","Meditar 10 min","🔥 5 días", "hecho", 1, "#6B4FB8"],
+  ["🏃","#FFDBD0","Salir a correr","L · X · V", "pend", 0, C],
+  ["🦷","#FFF0C2","Usar hilo dental","🔥 30 días", "hecho", 1, "#B37A00"],
+];
+document.getElementById("listaA").innerHTML = habs.map(([e,bg,n,s,t,p,col],i)=>`
+  <div class="tarjeta ${t=="hecho"?"hecha":""}">
+    ${forma(["galleta","sol","trebol","flor","galleta"][i],52,bg,e)}
+    <div><div class="nombre">${n}</div><div class="sub">${s}</div>
+      ${t=="seg"?`<div class="segm">${Array.from({length:8},(_,k)=>`<i style="${k<6?`background:${col}`:""}"></i>`).join("")}</div>`:""}</div>
+    ${t=="hecho"?`<div class="check" style="background:${col};color:#fff">✓</div>`
+     : t=="seg"?`<div class="check" style="margin-left:auto">${anillo(48,5,p,col,L,`<text x="50%" y="56%" text-anchor="middle" dominant-baseline="middle" font-size="20" font-weight="900" fill="${col}">+</text>`)}</div>`
+     : `<div class="check" style="border:3px solid ${L};color:${L}"></div>`}
+  </div>`).join("");
+
+// Detalle
+document.getElementById("iconoDet").innerHTML = forma("sol",104,VC,"📖");
+const cal = document.getElementById("calA");
+let h = ["L","M","M","J","V","S","D"].map(d=>`<div class="cab-d">${d}</div>`).join("");
+h += `<div class="c"></div>`; // diciembre 2026 empieza martes
+const hechos = new Set([1,3,4,5,6,7,8,9,10,11,12,13,14]);
+for (let d=1; d<=31; d++) {
+  const col = d % 7; // dic-2026 empieza en martes: columna L=0 … D=6
+  const hecho = hechos.has(d), prev = hechos.has(d-1) && col!==0, next = hechos.has(d+1) && col!==6 && d<14;
+  let cls = "c";
+  if (d>14) cls += " fut";
+  else if (hecho) cls += " banda " + (prev&&next?"":prev?"fin":next?"ini":"sola");
+  h += `<div class="${cls} ${d==14?"hoyc":""}"><span>${d}</span></div>`;
+}
+cal.innerHTML = h;
+const r = semilla(7), tonos = ["#EDE7DD","#B9DCCB","#7FBFA4","#3F8F73",V];
+document.getElementById("heatA").innerHTML = Array.from({length:140},(_,i)=>{
+  const x = r(); const v = i>137?0: x<.12?0: x<.25?1: x<.45?2: x<.7?3:4; return `<i style="background:${tonos[v]}"></i>`;}).join("");
+document.getElementById("leyA").innerHTML = tonos.map(t=>`<i style="display:block;width:11px;height:11px;border-radius:3px;background:${t}"></i>`).join("");
+
+// Logros
+document.getElementById("llama").innerHTML = forma("galleta",120,"#FFB561",`<tspan font-size="64">🔥</tspan>`);
+document.getElementById("puntos").innerHTML = ["M","X","J","V","S","D","L"].map((d,i)=>`<div>
+  <i style="background:${i<6?C:"#fff"};color:${i<6?"#fff":C};${i==6?"border:3px dashed "+C:""}">${i<6?"✓":""}</i>${d}</div>`).join("");
+const rc = semilla(3), colsConf = ["#F2A93B",C,V,"#6B4FB8","#2F7FD1"];
+document.getElementById("confeti").innerHTML = Array.from({length:14},(_,i)=>`<i style="left:${(52+rc()*46).toFixed(0)}%;top:${(rc()*50).toFixed(0)}%;
+  background:${colsConf[i%5]};transform:rotate(${(rc()*180).toFixed(0)}deg);opacity:.55"></i>`).join("");
+const ins = [
+  ["sol","#FFE3B8","🔥","Una semana","7 días seguidos",1],["galleta","#CDEBDD","🌱","Primer paso","primer hábito",1],
+  ["trebol","#D9ECFF","💧","Hidratado","100 vasos",1],["flor","#EADFFF","✨","Día perfecto","todo en un día",1],
+  ["sol","#FFDBD0","🏃","Constante","30 días cumplidos",1],["galleta","#FFF0C2","📚","Lector","50 veces",1],
+  ["flor","#CDEBDD","🌳","Un mes","racha de 30",.4],["trebol","#EDE7DD","💯","Cien","100 días",.22],["sol","#EDE7DD","👑","Leyenda","racha de 100",.12],
+];
+document.getElementById("insA").innerHTML = ins.map(([f,bg,e,n,s,p])=>`<div class="ins">
+  ${p>=1? forma(f,92,bg,e) : `<div style="position:relative;width:92px;height:92px">${forma(f,92,"#F3EEE6",`<tspan opacity=".35">${e}</tspan>`)}
+     <div style="position:absolute;inset:-4px">${anillo(100,5,p,C,"#EDE7DD")}</div></div>`}
+  <b>${n}</b><span>${p>=1?s:Math.round(p*100)+"% · "+s}</span></div>`).join("");
+
+document.getElementById((location.hash||"#hoy").slice(1)).classList.add("activa");
+</script>
+</body></html>

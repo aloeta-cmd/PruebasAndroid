@@ -2,6 +2,9 @@
 
 Todo lo que se copiaría en Play Console. Nada de esto se ha subido: es la preparación.
 
+> Desde la v0.9 a Play se sube el **sabor `play`** (el AAB de cada Release): no trae el actualizador ni los permisos
+> `INTERNET` y `REQUEST_INSTALL_PACKAGES`, así que lo que dice esta ficha sobre Internet sigue siendo cierto.
+
 ## Datos básicos
 | Campo | Valor |
 |---|---|

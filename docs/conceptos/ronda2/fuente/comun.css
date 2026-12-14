@@ -1,0 +1,13 @@
+/* Estilos comunes de las maquetas (no es código de la app). */
+@font-face { font-family: Nunito; src: url("../../../../core/ui/src/main/res/font/nunito.ttf"); font-weight: 200 1000; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 412px; height: 915px; overflow: hidden; font-family: Nunito, sans-serif; -webkit-font-smoothing: antialiased; }
+.pantalla { display: none; position: relative; width: 412px; height: 915px; overflow: hidden; }
+.pantalla.activa { display: block; }
+.barra-estado { height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 13px; font-weight: 700; }
+.barra-estado .iconos { display: flex; gap: 6px; align-items: center; }
+.barra-estado .iconos i { display: block; width: 14px; height: 10px; border-radius: 2px; background: currentColor; opacity: .85; }
+.nav-gestos { position: absolute; bottom: 8px; left: 50%; width: 108px; height: 4px; margin-left: -54px; border-radius: 2px; background: currentColor; opacity: .35; }
+.fila { display: flex; align-items: center; }
+.num { font-variant-numeric: tabular-nums; }
+svg { display: block; }

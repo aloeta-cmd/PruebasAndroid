@@ -69,6 +69,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.aloetacmd.pruebasandroid.BuildConfig
+import io.github.aloetacmd.pruebasandroid.actualizador.AjustesActualizacion
+import io.github.aloetacmd.pruebasandroid.actualizador.DialogosActualizacion
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import io.github.aloetacmd.pruebasandroid.contenedor
 import io.github.aloetacmd.pruebasandroid.core.model.Copias
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
@@ -295,6 +299,12 @@ private fun AppPrincipal() {
         )
     }
     if (acercaDe) DialogoAcercaDe(onCerrar = { acercaDe = false })
+
+    // Actualizador (solo versión de GitHub): una comprobación al abrir y sus diálogos encima de todo.
+    contenedor.actualizador?.let { act ->
+        LaunchedEffect(Unit) { act.comprobarAlAbrir() }
+        DialogosActualizacion(act)
+    }
     aImportar?.let { nuevos ->
         AlertDialog(
             onDismissRequest = { aImportar = null },
@@ -328,11 +338,19 @@ private suspend fun leer(context: Context, uri: Uri): String? = withContext(Disp
 
 @Composable
 private fun DialogoAcercaDe(onCerrar: () -> Unit) {
+    val contenedor = LocalContext.current.applicationContext.contenedor
     AlertDialog(
         onDismissRequest = onCerrar,
         title = { Text(stringResource(R.string.app_name)) },
         text = {
-            Text(stringResource(R.string.acerca_texto, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, BuildConfig.GIT_SHA))
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                // En la versión de GitHub, arriba van los ajustes del actualizador.
+                contenedor.actualizador?.let { act ->
+                    AjustesActualizacion(act, contenedor.preferencias)
+                    Spacer(Modifier.height(16.dp))
+                }
+                Text(stringResource(R.string.acerca_texto, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, BuildConfig.GIT_SHA))
+            }
         },
         confirmButton = { TextButton(onClick = onCerrar) { Text(stringResource(R.string.cerrar)) } },
     )

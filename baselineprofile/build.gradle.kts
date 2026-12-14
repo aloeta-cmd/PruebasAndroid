@@ -28,6 +28,13 @@ android {
     }
 
     targetProjectPath = ":app"
+
+    // Los mismos sabores que :app, para poder medir/generar el perfil del que se quiera.
+    flavorDimensions += "distribucion"
+    productFlavors {
+        create("github") { dimension = "distribucion" }
+        create("play") { dimension = "distribucion" }
+    }
 }
 
 // Usa el emulador o teléfono conectado (no crea uno propio).
