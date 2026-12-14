@@ -16,9 +16,9 @@ Una app Android sencilla pero real (Kotlin + Jetpack Compose, Gradle con Kotlin 
 8. Opcional: Dependabot para actualizar dependencias.
 
 ## Reglas
-- Repo **privado** `aloeta-cmd/PruebasAndroid` (el usuario autorizó crearlo y hacer push a él para las pruebas). No tocar otros repos.
+- Repo **público** `aloeta-cmd/PruebasAndroid` (era privado; el usuario lo hizo público el 14-dic para descargar el APK sin iniciar sesión). Escaneo de secretos con push protection activo: nunca subir llaves ni contraseñas. No tocar otros repos.
 - `gh` en /opt/homebrew/bin con la cuenta aloeta-cmd. Si una acción necesita el scope `workflow` del token y falla, avisar (el push por SSH sí funciona).
-- Cuidar los minutos de Actions de repos privados (2000/mes en plan gratis): usar caché y no lanzar builds innecesarios.
+- Al ser público, los minutos de Actions son ilimitados; aun así, usar caché y no lanzar builds innecesarios.
 - Nada de secretos en el repo. No esquivar bloqueos de permisos: detenerse y avisar.
 - El usuario habla español.
 
