@@ -3,6 +3,43 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen
 [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. El `versionCode` es `MAYOR·10000 + MENOR·100 + PARCHE`.
 
+## [0.9.0] - 2026-12-14 · Widgets y actualizador
+Cinco widgets para la pantalla de inicio y una app que se actualiza sola desde GitHub.
+### Añadido
+- **Catálogo de 5 widgets** (Glance), cada uno con su configuración al añadirlo (qué hábito y qué color) y
+  editable después desde el menú del widget («Ajustes»):
+  - **Hábito** (1×1 y 2×1): anillo de progreso con el emoji; tocarlo suma 1. En 2×1 añade nombre y cuenta.
+  - **Racha** (2×2 y 4×2): 🔥, el número grande, el récord y los últimos 7 días con su inicial.
+  - **Mapa de calor** (4×2 y 3×2): las últimas semanas estilo GitHub; caben más semanas cuanto más ancho.
+  - **Lista de hoy** (3×3 y 2×2): marca tus hábitos sin abrir la app.
+  - **Progreso del día** (2×2 y 4×2): anillo «4/6» y, si hay sitio, los emojis de lo que falta. 🎉 al completarlo.
+- Las vistas previas del selector de widgets son reales: en Android 15+ las genera la propia app con datos de
+  ejemplo; en versiones anteriores son capturas (`res/drawable-nodpi/vista_widget_*.png`).
+- **Actualizador** (solo en la versión de GitHub): al abrir, como mucho cada 12 h, consulta la última Release.
+  Si hay una nueva, muestra sus notas con «Actualizar» y «Más tarde» (que omite esa versión). Descarga el APK con
+  progreso, **comprueba que lo firmó la misma llave** y abre el instalador del sistema (pide el permiso de
+  «instalar apps desconocidas» la primera vez). En ⋮ › Ajustes y acerca de: interruptor y «Buscar actualizaciones».
+  Sin conexión no molesta.
+- **Dos sabores** de la app: `github` (con actualizador y permiso de internet) y `play` (sin ninguno de los dos).
+- README: cómo seguir la app con **Obtainium**.
+### Cambiado
+- Marcar un hábito, desde la app o desde cualquier widget, redibuja **todos** los widgets.
+- Los dibujos de los widgets (anillos y mapa) se pintan como máscara blanca y se tiñen con un color día/noche:
+  así cambian solos al pasar a **modo oscuro**, sin redibujar.
+- Las tareas de Gradle llevan el sabor: `assembleGithubDebug`, `lintGithubDebug`, `bundlePlayRelease`...
+  Los workflows están actualizados (la Release adjunta el APK `github` y el AAB `play`).
+### Arreglado (encontrado al probar en el emulador)
+- La racha solo mostraba 5 de los 7 puntos: en Glance una `Row` admite como máximo **10 hijos** (7 puntos + 6 separadores = 13).
+- El anillo del widget 1×1 se quedaba pequeño: faltaba un tamaño intermedio (72 dp) en `SizeMode.Responsive`.
+- El mapa de calor no llenaba el widget: ahora la imagen se ajusta al hueco real (`ContentScale.Fit`).
+### Tests
+- 11 tests de versiones (semver, lectura de la Release, cuándo comprobar) y 8 de los cálculos de los widgets en `:core:model`.
+- 7 tests del actualizador contra un servidor falso (**MockWebServer**): cabeceras sin token, descarga con progreso,
+  404, 403, conexión cortada a mitad... Ninguno publica Releases de verdad.
+- 3 tests de la configuración de los widgets.
+- Probado a mano en el emulador: cada widget a 2 tamaños, en claro y oscuro, y la actualización completa
+  0.7.9 → 0.8.0 con la Release real. Capturas en [docs/widgets](docs/widgets/).
+
 ## [0.8.0] - 2026-12-13 · Lista para la tienda
 Nada cambia en la app: esta versión prepara todo lo necesario para publicarla en Google Play (sin subirla).
 ### Añadido

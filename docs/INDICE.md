@@ -120,6 +120,15 @@ El diseño está explicado en [ARQUITECTURA.md](ARQUITECTURA.md#diseño-desde-v0
 La política de privacidad, la ficha completa en dos idiomas y las imágenes **generadas con un test**.
 Está la lista de comprobación para Play, con lo que falta y quién lo hace (ver abajo). No se ha subido nada a Play.
 
+### v0.9.0 · Widgets y actualizador
+[Release](https://github.com/aloeta-cmd/PruebasAndroid/releases/tag/v0.9.0) · [capturas](widgets/README.md)
+- **5 widgets** configurables (hábito, racha, mapa de calor, lista, progreso), probados a 2 tamaños y en modo oscuro.
+- **Sabores** (*product flavors*): el mismo código produce dos apps. `github` trae el actualizador; `play` no
+  (Google Play no permite que una app se instale actualizaciones por su cuenta).
+- **Actualizador**: pregunta a la API pública de GitHub por la última Release, compara versiones (semver),
+  descarga el APK y verifica la firma antes de instalar. Por eso es tan importante no perder la llave (lección 4):
+  sin la misma firma, Android no deja actualizar.
+
 ---
 
 ## Minutos de GitHub Actions gastados

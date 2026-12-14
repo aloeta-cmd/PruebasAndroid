@@ -11,10 +11,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.glance.GlanceModifier
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceTheme
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.appWidgetBackground
@@ -54,28 +52,25 @@ suspend fun actualizarWidgets(context: Context) {
     catalogoWidgets().forEach { it.updateAll(context) }
 }
 
-// --- Configuración por widget (se guarda en el "estado" de Glance de cada instancia) ---
+/**
+ * Color de acento de un widget, con su versión para modo claro y para modo oscuro.
+ * Los colores de hábito son iguales en los dos modos; el de la marca cambia (verde oscuro de día,
+ * verde claro de noche). Quien cambia de uno a otro es el launcher, sin redibujar el widget.
+ */
+class Acento(private val claro: Color, private val oscuro: Color = claro) {
+    /** El acento con transparencia [alfa] (0 = invisible, 1 = opaco). */
+    fun suave(alfa: Float): ColorProvider =
+        androidx.glance.color.ColorProvider(day = claro.copy(alpha = alfa), night = oscuro.copy(alpha = alfa))
 
-private val CLAVE_HABITO = longPreferencesKey("habito_id")
-private val CLAVE_COLOR = intPreferencesKey("color")
-private const val TODOS = -1L
-private const val AUTOMATICO = -1
-
-fun Preferences.config() = ConfigWidget(
-    habitoId = this[CLAVE_HABITO]?.takeIf { it != TODOS },
-    color = this[CLAVE_COLOR]?.takeIf { it != AUTOMATICO },
-)
-
-fun ConfigWidget.guardarEn(prefs: androidx.datastore.preferences.core.MutablePreferences) {
-    prefs[CLAVE_HABITO] = habitoId ?: TODOS
-    prefs[CLAVE_COLOR] = color ?: AUTOMATICO
+    /** Tinte para las imágenes dibujadas como "máscara" blanca (ver [dibujarAnillo] y [dibujarMapa]). */
+    val tinte get() = ColorFilter.tint(suave(1f))
 }
 
 /** El acento de un widget: el color elegido; si no, el del hábito; si no, el de la marca. */
-fun acento(config: ConfigWidget, colorDelHabito: Int?): Color = when {
-    config.color != null -> colorHabito(config.color!!)
-    colorDelHabito != null -> colorHabito(colorDelHabito)
-    else -> EsquemaClaro.primary
+fun acento(config: ConfigWidget, colorDelHabito: Int?): Acento = when {
+    config.color != null -> Acento(colorHabito(config.color!!))
+    colorDelHabito != null -> Acento(colorHabito(colorDelHabito))
+    else -> Acento(EsquemaClaro.primary, EsquemaOscuro.primary)
 }
 
 /** Fondo redondeado común a todos los widgets (respeta el radio del launcher en Android 12+). */
@@ -97,11 +92,17 @@ fun Color.suave(alfa: Float) = ColorProvider(copy(alpha = alfa))
 
 // --- Dibujos con Canvas: Glance no sabe dibujar arcos ni rejillas, así que se pintan como imagen ---
 
-/**
- * Anillo de progreso como imagen. La pista es el mismo color con transparencia, así funciona
- * en modo claro y oscuro sin pintar dos versiones.
+/*
+ * Truco para el modo oscuro: los dibujos se pintan en BLANCO (con más o menos transparencia) y el
+ * widget les aplica un tinte con `colorFilter = acento.tinte`. El tinte conserva la transparencia de
+ * cada píxel y, como es un color "día/noche", el launcher lo cambia solo al pasar a modo oscuro.
+ * Si pintáramos el color directamente en el bitmap, se quedaría fijo con el de modo claro.
  */
-fun dibujarAnillo(context: Context, tam: Dp, grosor: Dp, progreso: Float, color: Color): Bitmap {
+private val Mascara = Color.White
+
+/** Anillo de progreso como imagen (máscara blanca: la pista al 22 %, el arco opaco). */
+fun dibujarAnillo(context: Context, tam: Dp, grosor: Dp, progreso: Float): Bitmap {
+    val color = Mascara
     val d = context.resources.displayMetrics.density
     val px = max(1, (tam.value * d).roundToInt())
     val g = grosor.value * d
@@ -130,7 +131,8 @@ private val AlfaNivel = floatArrayOf(0.12f, 0.35f, 0.55f, 0.78f, 1f)
  * Mapa de calor como imagen: columnas = semanas, filas = lunes…domingo. El tamaño de celda se calcula
  * para llenar [alto]; el número de semanas lo decide quien llama según el ancho disponible.
  */
-fun dibujarMapa(context: Context, niveles: List<List<Int?>>, alto: Dp, color: Color): Bitmap {
+fun dibujarMapa(context: Context, niveles: List<List<Int?>>, alto: Dp): Bitmap {
+    val color = Mascara
     val d = context.resources.displayMetrics.density
     val altoPx = max(7, (alto.value * d).roundToInt())
     val paso = altoPx / 7f // celda + hueco

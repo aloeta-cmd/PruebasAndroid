@@ -29,7 +29,7 @@ import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
-import androidx.glance.layout.size
+import androidx.glance.layout.ContentScale
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
@@ -49,7 +49,7 @@ import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
  */
 class WidgetCalor : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
-    override val sizeMode = SizeMode.Responsive(setOf(MEDIANO, ANCHO))
+    override val sizeMode = SizeMode.Responsive(setOf(MEDIANO, ANCHO, ALTO, GRANDE))
     override val previewSizeMode = SizeMode.Responsive(setOf(MEDIANO, ANCHO))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -69,6 +69,8 @@ class WidgetCalor : GlanceAppWidget() {
     companion object {
         val MEDIANO = DpSize(180.dp, 100.dp)
         val ANCHO = DpSize(250.dp, 100.dp)
+        val ALTO = DpSize(250.dp, 170.dp)
+        val GRANDE = DpSize(330.dp, 200.dp)
     }
 }
 
@@ -89,8 +91,7 @@ private fun ContenidoCalor(habitos: List<Habito>?, config: ConfigWidget, hoy: Lo
     val paso = altoMapa.value / 7f
     val semanas = floor((tam.width - relleno * 2).value / paso).toInt().coerceIn(4, 26)
     val niveles = Tablero.mapaCalor(lista, hoy, semanas, habito?.id)
-    val bmp = dibujarMapa(context, niveles, altoMapa, color)
-    val anchoMapa = (bmp.width / context.resources.displayMetrics.density).dp
+    val bmp = dibujarMapa(context, niveles, altoMapa)
 
     Tarjeta(padding = relleno) {
         Column(GlanceModifier.fillMaxSize().clickable(actionStartActivity<MainActivity>())) {
@@ -107,13 +108,15 @@ private fun ContenidoCalor(habitos: List<Habito>?, config: ConfigWidget, hoy: Lo
                 }
             }
             Spacer(GlanceModifier.height(6.dp))
-            Row(GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(
-                    ImageProvider(bmp),
-                    contentDescription = context.getString(RUi.string.widget_calor_nombre),
-                    modifier = GlanceModifier.size(anchoMapa, altoMapa),
-                )
-            }
+            // Fit: la imagen crece hasta llenar el hueco real del widget sin deformarse
+            // (en modo Responsive, LocalSize es el tamaño "de referencia", no el exacto).
+            Image(
+                ImageProvider(bmp),
+                contentDescription = context.getString(RUi.string.widget_calor_nombre),
+                contentScale = ContentScale.Fit,
+                colorFilter = color.tinte,
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+            )
         }
     }
 }

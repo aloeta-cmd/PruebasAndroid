@@ -56,7 +56,7 @@ import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
  */
 class WidgetHabito : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
-    override val sizeMode = SizeMode.Responsive(setOf(ICONO, ANCHO))
+    override val sizeMode = SizeMode.Responsive(setOf(ICONO, MEDIO, CUADRADO, ANCHO, ANCHO_ALTO))
     override val previewSizeMode = SizeMode.Responsive(setOf(ICONO, ANCHO))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -77,7 +77,11 @@ class WidgetHabito : GlanceAppWidget() {
 
     companion object {
         val ICONO = DpSize(48.dp, 48.dp)
+        // Una celda 1×1 típica mide unos 70–100 dp: sin este tamaño el anillo se quedaba en 40 dp.
+        val MEDIO = DpSize(72.dp, 72.dp)
+        val CUADRADO = DpSize(100.dp, 100.dp)
         val ANCHO = DpSize(120.dp, 48.dp)
+        val ANCHO_ALTO = DpSize(180.dp, 100.dp)
     }
 }
 
@@ -90,8 +94,9 @@ private fun ContenidoHabito(habitos: List<Habito>?, config: ConfigWidget, hoy: L
     val context = LocalContext.current
     val habito = habitos?.let { Tablero.elegir(it, config.habitoId) }
     val tam = LocalSize.current
-    val ancho = tam.width >= WidgetHabito.ANCHO.width
-    val anillo = (min(tam.height, if (ancho) tam.height else tam.width) - 8.dp).coerceAtLeast(32.dp)
+    val ancho = tam.width >= tam.height * 1.6f
+    // En horizontal se deja aire alrededor del anillo para que el texto no quede apretado.
+    val anillo = (min(tam.height, tam.width) - if (ancho) 24.dp else 8.dp).coerceAtLeast(32.dp)
     val abrirApp = actionStartActivity<MainActivity>()
 
     Tarjeta(padding = 4.dp) {
@@ -141,7 +146,7 @@ private fun ContenidoHabito(habitos: List<Habito>?, config: ConfigWidget, hoy: L
 private fun AnilloConEmoji(
     habito: Habito,
     hoy: LocalDate,
-    color: androidx.compose.ui.graphics.Color,
+    color: Acento,
     tam: androidx.compose.ui.unit.Dp,
     accion: Action,
     descripcion: String,
@@ -153,8 +158,9 @@ private fun AnilloConEmoji(
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            ImageProvider(dibujarAnillo(context, tam, (tam.value / 9).dp, habito.progreso(hoy), color)),
+            ImageProvider(dibujarAnillo(context, tam, (tam.value / 9).dp, habito.progreso(hoy))),
             contentDescription = null,
+            colorFilter = color.tinte,
             modifier = GlanceModifier.size(tam),
         )
         // Relleno suave detrás del emoji cuando ya se cumplió: se nota "hecho" de un vistazo.

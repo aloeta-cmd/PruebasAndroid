@@ -30,6 +30,7 @@ import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
+import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.state.PreferencesGlanceStateDefinition
@@ -42,12 +43,13 @@ import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import io.github.aloetacmd.pruebasandroid.core.model.Tablero
 import java.time.LocalDate
+import java.util.Locale
 import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 
 /** Widget de racha (2×2): número grande con la llama, el récord y los últimos 7 días. */
 class WidgetRacha : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
-    override val sizeMode = SizeMode.Responsive(setOf(CUADRADO, ANCHO))
+    override val sizeMode = SizeMode.Responsive(setOf(CUADRADO, GRANDE, ANCHO, ANCHO_GRANDE))
     override val previewSizeMode = SizeMode.Responsive(setOf(CUADRADO, ANCHO))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -66,7 +68,9 @@ class WidgetRacha : GlanceAppWidget() {
 
     companion object {
         val CUADRADO = DpSize(110.dp, 110.dp)
+        val GRANDE = DpSize(150.dp, 150.dp)
         val ANCHO = DpSize(180.dp, 110.dp)
+        val ANCHO_GRANDE = DpSize(250.dp, 150.dp)
     }
 }
 
@@ -82,7 +86,9 @@ private fun ContenidoRacha(habitos: List<Habito>?, config: ConfigWidget, hoy: Lo
     val habito = config.habitoId?.let { id -> lista.find { it.id == id } }
     val racha = Tablero.racha(lista, hoy, habito?.id)
     val color = acento(config, habito?.color)
-    val ancho = LocalSize.current.width >= WidgetRacha.ANCHO.width
+    val tam = LocalSize.current
+    val ancho = tam.width >= WidgetRacha.ANCHO.width
+    val grande = tam.height >= WidgetRacha.GRANDE.height
 
     Tarjeta(padding = 12.dp) {
         Column(GlanceModifier.fillMaxSize().clickable(actionStartActivity<MainActivity>())) {
@@ -98,7 +104,7 @@ private fun ContenidoRacha(habitos: List<Habito>?, config: ConfigWidget, hoy: Lo
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     racha.actual.toString(),
-                    style = TextStyle(fontSize = if (ancho) 40.sp else 36.sp, fontWeight = FontWeight.Bold, color = color.suave(1f)),
+                    style = TextStyle(fontSize = if (grande) 56.sp else if (ancho) 40.sp else 36.sp, fontWeight = FontWeight.Bold, color = color.suave(1f)),
                 )
                 if (ancho) {
                     Spacer(GlanceModifier.width(6.dp))
@@ -119,17 +125,41 @@ private fun ContenidoRacha(habitos: List<Habito>?, config: ConfigWidget, hoy: Lo
             }
             Spacer(GlanceModifier.defaultWeight())
             // Los últimos 7 días: lleno = cumplido. El último es hoy (con borde si aún falta).
-            val punto = if (ancho) 16.dp else 9.dp
+            // Los 7 puntos tienen que caber en el ancho disponible (menos el margen de 12 dp a cada lado).
+            val hueco = if (ancho) 6.dp else 3.dp
+            val punto = ((tam.width - 24.dp - hueco * 6) / 7).coerceIn(6.dp, 18.dp)
+            // Ojo: en Glance una Row admite como máximo 10 hijos. Con 7 puntos + 6 separadores
+            // (13) se perdían los últimos; por eso el hueco va como margen dentro de cada punto.
             Row(GlanceModifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 racha.semana.forEachIndexed { i, hecho ->
-                    if (i > 0) Spacer(GlanceModifier.width(if (ancho) 6.dp else 3.dp))
-                    Box(
-                        GlanceModifier.size(punto).cornerRadius(punto / 2)
-                            .background(if (hecho) color.suave(1f) else color.suave(0.18f)),
-                    ) {}
+                    Column(
+                        GlanceModifier.padding(horizontal = hueco / 2),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            GlanceModifier.size(punto).cornerRadius(punto / 2)
+                                .background(if (hecho) color.suave(1f) else color.suave(0.18f)),
+                        ) {}
+                        // Con espacio de sobra, la inicial del día debajo (como en la app).
+                        if (grande) {
+                            Spacer(GlanceModifier.height(4.dp))
+                            Text(
+                                inicialDelDia(hoy.minusDays((6 - i).toLong())),
+                                style = TextStyle(
+                                    fontSize = 11.sp,
+                                    fontWeight = if (i == 6) FontWeight.Bold else FontWeight.Normal,
+                                    color = GlanceTheme.colors.onSurfaceVariant,
+                                ),
+                            )
+                        }
+                    }
                 }
             }
             Spacer(GlanceModifier.height(2.dp))
         }
     }
 }
+
+/** «L», «M», «X»… según el idioma del teléfono. */
+private fun inicialDelDia(dia: LocalDate): String =
+    dia.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, Locale.getDefault()).uppercase(Locale.getDefault())

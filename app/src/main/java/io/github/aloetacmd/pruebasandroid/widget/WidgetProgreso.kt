@@ -47,7 +47,7 @@ import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 /** Progreso del día (2×2): un anillo con «4/6 hoy». En ancho, además, qué hábitos faltan. */
 class WidgetProgreso : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
-    override val sizeMode = SizeMode.Responsive(setOf(CUADRADO, ANCHO))
+    override val sizeMode = SizeMode.Responsive(setOf(CUADRADO, GRANDE, ANCHO, ANCHO_GRANDE))
     override val previewSizeMode = SizeMode.Responsive(setOf(CUADRADO, ANCHO))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -66,7 +66,9 @@ class WidgetProgreso : GlanceAppWidget() {
 
     companion object {
         val CUADRADO = DpSize(110.dp, 110.dp)
+        val GRANDE = DpSize(150.dp, 150.dp)
         val ANCHO = DpSize(180.dp, 110.dp)
+        val ANCHO_GRANDE = DpSize(250.dp, 150.dp)
     }
 }
 
@@ -82,7 +84,8 @@ private fun ContenidoProgreso(habitos: List<Habito>?, config: ConfigWidget, hoy:
     val todo = total > 0 && hechos == total
     val color = acento(config, null)
     val tam = LocalSize.current
-    val ancho = tam.width >= WidgetProgreso.ANCHO.width
+    // "Ancho" = sobra espacio a la derecha del anillo para la lista de pendientes.
+    val ancho = tam.width >= tam.height * 1.5f
     val anillo = (min(tam.width, tam.height) - 24.dp).coerceIn(56.dp, 120.dp)
     val progreso = if (total == 0) 0f else hechos.toFloat() / total
 
@@ -94,8 +97,9 @@ private fun ContenidoProgreso(habitos: List<Habito>?, config: ConfigWidget, hoy:
         ) {
             Box(GlanceModifier.size(anillo), contentAlignment = Alignment.Center) {
                 Image(
-                    ImageProvider(dibujarAnillo(context, anillo, (anillo.value / 10).dp, progreso, color)),
+                    ImageProvider(dibujarAnillo(context, anillo, (anillo.value / 10).dp, progreso)),
                     contentDescription = context.getString(RUi.string.widget_hoy_cuenta, hechos, total),
+                    colorFilter = color.tinte,
                     modifier = GlanceModifier.size(anillo),
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -113,20 +117,21 @@ private fun ContenidoProgreso(habitos: List<Habito>?, config: ConfigWidget, hoy:
                 Spacer(GlanceModifier.width(10.dp))
                 val faltan = lista.filterNot { it.cumplido(hoy) }
                 Column(GlanceModifier.defaultWeight()) {
+                    // El anillo ya dice «4/6»: aquí, qué falta (o la celebración).
                     Text(
                         when {
                             total == 0 -> context.getString(RUi.string.widget_vacio)
                             todo -> context.getString(RUi.string.todo_hecho_hoy)
-                            else -> context.getString(RUi.string.widget_hoy_cuenta, hechos, total)
+                            else -> context.getString(RUi.string.widget_pendientes, "")
                         },
                         maxLines = 3,
                         style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface),
                     )
-                    if (faltan.isNotEmpty()) {
+                    if (!todo && faltan.isNotEmpty()) {
                         Text(
-                            context.getString(RUi.string.widget_pendientes, faltan.joinToString(" ") { it.emoji }),
+                            faltan.joinToString(" ") { it.emoji },
                             maxLines = 2,
-                            style = TextStyle(fontSize = 13.sp, color = GlanceTheme.colors.onSurfaceVariant, textAlign = TextAlign.Start),
+                            style = TextStyle(fontSize = 20.sp, textAlign = TextAlign.Start),
                         )
                     }
                 }
