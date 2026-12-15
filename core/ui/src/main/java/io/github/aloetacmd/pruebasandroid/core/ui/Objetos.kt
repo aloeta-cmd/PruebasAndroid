@@ -35,7 +35,7 @@ private val Objetos: Map<String, Int> = mapOf(
     "🌞" to R.drawable.objeto_sol,
     // Solo en las insignias
     "🔥" to R.drawable.objeto_llama,
-    "📅" to R.drawable.insignia_semana,
+    "📅" to R.drawable.objeto_calendario,
     "🏔️" to R.drawable.objeto_montana,
     "👑" to R.drawable.objeto_corona,
     "⭐" to R.drawable.objeto_estrella,

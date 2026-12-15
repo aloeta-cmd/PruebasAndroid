@@ -6,7 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 ## [1.1.0] - sin publicar · Diseño de autor
 El día se cuenta como una subida: cada hábito es una parada y completarlos todos es llegar a la cumbre.
 ### Añadido
-- **Set propio de 33 objetos en 3D** en lugar de emojis: hábitos, racha, insignias y widgets.
+- **Set propio de 34 objetos en 3D** en lugar de emojis: hábitos, racha, insignias y widgets.
 - **El pingüino está vivo**: entra de un salto al abrir la app, respira y parpadea, se anima con cada hábito marcado,
   celebra el día completo, se preocupa, duerme… (10 animaciones; antes solo se movía al saludar y celebrar). Con las
   animaciones del sistema quitadas, o en Android 8, se ve quieto. En los widgets siempre son poses fijas.
