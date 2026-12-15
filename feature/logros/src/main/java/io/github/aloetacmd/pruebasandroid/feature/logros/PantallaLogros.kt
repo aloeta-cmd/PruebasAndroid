@@ -1,7 +1,9 @@
 package io.github.aloetacmd.pruebasandroid.feature.logros
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -261,7 +264,13 @@ private fun Insignia(estado: EstadoLogro, indice: Int, modifier: Modifier = Modi
                     },
                 )
             }
-            Text(logro.emoji, fontSize = 34.sp, modifier = Modifier.alpha(if (conseguido) 1f else 0.4f))
+            val apagado = Modifier.alpha(if (conseguido) 1f else 0.4f)
+            val dibujo = dibujoPropio(logro.id)
+            if (dibujo != null) {
+                Image(painterResource(dibujo), contentDescription = null, modifier = apagado.size(44.dp))
+            } else {
+                Text(logro.emoji, fontSize = 34.sp, modifier = apagado)
+            }
         }
         Spacer(Modifier.height(6.dp))
         Text(nombre, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
@@ -273,3 +282,7 @@ private fun Insignia(estado: EstadoLogro, indice: Int, modifier: Modifier = Modi
         )
     }
 }
+
+/** Insignias con dibujo propio en vez de emoji (null = usa el emoji del catálogo). */
+@DrawableRes
+private fun dibujoPropio(id: String): Int? = if (id == "racha_7") R.drawable.insignia_semana else null

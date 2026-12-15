@@ -3,7 +3,7 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen
 [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. El `versionCode` es `MAYOR·10000 + MENOR·100 + PARCHE`.
 
-## [1.0.0] - Sin publicar · El pingüino explorador
+## [1.0.0] - 2026-12-14 · El pingüino explorador
 La app estrena compañero, colores y pantallas.
 ### Añadido
 - **Pingüino explorador**, modelado en 3D, que reacciona a tu día: saluda, se anima al marcar, celebra el día completo,
