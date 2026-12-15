@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+@font-face{font-family:Nunito;src:url(../../../../core/ui/src/main/res/font/nunito.ttf);font-weight:200 1000}
+*{box-sizing:border-box;margin:0}body{width:1400px;height:1040px;background:#DCE8F0;font-family:Nunito;color:#12304A;padding:44px 52px;display:none;grid-template-columns:400px 400px 1fr;column-gap:40px}
+h2{font-size:22px;font-weight:900;margin-bottom:14px}img{width:400px;height:888px;border-radius:36px;display:block}
+h1{font-size:42px;font-weight:1000;line-height:1.05;letter-spacing:-.5px;margin:42px 0 18px}p{font-size:19px;font-weight:600;line-height:1.42;margin-bottom:20px}p b{display:block;font-weight:900}
+</style></head><body><div><h2>Antes (v1.0.0)</h2><img src="../../../v1.0/hoy-claro.png"></div><div><h2>Después (concepto)</h2><img id="i"></div><div id="t"></div>
+<script>const T={
+a:['A. Vinilo',[['Iconos','Objetos 3D del mismo material que el pingüino. Aquí son provisionales: los definitivos saldrían de Blender.'],['Jerarquía','La cifra del día manda, un hábito ocupa la tarjeta grande y el resto va en fichas pequeñas.'],['Letra','Fredoka en títulos y cifras, Nunito en el texto.'],['Al marcar','El objeto salta, cae con resorte y la ficha se tiñe de su color.']]],
+b:['B. La ruta',[['Iconos','Siluetas rellenas propias, dentro de los hitos del camino.'],['Jerarquía','Sin tarjetas. El día es una subida: lo hecho queda abajo y la cumbre espera arriba.'],['Letra','Baloo 2 en títulos, Nunito en el texto.'],['Al marcar','El camino se pinta y el pingüino avanza hasta el siguiente hito.']]],
+c:['C. Cuaderno',[['Iconos','Sellos de tinta: contorno si falta, sello de color si está hecho.'],['Jerarquía','Renglones en vez de tarjetas. El primer pendiente va en grande, con sus vasos.'],['Letra','Solo Nunito, con mucho contraste entre Black y texto.'],['Al marcar','El sello cae girado, con un golpe de vibración, y deja su tinta.']]]};
+const k=location.hash.slice(1)||'a';i.src=`../hoy-${k}.png`;t.innerHTML=`<h1>${T[k][0]}</h1>`+T[k][1].map(([a,b])=>`<p><b>${a}</b>${b}</p>`).join('');document.body.style.display='grid'</script></body></html>
