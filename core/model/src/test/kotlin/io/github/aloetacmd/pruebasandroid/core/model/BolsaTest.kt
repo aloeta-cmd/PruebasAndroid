@@ -1,0 +1,90 @@
+package io.github.aloetacmd.pruebasandroid.core.model
+
+import io.github.aloetacmd.pruebasandroid.core.model.ListaVigilancia.Alta
+import java.time.Instant
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BolsaTest {
+    private val martes = LocalDate.parse("2026-12-15")
+    private var hora = 0L
+
+    /** Precio con cierre anterior de 100: 103 es un +3 %. */
+    private fun c(precio: Double, simbolo: String = "AAPL") = Cotizacion(simbolo, precio, 100.0, ++hora)
+    private fun Vigilado.dia(precio: Double, dia: LocalDate = martes) = recibir(c(precio), dia, dia)
+
+    @Test fun elObjetivoAvisaAlLlegarSubiendoYSeDesarma() {
+        val (a, nada) = Vigilado("AAPL", Objetivo(110.0)).dia(105.0)
+        assertTrue(nada.isEmpty())
+        assertEquals(Objetivo(110.0, subiendo = true), a.objetivo)
+        val (b, avisos) = a.dia(112.0) // se lo salta de golpe: también vale
+        assertEquals(110.0, (avisos.single() as AvisoBolsa.LlegoAlObjetivo).nivel, 0.0)
+        assertNull(b.objetivo)
+        assertTrue(b.dia(109.0).second.isEmpty())
+        assertTrue(b.dia(111.0).second.isEmpty())
+    }
+
+    @Test fun elObjetivoAvisaAlLlegarBajando() {
+        val a = Vigilado("AAPL", Objetivo(90.0)).dia(95.0).first
+        assertTrue(a.dia(99.0).second.isEmpty())
+        assertEquals(1, a.dia(90.0).second.size)
+    }
+
+    @Test fun siAlCrearloYaEstaEnElNivelAvisa() = assertEquals(1, Vigilado("AAPL", Objetivo(100.0)).dia(100.0).second.size)
+
+    @Test fun elPorcentajeAvisaUnaVezAlDiaSubaOBaje() {
+        val (a, primero) = Vigilado("AAPL", porcentaje = 3.0).dia(103.5)
+        assertEquals(1, primero.size)
+        val (b, segundo) = a.dia(96.0) // mismo día, ahora al revés
+        assertTrue(segundo.isEmpty())
+        assertEquals(1, b.dia(96.0, martes.plusDays(1)).second.size)
+        assertTrue(b.dia(98.0, martes.plusDays(1)).second.isEmpty())
+    }
+
+    @Test fun enFestivoElDatoViejoNoAvisaNiDesarma() {
+        val v = Vigilado("AAPL", Objetivo(110.0, subiendo = true), porcentaje = 3.0)
+        val (a, avisos) = v.recibir(c(120.0), diaDelDato = LocalDate.parse("2026-12-24"), hoy = LocalDate.parse("2026-12-25"))
+        assertTrue(avisos.isEmpty())
+        assertEquals(v.objetivo, a.objetivo)
+        assertEquals(120.0, a.ultima!!.precio, 0.0)
+    }
+
+    @Test fun unDatoMasViejoQueElGuardadoSeIgnora() {
+        val nuevo = Vigilado("AAPL", porcentaje = 3.0).dia(101.0).first
+        val viejo = Cotizacion("AAPL", 150.0, 100.0, hora = 0)
+        assertEquals(nuevo to emptyList<AvisoBolsa>(), nuevo.recibir(viejo, martes, martes))
+    }
+
+    @Test fun altasYBajas() {
+        val (una, hecho) = ListaVigilancia().anadir(" brk.b ")
+        assertEquals(Alta.HECHO, hecho)
+        assertEquals("BRK.B", una.valores.single().simbolo)
+        assertEquals(Alta.YA_ESTABA, una.anadir("BRK.B").second)
+        listOf("", "A B", "¿?", "../x", "AAPL&token=1", "A".repeat(16)).forEach { assertEquals(it, Alta.NO_VALIDO, una.anadir(it).second) }
+        val llena = (1..20).fold(ListaVigilancia()) { l, i -> l.anadir("S$i").first }
+        assertEquals(Alta.LLENA, llena.anadir("OTRO").second)
+        assertEquals(19, llena.quitar("S3").valores.size)
+    }
+
+    @Test fun guardarLasAlertasSinCambiarlasNoRepiteAvisos() {
+        val v = Vigilado("AAPL", Objetivo(110.0, subiendo = true), porcentaje = 3.0, avisadoEl = "2026-12-15")
+        val lista = ListaVigilancia(listOf(v))
+        assertEquals(lista, lista.alertas("AAPL", 110.0, 3.0))
+        val otra = lista.alertas("AAPL", 120.0, 5.0).valores.single()
+        assertEquals(Objetivo(120.0), otra.objetivo)
+        assertNull(otra.avisadoEl)
+        assertEquals(Vigilado("AAPL"), lista.alertas("AAPL", null, -1.0).valores.single())
+    }
+
+    @Test fun elDiaEsElDeNuevaYorkNoElDelTelefono() {
+        // 20:30 en Nueva York: en UTC ya es miércoles, pero para la bolsa sigue siendo martes.
+        val dato = Cotizacion("AAPL", 104.0, 100.0, Instant.parse("2026-12-15T21:00:00Z").toEpochMilli())
+        val lista = ListaVigilancia(listOf(Vigilado("AAPL", porcentaje = 3.0)))
+        val (nueva, avisos) = lista.recibir(listOf(dato), Mercado.NUEVA_YORK, Instant.parse("2026-12-16T01:30:00Z"))
+        assertEquals(1, avisos.size)
+        assertEquals("2026-12-15", nueva.valores.single().avisadoEl)
+    }
+}
