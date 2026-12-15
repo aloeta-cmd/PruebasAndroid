@@ -1,6 +1,5 @@
 package io.github.aloetacmd.pruebasandroid.core.model
 
-import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.min
@@ -11,41 +10,58 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 
-/** El precio de 1 BTC en dólares. [apertura] es el de hace 24 horas y [hora], cuándo lo recibimos (ms). */
+/** Contra qué se mira el Bitcoin. USDT es una moneda digital que sigue al dólar; los precios casi coinciden, pero no son iguales. */
+enum class ParBtc(val moneda: String, private val signo: String) {
+    USDT("USDT", ""),
+    USD("USD", "$");
+
+    /** "BTC · USDT" */
+    val etiqueta: String get() = "BTC · $moneda"
+
+    /** "BTC/USDT" */
+    val nombre: String get() = "BTC/$moneda"
+
+    /** "45,852.66" o, en dólares, "$45,852.66": dos decimales, como en los exchanges. */
+    fun precio(valor: Double): String = signo + String.format(Locale.US, "%,.2f", valor)
+
+    companion object {
+        val INICIAL = USDT
+        fun de(texto: String?) = entries.find { it.name == texto } ?: INICIAL
+    }
+}
+
+/** El precio de 1 BTC. [apertura] es el de hace 24 horas y [hora], cuándo lo recibimos (ms). */
 data class PrecioBtc(val valor: Double, val apertura: Double, val hora: Long) {
     /** Cambio en 24 h, en %. */
     val cambio: Double get() = if (apertura > 0) (valor / apertura - 1) * 100 else 0.0
     val sube: Boolean get() = valor >= apertura
 
-    /** "$44,094": sin centavos, que cambian a cada instante y no dicen nada. */
-    val texto: String get() = dolares(valor)
-
     /** "▲ 1.23 %" */
     val textoCambio: String get() = (if (sube) "▲ " else "▼ ") + String.format(Locale.US, "%.2f %%", abs(cambio))
-
-    /** Lo que se ve en pantalla: si no cambia, no hace falta redibujar el widget. */
-    val visible: String get() = "$texto $textoCambio"
-
-    companion object {
-        fun dolares(valor: Double): String = "$" + NumberFormat.getIntegerInstance(Locale.US).format(valor)
-    }
 }
 
-/** Entiende los mensajes de Coinbase y de Kraken. Lo que no sea un precio (saludos, latidos…) da null. */
+/** Entiende los mensajes de Binance, Coinbase y Kraken. Lo que no sea un precio (saludos, latidos…) da null. */
 object MensajesBtc {
-    /** {"type":"ticker","product_id":"BTC-USD","price":"44094.39","open_24h":"47309.39",…} */
-    fun coinbase(texto: String, ahora: Long): PrecioBtc? {
+    /** Solo hay [ParBtc.USDT]. {"e":"24hrMiniTicker","s":"BTCUSDT","c":"45852.66","o":"46789.73",…} (c = ahora, o = hace 24 h) */
+    fun binance(texto: String, ahora: Long): PrecioBtc? {
         val m = objeto(texto) ?: return null
-        if (m.texto("type") != "ticker" || m.texto("product_id") != "BTC-USD") return null
+        if (m.texto("e") != "24hrMiniTicker" || m.texto("s") != "BTCUSDT") return null
+        return precio(m.numero("c"), m.numero("o"), ahora)
+    }
+
+    /** {"type":"ticker","product_id":"BTC-USD","price":"44094.39","open_24h":"47309.39",…} */
+    fun coinbase(par: ParBtc, texto: String, ahora: Long): PrecioBtc? {
+        val m = objeto(texto) ?: return null
+        if (m.texto("type") != "ticker" || m.texto("product_id") != "BTC-${par.moneda}") return null
         return precio(m.numero("price"), m.numero("open_24h"), ahora)
     }
 
     /** {"channel":"ticker","data":[{"symbol":"BTC/USD","last":44094.7,"change":-3320.1,…}]} */
-    fun kraken(texto: String, ahora: Long): PrecioBtc? {
+    fun kraken(par: ParBtc, texto: String, ahora: Long): PrecioBtc? {
         val m = objeto(texto) ?: return null
         if (m.texto("channel") != "ticker") return null
         val dato = (m["data"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
-        if (dato.texto("symbol") != "BTC/USD") return null
+        if (dato.texto("symbol") != par.nombre) return null
         val ultimo = dato.numero("last") ?: return null
         return precio(ultimo, ultimo - (dato.numero("change") ?: return null), ahora)
     }
@@ -53,6 +69,10 @@ object MensajesBtc {
     /** REST de Coinbase: [[hora, mínimo, máximo, apertura, cierre, volumen], …], la más nueva primero. */
     fun velasCoinbase(texto: String): List<Double> =
         (leer(texto) as? JsonArray).orEmpty().take(VELAS_DIA).mapNotNull { (it as? JsonArray)?.numero(4) }.reversed()
+
+    /** REST de Binance: [[hora,"apertura","máximo","mínimo","cierre",…], …], la más nueva al final. */
+    fun velasBinance(texto: String): List<Double> =
+        (leer(texto) as? JsonArray).orEmpty().takeLast(VELAS_DIA).mapNotNull { (it as? JsonArray)?.numero(4) }
 
     /** REST de Kraken: {"result":{"XXBTZUSD":[[hora,"apertura","máximo","mínimo","cierre",…], …]}}, la más nueva al final. */
     fun velasKraken(texto: String): List<Double> {

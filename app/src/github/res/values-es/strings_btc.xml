@@ -2,7 +2,7 @@
 <!-- «BTC en vivo»: solo en la versión de GitHub. -->
 <resources>
     <string name="btc_titulo">BTC en vivo</string>
-    <string name="btc_desc">El precio de Bitcoin en dólares, en vivo con la pantalla encendida</string>
+    <string name="btc_desc">El precio de Bitcoin en USDT o en dólares, en vivo con la pantalla encendida</string>
     <string name="btc_en_vivo">En vivo</string>
     <string name="btc_conectando">Conectando…</string>
     <string name="btc_sin_conexion">Sin conexión</string>
@@ -14,7 +14,7 @@
     <string name="btc_canal_vivo">Precio de BTC en vivo</string>
     <string name="btc_canal_vivo_desc">La notificación fija con el precio, siempre en silencio</string>
     <string name="btc_canal_alerta">Alertas de BTC</string>
-    <string name="btc_alerta_titulo">BTC cruzó %1$s</string>
+    <string name="btc_alerta_titulo">%1$s cruzó %2$s</string>
     <string name="btc_grafica">Últimas 24 horas</string>
     <string name="btc_grafica_leida">Últimas 24 horas: mínimo %1$s, máximo %2$s</string>
     <string name="btc_cambio_24h">%1$s en 24 h</string>
@@ -23,12 +23,13 @@
     <string name="btc_max">Máx. %1$s</string>
     <string name="btc_vivo_titulo">En vivo en tu pantalla de inicio</string>
     <string name="btc_vivo_texto">Se actualiza cada pocos segundos con la pantalla encendida, con una notificación fija y silenciosa. Si lo apagas, el widget consulta cada 15 minutos.</string>
-    <string name="btc_alerta">Alerta de precio</string>
     <string name="btc_alerta_texto">Un aviso cuando el precio cruce este nivel. Con el modo en vivo apagado puede tardar 15 minutos o más.</string>
     <string name="btc_alerta_puesta">Te avisará al cruzar %1$s</string>
     <string name="btc_avisar">Avisarme</string>
     <string name="btc_quitar">Quitar</string>
     <string name="btc_anadir">Añadir widget</string>
-    <string name="btc_fuentes">Precios de Coinbase o, si falla, de Kraken. Solo informativo; no es consejo financiero.</string>
+    <string name="btc_fuentes">BTC/USDT de Binance y BTC/USD de Coinbase; si fallan o no están disponibles en tu país, entra otro exchange (Coinbase o Kraken). Solo informativo; no es consejo financiero.</string>
     <string name="btc_nivel">Nivel</string>
+    <string name="btc_alerta_de">Alerta de precio en %1$s</string>
+    <string name="btc_alerta_otro">También tienes una alerta en %1$s a %2$s, que se revisa cada 15 minutos aproximadamente.</string>
 </resources>

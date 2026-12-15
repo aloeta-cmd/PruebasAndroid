@@ -228,7 +228,7 @@ compara los certificados SHA-256 del APK con los de la app instalada → `Packag
 ## BTC en vivo (desde v1.2, solo GitHub)
 
 ```
-Coinbase / Kraken ──WebSocket──▶ ConexionBtc ──▶ MotorBtc ──cada 3 s como mucho──▶ WidgetBtc y notificación
+Binance / Coinbase / Kraken ──WebSocket──▶ ConexionBtc ──▶ MotorBtc ──cada 3 s como mucho──▶ WidgetBtc y notificación
                                                     ├──cada precio──▶ PantallaBtc (si está abierta)
                                                     └──cada minuto──▶ DataStore «btc»
 ```
@@ -236,9 +236,10 @@ Coinbase / Kraken ──WebSocket──▶ ConexionBtc ──▶ MotorBtc ──
 | Pieza | Para qué |
 |---|---|
 | `Btc.kt` (`:core:model`) | Las reglas sin Android, con pruebas: leer mensajes, ritmo, espera entre reintentos, cruce de nivel y cuándo conectar. |
-| `ConexionBtc` | Coinbase y, si falla, Kraken. Reintenta con esperas crecientes, o en cuanto vuelve la red. |
+| `ParBtc` | BTC/USDT (por defecto) o BTC/USD. Cada uno guarda su precio, su gráfica y su alerta. |
+| `ConexionBtc` | Para USDT, Binance → Coinbase → Kraken; para USD, Coinbase → Kraken. Reintenta con esperas crecientes, o en cuanto vuelve la red. |
 | `ServicioBtc` | Mantiene la conexión con la app cerrada. Se desconecta con la pantalla apagada o el ahorro de batería. |
-| `ConsultaPeriodicaBtc` | El respaldo con WorkManager: una consulta cada 15 minutos mientras haya widget. |
+| `ConsultaPeriodicaBtc` | El respaldo con WorkManager: una consulta cada 15 minutos mientras haya widget o alertas. |
 | `PantallaBtc` | El gráfico, el interruptor, la alerta y también la configuración al añadir el widget. |
 | `Sabor.kt` | Lo que cada versión añade a la app común. El de Play está vacío. |
 

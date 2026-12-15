@@ -50,13 +50,16 @@ import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import io.github.aloetacmd.pruebasandroid.HabitosApp
 import io.github.aloetacmd.pruebasandroid.R
+import io.github.aloetacmd.pruebasandroid.core.model.ParBtc
 import io.github.aloetacmd.pruebasandroid.core.model.PrecioBtc
 import io.github.aloetacmd.pruebasandroid.widget.Acento
 import io.github.aloetacmd.pruebasandroid.widget.TemaWidget
 import io.github.aloetacmd.pruebasandroid.widget.Tarjeta
 import java.util.Date
 import kotlin.math.sin
+import kotlinx.coroutines.launch
 
 /** Verde si sube y rojo si baja, con su versión para el modo oscuro (contraste AA en los dos). */
 val Sube = Acento(claro = Color(0xFF0B7A4B), oscuro = Color(0xFF5FD9A0))
@@ -64,7 +67,7 @@ val Baja = Acento(claro = Color(0xFFC0332B), oscuro = Color(0xFFFF9E94))
 
 /** El precio de BTC: en 2×1, lo justo; en 4×2, con la línea de 24 horas. Al tocarlo se abre el gráfico. */
 class WidgetBtc : GlanceAppWidget() {
-    override val sizeMode = SizeMode.Responsive(setOf(CHICO, GRANDE))
+    override val sizeMode = SizeMode.Responsive(setOf(CHICO, MEDIANO, GRANDE))
     override val previewSizeMode = SizeMode.Responsive(setOf(GRANDE))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -78,12 +81,13 @@ class WidgetBtc : GlanceAppWidget() {
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         val velas = List(96) { 60_000 + 900 * sin(it / 9.0) + it * 14 }
-        val ejemplo = EstadoBtc(PrecioBtc(61_430.0, 60_000.0, System.currentTimeMillis()), velas, Conexion.EN_VIVO)
+        val ejemplo = EstadoBtc(ParBtc.INICIAL, PrecioBtc(61_430.25, 60_000.0, System.currentTimeMillis()), velas, Conexion.EN_VIVO)
         provideContent { TemaWidget { ContenidoBtc(ejemplo) } }
     }
 
     companion object {
         val CHICO = DpSize(110.dp, 48.dp)
+        val MEDIANO = DpSize(110.dp, 72.dp)
         val GRANDE = DpSize(240.dp, 110.dp)
     }
 }
@@ -93,14 +97,18 @@ class ReceptorWidgetBtc : GlanceAppWidgetReceiver() {
 
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
-        ConsultaPeriodicaBtc.programar(context)
+        alDia(context)
     }
 
-    /** Se quitó el último: no queda a quién enseñarle el precio, así que se apaga todo. */
+    /** Se quitó el último: no queda a quién enseñarle el precio, así que se apaga (si queda una alerta, se sigue mirando cada 15 minutos). */
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        ConsultaPeriodicaBtc.cancelar(context)
+        alDia(context)
         ServicioBtc.detener(context)
+    }
+
+    private fun alDia(context: Context) {
+        (context.applicationContext as HabitosApp).corrutinas.launch { ConsultaPeriodicaBtc.alDia(context) }
     }
 }
 
@@ -119,15 +127,15 @@ private fun ContenidoBtc(e: EstadoBtc) {
             if (grande) {
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "BTC · USD",
+                        e.par.etiqueta,
                         GlanceModifier.defaultWeight(),
                         TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurfaceVariant),
                     )
                     Indicador(e)
                 }
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(precio?.texto ?: "—", maxLines = 1, style = estiloPrecio.copy(fontSize = 32.sp))
-                    Spacer(GlanceModifier.width(10.dp))
+                    Text(e.textoPrecio ?: "—", maxLines = 1, style = estiloPrecio.copy(fontSize = 29.sp))
+                    Spacer(GlanceModifier.width(8.dp))
                     Text(precio?.textoCambio.orEmpty(), maxLines = 1, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = color.suave(1f)))
                 }
                 Spacer(GlanceModifier.height(4.dp))
@@ -141,10 +149,15 @@ private fun ContenidoBtc(e: EstadoBtc) {
                     )
                 }
             } else {
-                Text(precio?.texto ?: "BTC", maxLines = 1, style = estiloPrecio.copy(fontSize = 21.sp))
+                val mediano = LocalSize.current.height >= WidgetBtc.MEDIANO.height
+                val etiqueta = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurfaceVariant)
+                if (mediano) Text(e.par.etiqueta, maxLines = 1, style = etiqueta)
+                Text(e.textoPrecio ?: "—", maxLines = 1, style = estiloPrecio.copy(fontSize = 18.sp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Punto(e.conexion)
                     Spacer(GlanceModifier.width(5.dp))
+                    // Sin sitio para la etiqueta entera, al menos la moneda.
+                    if (!mediano) Text(e.par.moneda + " ", maxLines = 1, style = etiqueta)
                     Text(
                         precio?.textoCambio ?: context.getString(textoConexion(e.conexion)),
                         maxLines = 1,

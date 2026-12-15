@@ -11,7 +11,7 @@
 - Pantalla de detalle con estadísticas e calendario del mes y mapa de 20 semanas. Tocando un día se puede corregir.
 - Cinco widgets (Glance): un hábito con su anillo (1×1/2×1), racha 🔥 (2×2), mapa de calor estilo GitHub (4×2),
   lista de hoy (3×3) y progreso del día (2×2). Al añadirlos eliges hábito y color; capturas en [docs/widgets](docs/widgets/).
-- Widget **BTC en vivo** (versión de GitHub, 4×2 y 2×1): precio de Bitcoin cada pocos segundos con la pantalla encendida,
+- Widget **BTC en vivo** (versión de GitHub, 4×2 y 2×1): precio de BTC/USDT (o BTC/USD) cada pocos segundos con la pantalla encendida,
   gráfico de 24 h y alerta de precio. Capturas y consumo en [docs/v1.2](docs/v1.2/README.md).
 - Recordatorio diario por hábito, a la hora que elijas, con botón "Hecho" en la notificación.
 - Exportar e importar una copia de seguridad en JSON (menú ⚙).
