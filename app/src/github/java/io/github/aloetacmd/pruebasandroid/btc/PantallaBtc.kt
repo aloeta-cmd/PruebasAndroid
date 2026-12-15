@@ -33,6 +33,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +43,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -68,6 +72,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.aloetacmd.pruebasandroid.R
+import io.github.aloetacmd.pruebasandroid.core.model.ParBtc
 import io.github.aloetacmd.pruebasandroid.core.model.PrecioBtc
 import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 import io.github.aloetacmd.pruebasandroid.core.ui.TarjetaVolumen
@@ -114,6 +119,7 @@ private fun Contenido(onVolver: () -> Unit, onAnadir: ((enVivo: Boolean) -> Unit
     val context = LocalContext.current
     val motor = remember { MotorBtc.de(context) }
     val estado by motor.estado.collectAsStateWithLifecycle()
+    val corrutinas = rememberCoroutineScope()
     val activo by ServicioBtc.activo.collectAsStateWithLifecycle()
     var quiere by rememberSaveable { mutableStateOf(true) } // al añadir el widget, encendido salvo que se quite
     var alResponder by remember { mutableStateOf({}) }
@@ -161,6 +167,16 @@ private fun Contenido(onVolver: () -> Unit, onAnadir: ((enVivo: Boolean) -> Unit
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.padding(margen).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         ) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                ParBtc.entries.forEachIndexed { i, par ->
+                    SegmentedButton(
+                        selected = estado.par == par,
+                        onClick = { corrutinas.launch { motor.elegirPar(par) } },
+                        shape = SegmentedButtonDefaults.itemShape(i, ParBtc.entries.size),
+                        modifier = Modifier.testTag("par_${par.name}"),
+                    ) { Text(par.nombre) }
+                }
+            }
             Precio(estado)
             TarjetaVolumen(Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -181,7 +197,7 @@ private fun Contenido(onVolver: () -> Unit, onAnadir: ((enVivo: Boolean) -> Unit
                     )
                 }
             }
-            if (onAnadir == null) Alerta(motor, estado.precio, ::conPermiso)
+            if (onAnadir == null) key(estado.par) { Alerta(motor, estado.par, estado.precio, ::conPermiso) }
             Text(stringResource(R.string.btc_fuentes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
         }
@@ -198,9 +214,10 @@ private fun Precio(e: EstadoBtc) {
     val sube = e.precio?.sube != false
     val color = if (sube) { if (claro) Color(0xFF0B7A4B) else Color(0xFF5FD9A0) } else if (claro) Color(0xFFC0332B) else Color(0xFFFF9E94)
     Column {
+        Text(e.par.etiqueta, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            if (elegido != null) PrecioBtc.dolares(serie[elegido]) else e.precio?.texto ?: "—",
-            style = MaterialTheme.typography.displayLarge,
+            if (elegido != null) e.par.precio(serie[elegido]) else e.textoPrecio ?: "—",
+            style = MaterialTheme.typography.displayMedium,
             maxLines = 1,
         )
         val hora = DateFormat.getTimeFormat(context)
@@ -224,7 +241,7 @@ private fun Precio(e: EstadoBtc) {
         if (serie.size > 1) {
             val min = serie.min()
             val max = serie.max()
-            val descripcion = stringResource(R.string.btc_grafica_leida, PrecioBtc.dolares(min), PrecioBtc.dolares(max))
+            val descripcion = stringResource(R.string.btc_grafica_leida, e.par.precio(min), e.par.precio(max))
             val guia = MaterialTheme.colorScheme.outline
             Canvas(
                 Modifier
@@ -253,8 +270,8 @@ private fun Precio(e: EstadoBtc) {
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 val estilo = MaterialTheme.typography.bodyMedium
-                Text(stringResource(R.string.btc_min, PrecioBtc.dolares(min)), style = estilo, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(stringResource(R.string.btc_max, PrecioBtc.dolares(max)), style = estilo, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.btc_min, e.par.precio(min)), style = estilo, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.btc_max, e.par.precio(max)), style = estilo, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -262,18 +279,18 @@ private fun Precio(e: EstadoBtc) {
 
 /** «Avísame si cruza $X»: avisa una vez y se borra sola. */
 @Composable
-private fun Alerta(motor: MotorBtc, precio: PrecioBtc?, conPermiso: (() -> Unit) -> Unit) {
-    val nivel by motor.alerta.collectAsStateWithLifecycle()
+private fun Alerta(motor: MotorBtc, par: ParBtc, precio: PrecioBtc?, conPermiso: (() -> Unit) -> Unit) {
+    val alertas by motor.alertas.collectAsStateWithLifecycle()
     val corrutinas = rememberCoroutineScope()
     var texto by rememberSaveable { mutableStateOf("") }
     TarjetaVolumen(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.btc_alerta), style = MaterialTheme.typography.titleMedium)
-            val puesto = nivel
+            Text(stringResource(R.string.btc_alerta_de, par.nombre), style = MaterialTheme.typography.titleMedium)
+            val puesto = alertas[par]
             if (puesto != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.btc_alerta_puesta, PrecioBtc.dolares(puesto)), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    TextButton(onClick = { corrutinas.launch { motor.fijarAlerta(null) } }) { Text(stringResource(R.string.btc_quitar)) }
+                    Text(stringResource(R.string.btc_alerta_puesta, par.precio(puesto)), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    TextButton(onClick = { corrutinas.launch { motor.fijarAlerta(par, null) } }) { Text(stringResource(R.string.btc_quitar)) }
                 }
             } else {
                 Text(stringResource(R.string.btc_alerta_texto), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -281,7 +298,7 @@ private fun Alerta(motor: MotorBtc, precio: PrecioBtc?, conPermiso: (() -> Unit)
                     OutlinedTextField(
                         value = texto,
                         onValueChange = { t -> texto = t.filter(Char::isDigit).take(8) },
-                        prefix = { Text("$") },
+                        suffix = { Text(par.moneda) },
                         label = { Text(stringResource(R.string.btc_nivel)) },
                         placeholder = { precio?.let { Text("${(it.valor / 1000).roundToInt() * 1000}") } },
                         singleLine = true,
@@ -292,10 +309,17 @@ private fun Alerta(motor: MotorBtc, precio: PrecioBtc?, conPermiso: (() -> Unit)
                         enabled = (texto.toDoubleOrNull() ?: 0.0) > 0,
                         onClick = {
                             val elegido = texto.toDouble()
-                            conPermiso { corrutinas.launch { motor.fijarAlerta(elegido); texto = "" } }
+                            conPermiso { corrutinas.launch { motor.fijarAlerta(par, elegido); texto = "" } }
                         },
                     ) { Text(stringResource(R.string.btc_avisar)) }
                 }
+            }
+            alertas.filterKeys { it != par }.forEach { (otro, n) ->
+                Text(
+                    stringResource(R.string.btc_alerta_otro, otro.nombre, otro.precio(n)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

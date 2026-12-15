@@ -106,8 +106,6 @@ def main():
     CLIPS.mkdir(parents=True, exist_ok=True)
     for f in sorted((origen / "anim").glob("*/*_384.webp")):
         shutil.copyfile(f, CLIPS / f"clip_{f.parent.name}.webp")
-    tareas.append(dict(tipo="icono", origen="icono/busto_alfa_1024.png", destino=str(APP / "ic_launcher_pinguino.webp"), calidad=0.92))
-    tareas.append(dict(tipo="mono", origen="icono/busto_alfa_1024.png", destino=str(APP / "ic_launcher_mono.webp"), calidad=0.92))
     permitidos = {t["destino"] for t in tareas}
     fin, resultado = threading.Event(), []
 

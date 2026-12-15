@@ -12,15 +12,33 @@ class BtcTest {
     private val kraken = """{"channel":"ticker","type":"update","data":[{"symbol":"BTC/USD","last":44102.9,"change":-3312.4,"change_pct":-6.99}]}"""
 
     @Test fun leeUnPrecioDeCoinbase() {
-        val p = MensajesBtc.coinbase(coinbase, 7)!!
+        val p = MensajesBtc.coinbase(ParBtc.USD, coinbase, 7)!!
         assertEquals(PrecioBtc(44094.39, 47309.39, 7), p)
-        assertEquals("$44,094", p.texto)
         assertEquals("▼ 6.80 %", p.textoCambio)
         assertFalse(p.sube)
     }
 
+    @Test fun leeBtcUsdtDeLosTres() {
+        val binance = """{"e":"24hrMiniTicker","E":1797340078014,"s":"BTCUSDT","c":"45852.66000000","o":"46789.73000000","h":"47300.99000000","l":"43675.00000000","v":"38940.25885000","q":"1768408607.37561980"}"""
+        assertEquals(PrecioBtc(45852.66, 46789.73, 7), MensajesBtc.binance(binance, 7))
+        assertNull(MensajesBtc.binance(binance.replace("BTCUSDT", "ETHUSDT"), 7))
+        val tether = coinbase.replace("BTC-USD", "BTC-USDT")
+        assertEquals(44094.39, MensajesBtc.coinbase(ParBtc.USDT, tether, 7)!!.valor, 0.0)
+        assertEquals(44102.9, MensajesBtc.kraken(ParBtc.USDT, kraken.replace("BTC/USD", "BTC/USDT"), 7)!!.valor, 0.0)
+        // Un par no se cuela en el otro.
+        assertNull(MensajesBtc.coinbase(ParBtc.USD, tether, 7))
+        assertNull(MensajesBtc.kraken(ParBtc.USDT, kraken, 7))
+    }
+
+    @Test fun elPrecioLlevaDosDecimales() {
+        assertEquals("45,852.60", ParBtc.USDT.precio(45852.6))
+        assertEquals("$45,852.66", ParBtc.USD.precio(45852.661))
+        assertEquals(ParBtc.USDT, ParBtc.de(null))
+        assertEquals(ParBtc.USD, ParBtc.de("USD"))
+    }
+
     @Test fun leeUnPrecioDeKraken() {
-        val p = MensajesBtc.kraken(kraken, 7)!!
+        val p = MensajesBtc.kraken(ParBtc.USD, kraken, 7)!!
         assertEquals(44102.9, p.valor, 0.0)
         assertEquals(-6.99, p.cambio, 0.01)
     }
@@ -34,14 +52,17 @@ class BtcTest {
             """{"channel":"ticker","data":[]}""",
         )
         for (m in otros) {
-            assertNull(m, MensajesBtc.coinbase(m, 0))
-            assertNull(m, MensajesBtc.kraken(m, 0))
+            assertNull(m, MensajesBtc.binance(m, 0))
+            assertNull(m, MensajesBtc.coinbase(ParBtc.USD, m, 0))
+            assertNull(m, MensajesBtc.kraken(ParBtc.USD, m, 0))
         }
     }
 
     @Test fun lasVelasQuedanDeLaMasViejaALaMasNueva() {
         assertEquals(listOf(10.0, 20.0), MensajesBtc.velasCoinbase("[[200,1,2,3,20.0,5],[100,1,2,3,10.0,5]]"))
         assertEquals(listOf(10.0, 20.0), MensajesBtc.velasKraken("""{"error":[],"result":{"XXBTZUSD":[[100,"1","2","3","10.0","5","6",7],[200,"1","2","3","20.0","5","6",7]],"last":200}}"""))
+        assertEquals(listOf(10.0, 20.0), MensajesBtc.velasBinance("""[[100,"1","2","3","10.0","5",199,"6",7,"8","9","0"],[200,"1","2","3","20.0","5",299,"6",7,"8","9","0"]]"""))
+        assertTrue(MensajesBtc.velasBinance("""{"code":0,"msg":"restricted location"}""").isEmpty())
         assertTrue(MensajesBtc.velasCoinbase("""{"message":"error"}""").isEmpty())
         assertTrue(MensajesBtc.velasKraken("""{"error":["EGeneral"]}""").isEmpty())
     }
