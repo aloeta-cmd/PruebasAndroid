@@ -12,7 +12,7 @@
     <string name="precios_llena">The list is full (20)</string>
     <string name="precios_no_existe">We couldn’t find that coin</string>
     <string name="precios_sin_conexion">Couldn’t get all the prices. Check your connection.</string>
-    <string name="precios_nota">Cryptocurrencies in US dollars, from Coinbase or Kraken. With this screen open they update every 15 seconds. Alerts are checked about every 15 minutes, and Android may delay them: they are not instant. For information only, not financial advice.</string>
+    <string name="precios_nota">Cryptocurrencies in USDT (type ETH/USD to see one in dollars), from Binance, Coinbase or Kraken. With this screen open they update every 15 seconds. Alerts are checked about every 15 minutes, and Android may delay them: they are not instant. For information only, not financial advice.</string>
     <string name="precios_sin_alertas">No alerts · tap to add one</string>
     <string name="precios_al_llegar">Alert at %1$s</string>
     <string name="precios_al_mover">Alert if it moves %1$s %% in 24 h</string>

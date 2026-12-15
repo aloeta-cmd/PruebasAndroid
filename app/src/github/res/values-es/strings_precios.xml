@@ -12,7 +12,7 @@
     <string name="precios_llena">La lista está llena (20)</string>
     <string name="precios_no_existe">No encontramos esa moneda</string>
     <string name="precios_sin_conexion">No se pudieron consultar todos los precios. Revisa la conexión.</string>
-    <string name="precios_nota">Criptomonedas en dólares, de Coinbase o Kraken. Con esta pantalla abierta se actualizan cada 15 segundos. Las alertas se revisan cada 15 minutos aproximadamente y Android puede retrasarlas: no son instantáneas. Solo informativo; no es consejo financiero.</string>
+    <string name="precios_nota">Criptomonedas en USDT (escribe ETH/USD para verla en dólares), de Binance, Coinbase o Kraken. Con esta pantalla abierta se actualizan cada 15 segundos. Las alertas se revisan cada 15 minutos aproximadamente y Android puede retrasarlas: no son instantáneas. Solo informativo; no es consejo financiero.</string>
     <string name="precios_sin_alertas">Sin alertas · toca para poner una</string>
     <string name="precios_al_llegar">Avisa al llegar a %1$s</string>
     <string name="precios_al_mover">Avisa si cambia %1$s %% en 24 h</string>

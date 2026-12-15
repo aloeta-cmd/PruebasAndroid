@@ -13,6 +13,7 @@
   lista de hoy (3×3) y progreso del día (2×2). Al añadirlos eliges hábito y color; capturas en [docs/widgets](docs/widgets/).
 - Widget **BTC en vivo** (versión de GitHub, 4×2 y 2×1): precio de BTC/USDT (o BTC/USD) cada pocos segundos con la pantalla encendida,
   gráfico de 24 h y alerta de precio. Capturas y consumo en [docs/v1.2](docs/v1.2/README.md).
+- **Precios y alertas** (versión de GitHub): tu lista de criptomonedas con alertas por precio o porcentaje y widget. Capturas en [docs/v1.3](docs/v1.3/README.md).
 - Recordatorio diario por hábito, a la hora que elijas, con botón "Hecho" en la notificación.
 - Exportar e importar una copia de seguridad en JSON (menú ⚙).
 - En español e inglés, según el idioma del teléfono (o el elegido para la app en Ajustes, Android 13+).
@@ -20,7 +21,7 @@
 - Datos guardados en el teléfono (Room). Solo pide permiso de notificaciones, y únicamente al activar un recordatorio o «BTC en vivo».
 - **Se actualiza sola** (versión de GitHub): al abrir, como mucho cada 12 h, pregunta a GitHub si hay una Release nueva,
   muestra las novedades y, si aceptas, descarga el APK, comprueba que está firmado con la misma llave y abre el instalador.
-  Se desactiva en ⚙ › Ajustes y acerca de. Solo esto y «BTC en vivo» usan internet; la versión de Google Play no trae ninguno de los dos.
+  Se desactiva en ⚙ › Ajustes y acerca de. Solo esto, «BTC en vivo» y «Precios y alertas» usan internet; la versión de Google Play no trae ninguno de los tres.
 
 Cómo funcionan los recordatorios (AlarmManager vs WorkManager), las copias y los idiomas: [docs/recordatorios.md](docs/recordatorios.md).
 

@@ -150,6 +150,19 @@ Iconos propios, jerarquía y una historia: el día como subida a una montaña. L
 
 Capturas en [docs/v1.1](v1.1/) · Conceptos en [docs/conceptos/v1.1](conceptos/v1.1/README.md)
 
+### v1.3.0 · Precios y alertas
+[Capturas](v1.3/README.md)
+- **Una interfaz, varias fuentes**: la lista, las alertas y el widget no saben de dónde viene el precio. Se probaron con
+  cripto, que no pide cuenta; para las acciones bastará con añadir otra fuente.
+- **Una clave nunca va en el APK**: cualquiera puede abrirlo y leerla. Cada persona pega la suya y se guarda cifrada en su teléfono.
+- **«No existe» no es «no responde»**: solo se dice que una moneda no existe si todos los sitios contestaron.
+
+### v1.2.1 · BTC/USDT
+[Release](https://github.com/aloeta-cmd/PruebasAndroid/releases/tag/v1.2.1) · [capturas](v1.2.1/resumen.png)
+- **Un hotfix sale de `main`**, no de la rama en la que estés trabajando: así se publica el arreglo sin arrastrar lo que está a medias.
+- **Elegir bien la fuente ahorra más que optimizar**: Binance resume el precio una vez por segundo y el consumo bajó de unos
+  14 MB a 0,9 MB por hora de pantalla.
+
 ### v1.2.0 · BTC en vivo
 Datos en tiempo real sin gastar batería de más. Lo que se aprende aquí:
 - **WebSocket**: en vez de preguntar una y otra vez, se abre una conexión y el servidor avisa de cada cambio ([ConexionBtc.kt](../app/src/github/java/io/github/aloetacmd/pruebasandroid/btc/ConexionBtc.kt)).

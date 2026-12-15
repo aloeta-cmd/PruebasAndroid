@@ -17,14 +17,10 @@ data class Cotizacion(val simbolo: String, val precio: Double, val cierreAnterio
     val cambio: Double get() = if (cierreAnterior > 0) (precio / cierreAnterior - 1) * 100 else 0.0
 }
 
-/** "$44,094", "$1,403.94", "$0.0474" o "$0.00000319": los decimales que hacen falta para que se note un cambio. */
-fun textoPrecio(precio: Double): String {
-    val decimales = when {
-        precio >= 10_000 -> 0
-        precio >= 1 || precio <= 0 -> 2
-        else -> (2 - floor(log10(precio)).toInt()).coerceAtMost(10) // tres cifras que digan algo
-    }
-    return "$" + String.format(Locale.US, "%,.${decimales}f", precio)
+/** "45,852.66", "0.0474" o "0.00000319": dos decimales, o los que hagan falta para que se note un cambio. En dólares, con su «$». */
+fun textoPrecio(simbolo: String, precio: Double): String {
+    val decimales = if (precio >= 1 || precio <= 0) 2 else (2 - floor(log10(precio)).toInt()).coerceAtMost(10)
+    return (if (simbolo.endsWith("-USDT")) "" else "$") + String.format(Locale.US, "%,.${decimales}f", precio)
 }
 
 /** "▲ 1.23 %" */

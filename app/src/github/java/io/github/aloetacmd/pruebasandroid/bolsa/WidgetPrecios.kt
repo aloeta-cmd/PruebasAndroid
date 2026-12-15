@@ -65,7 +65,7 @@ class WidgetPrecios : GlanceAppWidget() {
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         val ahora = System.currentTimeMillis()
-        val ejemplo = listOf("ETH-USD" to 1_480.0, "SOL-USD" to 96.4, "XRP-USD" to 1.04)
+        val ejemplo = listOf("ETH-USDT" to 1_480.0, "SOL-USDT" to 96.4, "XRP-USDT" to 1.04)
             .mapIndexed { i, (s, p) -> Vigilado(s, ultima = Cotizacion(s, p, p * (0.97 + 0.02 * i), ahora)) }
         provideContent { TemaWidget { ContenidoPrecios(ListaVigilancia(ejemplo)) } }
     }
@@ -111,8 +111,9 @@ private fun Fila(v: Vigilado) {
     val grande = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface)
     val c = v.ultima
     Row(GlanceModifier.fillMaxWidth().padding(vertical = 4.dp).clickable(actionStartActivity<PantallaPrecios>()), verticalAlignment = Alignment.CenterVertically) {
-        Text(Cripto.nombre(v.simbolo), GlanceModifier.defaultWeight(), grande, maxLines = 1)
-        Text(c?.let { textoPrecio(it.precio) } ?: "—", style = grande, maxLines = 1)
+        Text(Cripto.nombre(v.simbolo), style = grande, maxLines = 1)
+        Text(" " + Cripto.contra(v.simbolo), GlanceModifier.defaultWeight(), TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant), maxLines = 1)
+        Text(c?.let { textoPrecio(v.simbolo, it.precio) } ?: "—", style = grande, maxLines = 1)
         if (c != null) {
             Text(
                 textoCambio(c.cambio),

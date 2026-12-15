@@ -162,7 +162,7 @@ private fun Contenido(onVolver: () -> Unit) {
                     )
                     Button(onClick = { anadir(texto) }, enabled = texto.isNotBlank() && !buscando) { Text(stringResource(R.string.precios_anadir)) }
                 }
-                val faltan = SUGERENCIAS.filter { s -> valores.none { Cripto.nombre(it.simbolo) == s } }
+                val faltan = SUGERENCIAS.filter { s -> valores.none { it.simbolo == "$s-USDT" } }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     faltan.forEach { SuggestionChip(onClick = { anadir(it) }, label = { Text(it) }, enabled = !buscando) }
                 }
@@ -191,14 +191,17 @@ private fun Tarjeta(v: Vigilado, onClick: () -> Unit) {
     TarjetaVolumen(Modifier.fillMaxWidth().testTag("valor_${v.simbolo}"), onClick = onClick) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(Cripto.nombre(v.simbolo), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                Row(Modifier.weight(1f)) {
+                    Text(Cripto.nombre(v.simbolo), Modifier.alignByBaseline(), style = MaterialTheme.typography.titleLarge)
+                    Text(" · " + Cripto.contra(v.simbolo), Modifier.alignByBaseline(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(c?.let { textoPrecio(it.precio) } ?: "—", style = MaterialTheme.typography.titleLarge)
+                    Text(c?.let { textoPrecio(v.simbolo, it.precio) } ?: "—", style = MaterialTheme.typography.titleLarge)
                     if (c != null) Text(textoCambio(c.cambio), style = MaterialTheme.typography.titleSmall, color = colorCambio(c.cambio >= 0))
                 }
             }
             val alertas = listOfNotNull(
-                v.objetivo?.let { stringResource(R.string.precios_al_llegar, textoPrecio(it.nivel)) },
+                v.objetivo?.let { stringResource(R.string.precios_al_llegar, textoPrecio(v.simbolo, it.nivel)) },
                 v.porcentaje?.let { stringResource(R.string.precios_al_mover, numero(it)) },
             )
             Text(
@@ -222,11 +225,11 @@ private fun DialogoAlertas(v: Vigilado, onCerrar: () -> Unit, onQuitar: () -> Un
     val valido = (objetivo.isBlank() || o != null) && (porcentaje.isBlank() || p != null)
     AlertDialog(
         onDismissRequest = onCerrar,
-        title = { Text(stringResource(R.string.precios_alertas_de, Cripto.nombre(v.simbolo))) },
+        title = { Text(stringResource(R.string.precios_alertas_de, v.simbolo.replace('-', '/'))) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                v.ultima?.let { Text(stringResource(R.string.precios_ahora, textoPrecio(it.precio)), style = MaterialTheme.typography.bodyLarge) }
-                CampoNumero(objetivo, { objetivo = it }, R.string.precios_objetivo, R.string.precios_objetivo_ayuda, "$", "objetivo", objetivo.isNotBlank() && o == null)
+                v.ultima?.let { Text(stringResource(R.string.precios_ahora, textoPrecio(v.simbolo, it.precio)), style = MaterialTheme.typography.bodyLarge) }
+                CampoNumero(objetivo, { objetivo = it }, R.string.precios_objetivo, R.string.precios_objetivo_ayuda, Cripto.contra(v.simbolo), "objetivo", objetivo.isNotBlank() && o == null)
                 CampoNumero(porcentaje, { porcentaje = it }, R.string.precios_porcentaje, R.string.precios_porcentaje_ayuda, "%", "porcentaje", porcentaje.isNotBlank() && p == null)
                 TextButton(onClick = onQuitar) { Text(stringResource(R.string.precios_quitar), color = MaterialTheme.colorScheme.error) }
             }
@@ -251,8 +254,7 @@ private fun CampoNumero(valor: String, onCambio: (String) -> Unit, titulo: Int, 
         onValueChange = { t -> onCambio(t.replace(',', '.').filter { it.isDigit() || it == '.' }.take(16)) },
         label = { Text(stringResource(titulo)) },
         supportingText = { Text(stringResource(ayuda)) },
-        prefix = if (signo == "$") { { Text(signo) } } else null,
-        suffix = if (signo == "%") { { Text(signo) } } else null,
+        suffix = { Text(signo) },
         singleLine = true,
         isError = error,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

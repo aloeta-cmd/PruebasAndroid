@@ -32,6 +32,8 @@ adb shell dumpsys batterystats --charged io.github.aloetacmd.pruebasandroid
 adb shell dumpsys battery reset
 ```
 
+**Desde la v1.2.1**, con BTC/USDT de Binance: 144 KB en 9 min 18 s, unos 0,9 MB por hora de pantalla, y 3,9 s de CPU (versión de depuración).
+
 ## Qué se probó a mano
 Pantalla apagada y encendida, sin red (reconecta a los 2 s), ahorro de batería, alerta de precio, apagar desde el widget,
 quitar el widget, actualizar la app y reiniciar el teléfono.

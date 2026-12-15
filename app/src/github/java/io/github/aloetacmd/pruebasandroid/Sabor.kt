@@ -1,13 +1,16 @@
 package io.github.aloetacmd.pruebasandroid
 
 import android.content.Intent
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import io.github.aloetacmd.pruebasandroid.bolsa.PantallaClaves
 import io.github.aloetacmd.pruebasandroid.bolsa.PantallaPrecios
@@ -31,4 +34,5 @@ fun AjustesDelSabor() {
     ).forEach { (titulo, pantalla) ->
         OutlinedButton(onClick = { context.startActivity(Intent(context, pantalla)) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(titulo)) }
     }
+    Spacer(Modifier.height(16.dp))
 }

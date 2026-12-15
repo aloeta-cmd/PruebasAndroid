@@ -96,7 +96,7 @@ private fun avisar(app: Context, aviso: AvisoBolsa) {
     val c = aviso.cotizacion
     val nombre = Cripto.nombre(c.simbolo)
     val (titulo, tipo) = when (aviso) {
-        is AvisoBolsa.LlegoAlObjetivo -> context.getString(R.string.precios_aviso_objetivo, nombre, textoPrecio(aviso.nivel)) to "objetivo"
+        is AvisoBolsa.LlegoAlObjetivo -> context.getString(R.string.precios_aviso_objetivo, nombre, textoPrecio(c.simbolo, aviso.nivel)) to "objetivo"
         is AvisoBolsa.SeMovio -> context.getString(if (c.cambio >= 0) R.string.precios_aviso_sube else R.string.precios_aviso_baja, nombre, textoCambio(c.cambio).drop(2)) to "cambio"
     }
     val abrir = PendingIntent.getActivity(
@@ -106,7 +106,7 @@ private fun avisar(app: Context, aviso: AvisoBolsa) {
         .setSmallIcon(R.drawable.ic_btc)
         .setLargeIcon(BitmapFactory.decodeResource(context.resources, if (c.cambio >= 0) RUi.drawable.mascota_celebra else RUi.drawable.mascota_se_preocupa))
         .setContentTitle(titulo)
-        .setContentText(context.getString(R.string.precios_aviso_texto, textoPrecio(c.precio), textoCambio(c.cambio)))
+        .setContentText(context.getString(R.string.precios_aviso_texto, textoPrecio(c.simbolo, c.precio), textoCambio(c.cambio)))
         .setContentIntent(abrir)
         .setAutoCancel(true)
         .build()

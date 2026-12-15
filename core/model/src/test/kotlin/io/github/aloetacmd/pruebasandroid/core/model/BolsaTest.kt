@@ -87,14 +87,17 @@ class BolsaTest {
     }
 
     @Test fun losPreciosSeLeenBien() {
-        assertEquals(listOf("$44,094", "$1,403.94", "$1.00", "$0.0474", "$0.00000319"), listOf(44094.39, 1403.94, 1.0, 0.04738, 0.00000319).map(::textoPrecio))
+        assertEquals(listOf("44,094.39", "1.00", "0.0474", "0.00000319"), listOf(44094.39, 1.0, 0.04738, 0.00000319).map { textoPrecio("X-USDT", it) })
+        assertEquals(listOf("$1,403.94", "$230.10"), listOf(textoPrecio("ETH-USD", 1403.94), textoPrecio("AAPL", 230.1)))
         assertEquals("▼ 3.10 %", textoCambio(-3.1))
     }
 
     @Test fun lasCriptomonedasNoSeConfundenConAcciones() {
-        listOf("eth", " ETH/USD ", "eth-usd").forEach { assertEquals("ETH-USD", Cripto.normalizar(it)) }
-        listOf("", "USD", "E", "ETH EUR", "../x", "ETH-EUR").forEach { assertNull(it, Cripto.normalizar(it)) }
-        assertTrue(Cripto.es("ETH-USD") && !Cripto.es("ETH"))
+        listOf("eth", " ETH/USDT ", "eth-usdt").forEach { assertEquals("ETH-USDT", Cripto.normalizar(it)) }
+        assertEquals("ETH-USD", Cripto.normalizar("eth/usd"))
+        listOf("", "USD", "USDT", "E", "ETH EUR", "../x", "ETH-EUR", "ETH-USDT&x=1").forEach { assertNull(it, Cripto.normalizar(it)) }
+        assertTrue(Cripto.es("ETH-USDT") && Cripto.es("ETH-USD") && !Cripto.es("ETH"))
+        assertEquals("ETH" to "USDT", Cripto.nombre("ETH-USDT") to Cripto.contra("ETH-USDT"))
     }
 
     @Test fun lasCriptomonedasAvisanUnaVezPorDiaDelTelefono() {

@@ -246,6 +246,23 @@ Binance / Coinbase / Kraken ──WebSocket──▶ ConexionBtc ──▶ Motor
 **Por qué `specialUse` y no `dataSync`**: desde Android 15, un servicio `dataSync` se corta a las 6 horas al día y no
 puede arrancar al encender el teléfono. Si algún día va a Google Play, habrá que justificar `specialUse` en la consola.
 
+## Precios y alertas (desde v1.3, solo GitHub)
+
+```
+Binance → Coinbase → Kraken ──HTTP──▶ FuenteCripto ──▶ RepositorioBolsa ──▶ PantallaPrecios, WidgetPrecios y avisos
+                                      (QuoteSource)            └──▶ DataStore «precios»
+```
+
+| Pieza | Para qué |
+|---|---|
+| `Bolsa.kt` (`:core:model`) | Las reglas sin Android: la lista, las alertas y `QuoteSource`, lo que debe cumplir cualquier fuente. |
+| `Mercado.kt` | Cuándo abre cada mercado: Nueva York con festivos, o siempre abierto (cripto). |
+| `FuenteCripto` | Pregunta por orden. Distingue «no tiene esa moneda» de «no responde», para no decir que no existe si hubo un fallo. |
+| `ConsultaPeriodicaPrecios` | WorkManager: cada 15 minutos mientras haya widget o alertas. |
+| `AlmacenClaves` | Guarda claves cifradas con Android Keystore, fuera de las copias. Nunca hay claves en el APK ni en el repo. |
+
+Para las acciones solo falta escribir otra `QuoteSource` que use la clave de cada persona.
+
 ## Lo siguiente que haría si la app creciera
 
 - **Convention plugins** (`build-logic/`): ahora cada módulo repite `compileSdk`, `minSdk` y Java 17.
