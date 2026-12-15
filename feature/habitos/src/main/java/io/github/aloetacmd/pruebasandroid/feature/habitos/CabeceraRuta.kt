@@ -114,14 +114,15 @@ fun CabeceraRuta(
     Column(
         Modifier
             .fillMaxWidth()
+            .testTag("cabecera")
             .background(colores.cielo)
             .drawBehind { paisaje(colores.montana, colores.nieve) }
             .statusBarsPadding(),
     ) {
         Barra(habitos, hoy, onLogros, menu)
-        Box(Modifier.fillMaxWidth().heightIn(min = 208.dp)) {
+        Box(Modifier.fillMaxWidth().heightIn(min = ALTO_ESCENA)) {
             // La imagen trae aire a los lados (para el salto y los brazos abiertos): se deja que sobresalga.
-            Box(Modifier.align(Alignment.BottomEnd).size(172.dp, 196.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.align(Alignment.BottomEnd).size(172.dp, 196.dp).testTag("pinguino"), contentAlignment = Alignment.Center) {
                 Pinguino(if (vacio) Animo.SALUDA else compania.animo, Modifier.requiredSize(232.dp))
             }
             Column(Modifier.padding(start = 24.dp, end = 176.dp, bottom = if (vacio) 60.dp else 32.dp)) {
@@ -220,12 +221,18 @@ private fun Voz(compania: Compania, hoy: LocalDate, hechos: Int) {
     val frase = frases[Ruta.variante(hoy, hechos, frases.size)]
     val habito = compania.habito
     Text(
-        if (situacion == Situacion.PELIGRO && habito != null) frase.format(idiomaActual(), habito.nombre, compania.racha) else frase,
+        if (situacion == Situacion.PELIGRO && habito != null) frase.format(idiomaActual(), abreviar(habito.nombre), compania.racha) else frase,
         style = MaterialTheme.typography.titleMedium,
         color = coloresRuta().sobreCielo,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
+
+/** Un nombre muy largo se acorta dentro de la frase (entero se lee en su tarjeta). */
+private fun abreviar(nombre: String) = if (nombre.length <= 20) nombre else nombre.take(19).trimEnd() + "…"
+
+/** Cabe la cifra y una frase de cuatro líneas: así la cabecera mide lo mismo diga lo que diga. */
+private val ALTO_ESCENA = 224.dp
 
 private fun frasesDe(s: Situacion): Int = when (s) {
     Situacion.SALIDA_MANANA -> R.array.voz_salida_manana

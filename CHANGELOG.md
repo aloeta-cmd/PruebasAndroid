@@ -12,6 +12,7 @@ El día se cuenta como una subida: cada hábito es una parada y completarlos tod
 - **Mini-ruta** en la cabecera: el pingüino avanza una parada con cada hábito hecho, hasta la bandera.
 - El pingüino tiene **voz propia**: 11 situaciones según la hora y el progreso, con tres frases cada una.
 - Logros: **el perfil de tu semana**, una gráfica de montañas (con nieve los días completos).
+- Prueba de la cabecera en sus estados difíciles (racha en peligro, nombre largo, letra grande), con captura de cada uno.
 - Al cumplir un hábito, su objeto cae como un sello, con rebote y vibración.
 ### Cambiado
 - Hoy: cabecera con la cifra del día y tres tamaños de ficha (la que toca, las pendientes y «Ya recorrido»).
