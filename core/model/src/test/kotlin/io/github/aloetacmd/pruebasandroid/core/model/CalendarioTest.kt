@@ -51,4 +51,23 @@ class CalendarioTest {
         assertEquals(1 to 3, Calendario.resumen(listOf(hecho, aMedias, nada), domingo))
         assertEquals(0 to 0, Calendario.resumen(emptyList(), domingo))
     }
+
+    @Test fun `el mes empieza en lunes y rellena los huecos`() {
+        val dic = Calendario.mes(java.time.YearMonth.of(2026, 12)) // el 1 es martes
+        assertEquals(5, dic.size)
+        assertEquals(listOf(null, 1, 2, 3, 4, 5, 6), dic.first().map { it?.dayOfMonth })
+        assertEquals(listOf(28, 29, 30, 31, null, null, null), dic.last().map { it?.dayOfMonth })
+        assertEquals(4, Calendario.mes(java.time.YearMonth.of(2027, 2)).size) // febrero justo: 28 días desde un lunes
+    }
+
+    @Test fun `las bandas unen días seguidos dentro de la fila`() {
+        val fila = Calendario.mes(java.time.YearMonth.of(2026, 12))[1] // 7 al 13
+        val hechos = setOf(7, 9, 10, 11)
+        val b = Calendario.bandas(fila) { it.dayOfMonth in hechos }
+        assertEquals(Banda(false, false), b[0])
+        assertEquals(null, b[1])
+        assertEquals(Banda(false, true), b[2])
+        assertEquals(Banda(true, true), b[3])
+        assertEquals(Banda(true, false), b[4])
+    }
 }

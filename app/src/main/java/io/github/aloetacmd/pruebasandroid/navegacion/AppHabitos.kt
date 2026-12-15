@@ -65,7 +65,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.aloetacmd.pruebasandroid.BuildConfig
@@ -102,9 +104,9 @@ import io.github.aloetacmd.pruebasandroid.core.ui.PaletaHabitos
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -148,12 +150,19 @@ private fun AppPrincipal() {
     val habitos by vm.habitos.collectAsStateWithLifecycle()
     val sugerencias by vm.sugerencias.collectAsStateWithLifecycle()
 
-    // "Hoy" se recalcula al volver a la app (por si pasó la medianoche).
-    var hoy by remember { mutableStateOf(LocalDate.now()) }
-    LifecycleResumeEffect(Unit) {
-        hoy = LocalDate.now()
-        onPauseOrDispose { }
+    // La hora se mira al volver a la app y luego cada minuto: cambian el día (a medianoche) y el
+    // ánimo del pingüino (por la tarde se preocupa por las rachas pendientes).
+    var ahora by remember { mutableStateOf(LocalDateTime.now()) }
+    val ciclo = LocalLifecycleOwner.current
+    LaunchedEffect(ciclo) {
+        ciclo.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                ahora = LocalDateTime.now()
+                delay(60_000)
+            }
+        }
     }
+    val hoy = ahora.toLocalDate()
 
     var detalleId by rememberSaveable { mutableStateOf<Long?>(null) }
     var verLogros by rememberSaveable { mutableStateOf(false) }
@@ -236,7 +245,11 @@ private fun AppPrincipal() {
         AnimatedContent(
             targetState = destino,
             transitionSpec = {
-                val haciaDentro = targetState != Destino.Lista
+                // Entre pestañas (Hoy ↔ Logros), un fundido; al entrar en un hábito, se desliza.
+                if (targetState !is Destino.Detalle && initialState !is Destino.Detalle) {
+                    return@AnimatedContent fadeIn() togetherWith fadeOut()
+                }
+                val haciaDentro = targetState is Destino.Detalle
                 (slideInHorizontally { if (haciaDentro) it / 5 else -it / 5 } + fadeIn()) togetherWith
                     (slideOutHorizontally { if (haciaDentro) -it / 8 else it / 8 } + fadeOut())
             },
@@ -245,7 +258,13 @@ private fun AppPrincipal() {
             ConEscenaCompartida(EscenaCompartida(this@SharedTransitionLayout, this@AnimatedContent)) {
                 val habito = (d as? Destino.Detalle)?.let { dd -> lista?.find { it.id == dd.id } }
                 when {
-                    d == Destino.Logros -> PantallaLogros(estados = estadosLogros, onVolver = { verLogros = false })
+                    d == Destino.Logros -> PantallaLogros(
+                        estados = estadosLogros,
+                        habitos = lista.orEmpty(),
+                        ahora = ahora,
+                        onHoy = { verLogros = false },
+                        onCrear = { creando = true },
+                    )
                     habito != null && lista != null -> {
                         val indice = lista.indexOf(habito)
                         PantallaDetalle(
@@ -261,7 +280,7 @@ private fun AppPrincipal() {
                     }
                     else -> PantallaLista(
                         habitos = lista,
-                        hoy = hoy,
+                        ahora = ahora,
                         onSumar = { h, delta -> vm.sumar(h.id, hoy, delta) },
                         onAbrir = { detalleId = it.id },
                         onCrear = { creando = true },

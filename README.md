@@ -4,19 +4,21 @@
 
 📚 **[Índice del curso](docs/INDICE.md)**: las 10 lecciones explicadas, enlaces a cada ejecución y Release, glosario, minutos gastados y cómo publicar en Google Play.
 
+- 🐧 Un **pingüino explorador** te acompaña: saluda, se anima, celebra… y se preocupa si una racha peligra.
+  ![Hoy, detalle, logros y widgets](docs/v1.0/resumen.png)
 - Varios hábitos, cada uno con su meta diaria (p. ej. 💧 8 vasos de agua, 📚 leer 1 vez).
-- Racha 🔥 de días seguidos y los últimos 7 días de un vistazo.
-- Pantalla de detalle con estadísticas e historial de 16 semanas. Tocando un día se puede corregir.
+- Racha 🔥 de días seguidos, récord y 12 insignias.
+- Pantalla de detalle con estadísticas e calendario del mes y mapa de 20 semanas. Tocando un día se puede corregir.
 - Cinco widgets (Glance): un hábito con su anillo (1×1/2×1), racha 🔥 (2×2), mapa de calor estilo GitHub (4×2),
   lista de hoy (3×3) y progreso del día (2×2). Al añadirlos eliges hábito y color; capturas en [docs/widgets](docs/widgets/).
 - Recordatorio diario por hábito, a la hora que elijas, con botón "Hecho" en la notificación.
-- Exportar e importar una copia de seguridad en JSON (menú ⋮).
+- Exportar e importar una copia de seguridad en JSON (menú ⚙).
 - En español e inglés, según el idioma del teléfono (o el elegido para la app en Ajustes, Android 13+).
-- Material 3 con color dinámico (Android 12+), modo oscuro e icono adaptativo.
+- Material 3 con identidad propia, modo oscuro e icono adaptativo.
 - Datos guardados en el teléfono (Room). Solo pide permiso de notificaciones, y únicamente al activar un recordatorio.
 - **Se actualiza sola** (versión de GitHub): al abrir, como mucho cada 12 h, pregunta a GitHub si hay una Release nueva,
   muestra las novedades y, si aceptas, descarga el APK, comprueba que está firmado con la misma llave y abre el instalador.
-  Se desactiva en ⋮ › Ajustes y acerca de. Es lo único que usa internet; la versión de Google Play no lo trae.
+  Se desactiva en ⚙ › Ajustes y acerca de. Es lo único que usa internet; la versión de Google Play no lo trae.
 
 Cómo funcionan los recordatorios (AlarmManager vs WorkManager), las copias y los idiomas: [docs/recordatorios.md](docs/recordatorios.md).
 
@@ -26,7 +28,7 @@ Hecha con Kotlin, Jetpack Compose y Gradle (Kotlin DSL + version catalog). Desde
 
 **Con Obtainium** (app libre que instala y actualiza apps directamente desde GitHub): añade la URL
 `https://github.com/aloeta-cmd/PruebasAndroid` y te avisará de cada Release nueva. Es una alternativa al actualizador
-integrado; puedes desactivar este en ⋮ › Ajustes y acerca de para no recibir dos avisos.
+integrado; puedes desactivar este en ⚙ › Ajustes y acerca de para no recibir dos avisos.
 
 ## Compilar en local (Mac)
 

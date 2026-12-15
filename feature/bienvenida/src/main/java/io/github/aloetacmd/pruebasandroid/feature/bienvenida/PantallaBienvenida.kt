@@ -44,18 +44,19 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.Morph
+import io.github.aloetacmd.pruebasandroid.core.model.Animo
+import io.github.aloetacmd.pruebasandroid.core.ui.Pinguino
 import io.github.aloetacmd.pruebasandroid.core.ui.R
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-private class Pagina(val emoji: String, val titulo: Int, val texto: Int)
+private class Pagina(val animo: Animo, val titulo: Int, val texto: Int)
 
 private val Paginas = listOf(
-    Pagina("🌱", R.string.bienvenida_1_titulo, R.string.bienvenida_1_texto),
-    Pagina("🔥", R.string.bienvenida_2_titulo, R.string.bienvenida_2_texto),
-    Pagina("🔔", R.string.bienvenida_3_titulo, R.string.bienvenida_3_texto),
+    Pagina(Animo.SALUDA, R.string.bienvenida_1_titulo, R.string.bienvenida_1_texto),
+    Pagina(Animo.ABRAZA_LLAMA, R.string.bienvenida_2_titulo, R.string.bienvenida_2_texto),
+    Pagina(Animo.SE_ANIMA, R.string.bienvenida_3_titulo, R.string.bienvenida_3_texto),
 )
 
 /**
@@ -95,7 +96,7 @@ fun PantallaBienvenida(onTerminar: () -> Unit) {
             ) {
                 Box(
                     Modifier
-                        .size(260.dp)
+                        .size(290.dp)
                         .graphicsLayer { rotationZ = posicion() * 40f }
                         .drawBehind {
                             val p = posicion()
@@ -106,12 +107,11 @@ fun PantallaBienvenida(onTerminar: () -> Unit) {
                         },
                 )
                 HorizontalPager(estado, modifier = Modifier.fillMaxSize()) { i ->
-                    // Paralaje: el emoji se mueve un poco más despacio que la página.
+                    // Paralaje: el pingüino se mueve un poco más despacio que la página.
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                        Text(
-                            Paginas[i].emoji,
-                            fontSize = 112.sp,
-                            modifier = Modifier.graphicsLayer {
+                        Pinguino(
+                            Paginas[i].animo,
+                            modifier = Modifier.size(280.dp).graphicsLayer {
                                 val desplazamiento = (i - estado.currentPage) - estado.currentPageOffsetFraction
                                 translationX = desplazamiento * -size.width * 0.35f
                                 val s = 1f - 0.25f * abs(desplazamiento).coerceAtMost(1f)

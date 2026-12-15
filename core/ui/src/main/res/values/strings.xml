@@ -2,7 +2,6 @@
 <!-- Default texts (English). Spanish ones are in values-es/strings.xml. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Habits</string>
-    <string name="mis_habitos">My habits</string>
     <string name="nuevo_habito">New habit</string>
     <string name="acerca_de">About</string>
     <string name="mas_opciones">More options</string>
@@ -16,7 +15,6 @@
 
     <!-- Lista -->
     <string name="todo_hecho_hoy">All done today!</string>
-    <string name="resumen_cumplidos" tools:ignore="PluralsCandidate">%1$d of %2$d done</string>
     <string name="vacio_titulo">Start a habit</string>
     <string name="vacio_texto">Check off what you do each day and watch your streak grow. Try one of these:</string>
     <string name="acerca_texto">Version %1$s (code %2$d)\nCommit %3$s\n\nMade with Kotlin and Jetpack Compose. Built, signed and published with GitHub Actions.\n\nNunito font © The Nunito Project Authors, SIL Open Font License 1.1.</string>
@@ -60,21 +58,14 @@
         <item quantity="one">Goal: once a day</item>
         <item quantity="other">Goal: %d times a day</item>
     </plurals>
-    <string name="recordatorio_a">🔔 Reminder at %1$s</string>
     <string name="racha_actual">Current streak</string>
     <string name="mejor_racha">Best streak</string>
-    <string name="dias_cumplidos">Days done</string>
     <string name="ultimos_30">Last 30 days</string>
     <plurals name="dias">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
     <string name="porcentaje">%1$d%%</string>
-    <string name="historial">History</string>
-    <plurals name="historial_sub">
-        <item quantity="one">Last week · tap a day to fix it</item>
-        <item quantity="other">Last %d weeks · tap a day to fix it</item>
-    </plurals>
     <string name="menos">Less</string>
     <string name="mas">More</string>
     <string name="hoy">Today</string>
@@ -121,7 +112,6 @@
 
     <!-- Logros -->
     <string name="logros_titulo">Achievements</string>
-    <string name="logros_resumen" tools:ignore="PluralsCandidate">%1$d of %2$d unlocked</string>
     <string name="logro_conseguido">Unlocked</string>
     <string name="logro_progreso">%1$d / %2$d</string>
     <string name="logro_nuevo">🏆 Achievement unlocked: %1$s</string>
@@ -172,4 +162,41 @@
     <string name="act_auto">Check automatically</string>
     <string name="act_auto_sub">At most every 12 hours, when you open the app</string>
     <string name="act_notas">What’s new</string>
+    <!-- v1.0: the explorer penguin -->
+    <string name="buenos_dias">Good morning!</string>
+    <string name="buenas_tardes">Good afternoon!</string>
+    <string name="buenas_noches">Good evening!</string>
+    <plurals name="mascota_tienes">
+        <item quantity="one">You have %1$d habit today. Shall we start with “%2$s”?</item>
+        <item quantity="other">You have %1$d habits today. Shall we start with “%2$s”?</item>
+    </plurals>
+    <string name="mascota_anima">That’s the way!</string>
+    <plurals name="mascota_faltan">
+        <item quantity="one">Just %d to go. You’ve got this!</item>
+        <item quantity="other">%d to go. We’re doing great!</item>
+    </plurals>
+    <string name="mascota_celebra">What a day. High flipper!</string>
+    <string name="mascota_a_tiempo">There’s still time!</string>
+    <plurals name="mascota_peligra">
+        <item quantity="one">“%2$s” is on a %1$d-day streak. Keep the flame alive!</item>
+        <item quantity="other">“%2$s” is on a %1$d-day streak. Keep the flame alive!</item>
+    </plurals>
+    <string name="mascota_peligra_general">Mark one habit before bed and your streak lives on.</string>
+    <string name="mascota_triste">The streak broke…</string>
+    <string name="mascota_triste_texto">That’s okay: we start a new one together today.</string>
+    <string name="mascota_duerme">Zzz… oh, hi!</string>
+    <string name="mascota_duerme_texto">Your habits were on pause. Mark one and I’ll wake up.</string>
+    <string name="dia_de_racha">Streak: %1$s</string>
+    <string name="todos_los_dias">Every day</string>
+    <string name="mes_anterior">Previous month</string>
+    <string name="mes_siguiente">Next month</string>
+    <string name="insignias">Badges</string>
+    <string name="toca_para_corregir">Tap a day to correct it</string>
+    <plurals name="ultimas_semanas">
+        <item quantity="one">Last week</item>
+        <item quantity="other">Last %d weeks</item>
+    </plurals>
+    <string name="racha_mayuscula">STREAK</string>
+    <string name="record_vas">Record: %1$s</string>
+    <string name="record_ahora">You’re at your record!</string>
 </resources>

@@ -116,7 +116,7 @@ private fun Contenido(habitos: List<Habito>?, hoy: LocalDate, config: ConfigWidg
         GlanceModifier
             .fillMaxSize()
             .appWidgetBackground()
-            .background(GlanceTheme.colors.widgetBackground)
+            .background(FondoWidget)
             .cornerRadius(28.dp)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {

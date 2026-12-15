@@ -28,6 +28,7 @@ import androidx.glance.material3.ColorProviders
 import androidx.glance.unit.ColorProvider
 import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
 import io.github.aloetacmd.pruebasandroid.core.model.Tablero
+import io.github.aloetacmd.pruebasandroid.core.ui.Aguamarina
 import io.github.aloetacmd.pruebasandroid.core.ui.EsquemaClaro
 import io.github.aloetacmd.pruebasandroid.core.ui.EsquemaOscuro
 import io.github.aloetacmd.pruebasandroid.core.ui.colorHabito
@@ -54,8 +55,7 @@ suspend fun actualizarWidgets(context: Context) {
 
 /**
  * Color de acento de un widget, con su versión para modo claro y para modo oscuro.
- * Los colores de hábito son iguales en los dos modos; el de la marca cambia (verde oscuro de día,
- * verde claro de noche). Quien cambia de uno a otro es el launcher, sin redibujar el widget.
+ * Quien cambia de uno a otro es el launcher, sin redibujar el widget.
  */
 class Acento(private val claro: Color, private val oscuro: Color = claro) {
     /** El acento con transparencia [alfa] (0 = invisible, 1 = opaco). */
@@ -66,12 +66,16 @@ class Acento(private val claro: Color, private val oscuro: Color = claro) {
     val tinte get() = ColorFilter.tint(suave(1f))
 }
 
-/** El acento de un widget: el color elegido; si no, el del hábito; si no, el de la marca. */
+/** El acento de un widget: el color elegido; si no, el del hábito; si no, el aguamarina de la marca. */
 fun acento(config: ConfigWidget, colorDelHabito: Int?): Acento = when {
     config.color != null -> Acento(colorHabito(config.color!!))
     colorDelHabito != null -> Acento(colorHabito(colorDelHabito))
-    else -> Acento(EsquemaClaro.primary, EsquemaOscuro.primary)
+    else -> Acento(Aguamarina)
 }
+
+/** Blanco de día y azul marino de noche, como las tarjetas de la app (Glance propone otro, más teñido). */
+val FondoWidget: ColorProvider =
+    androidx.glance.color.ColorProvider(day = EsquemaClaro.surfaceContainerLow, night = EsquemaOscuro.surfaceContainerLow)
 
 /** Fondo redondeado común a todos los widgets (respeta el radio del launcher en Android 12+). */
 @Composable
@@ -80,7 +84,7 @@ fun Tarjeta(padding: Dp = 12.dp, contenido: @Composable ColumnScope.() -> Unit) 
         GlanceModifier
             .fillMaxSize()
             .appWidgetBackground()
-            .background(GlanceTheme.colors.widgetBackground)
+            .background(FondoWidget)
             .cornerRadius(24.dp)
             .padding(padding),
         content = contenido,

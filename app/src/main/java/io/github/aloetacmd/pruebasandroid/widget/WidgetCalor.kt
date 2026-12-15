@@ -104,7 +104,7 @@ private fun ContenidoCalor(habitos: List<Habito>?, config: ConfigWidget, hoy: Lo
                 )
                 val racha = Tablero.racha(lista, hoy, habito?.id).actual
                 if (racha > 0) {
-                    Text("🔥 $racha", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = color.suave(1f)))
+                    Text("🔥 $racha", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.tertiary))
                 }
             }
             Spacer(GlanceModifier.height(6.dp))

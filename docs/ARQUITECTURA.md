@@ -147,7 +147,7 @@ Toda la identidad visual vive en `:core:ui`, así que cambiarla es tocar un solo
 
 | Pieza | Dónde | Decisión |
 |---|---|---|
-| Colores | `Tema.kt` (`EsquemaClaro` / `EsquemaOscuro`) | Verde bosque (constancia) + coral (celebración), fondos cálidos. Fijos, no Material You: una marca se reconoce. |
+| Colores | `Tema.kt` (`EsquemaClaro` / `EsquemaOscuro`) | Paleta «Fresca» (v1.0): blanco, cielo y aguamarina; naranja solo para la racha. Fijos, no Material You: una marca se reconoce. |
 | Tipografía | `res/font/nunito.ttf` (variable, OFL) | Redondeada y legible en números. Títulos en ExtraBold y texto en Regular. |
 | Formas | `MaterialShapes` de M3 Expressive | Icono de hábito: galleta → sol al cumplirlo. Logros: "explosión" si está conseguido y trébol si no. |
 | Movimiento | `MotionScheme.expressive()` + muelles propios | Todo rebota un poco. Las transiciones compartidas conectan lista y detalle. |
@@ -161,6 +161,19 @@ bienvenida dicen "Página 2 de 3", y los textos usan `sp`, así que respetan el 
 **Rendimiento**: las animaciones que dependen del dedo (la bienvenida) leen la posición solo al **dibujar**
 (`graphicsLayer`/`drawBehind`), no al componer. Lint lo vigila (`FrequentlyChangingValue`). El Baseline Profile
 se regeneró para incluir la bienvenida y las formas nuevas.
+
+### El pingüino (desde v1.0)
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| El «cerebro» | `core/model/Mascota.kt` | Función pura: hábitos + día + hora → ánimo. La usan la app y los widgets; se prueba en `MascotaTest`. |
+| El dibujo | `core/ui/Pinguino.kt` | Una imagen por ánimo y un reproductor de fotogramas que solo tiene dos en memoria. |
+| El mensaje | `PantallaLista.kt` (`mensaje`) | Traduce el ánimo a un texto, en español e inglés. |
+| Las imágenes | `herramientas/mascota.py` | Convierte los renders de Blender a WebP (26 MB → 1 MB), recorta y hace el icono. |
+| El volumen | `core/ui/Volumen.kt` | Tarjetas y botones con canto: la misma forma, 3 dp más abajo y más oscura. |
+
+¿Por qué separar el cerebro del dibujo? Porque la regla «son las 17:00 y falta leer» se puede comprobar en
+milisegundos, sin emulador ni imágenes.
 
 ## Widgets (desde v0.9)
 

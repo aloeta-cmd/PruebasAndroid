@@ -3,7 +3,6 @@ package io.github.aloetacmd.pruebasandroid
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.ComposeTimeoutException
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.isRoot
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -12,7 +11,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -86,6 +84,10 @@ class PantallaHabitosTest {
         }
     }
 
+    private fun esperarDescripcion(texto: String) = app.waitUntil(timeoutMillis = 5_000) {
+        runCatching { app.onNodeWithContentDescription(texto).assertIsDisplayed() }.isSuccess
+    }
+
     private fun guardar(habitos: List<Habito>) {
         runBlocking { repo.reemplazarTodo(habitos) }
         app.waitForIdle()
@@ -107,7 +109,7 @@ class PantallaHabitosTest {
         app.waitForIdle()
 
         esperarTexto("Estirar")
-        esperarTexto(texto(R.string.resumen_cumplidos, 0, 1))
+        esperarTexto(texto(R.string.cuenta_de_meta, 0, 1)) // la barra del día
     }
 
     @Test
@@ -130,10 +132,10 @@ class PantallaHabitosTest {
         esperarTexto("Meditar")
         app.onNodeWithText("Meditar").performClick()
 
-        esperarTexto(texto(R.string.racha_actual), substring = true)
-        // "3 días" sale dos veces: en la racha actual y en la mejor racha.
+        // Cada cifra se lee entera ("Racha actual: 3 días"), y la mejor racha es la misma.
         val tresDias = app.activity.resources.getQuantityString(R.plurals.dias, 3, 3)
-        app.onAllNodesWithText(tresDias).assertCountEquals(2)
+        esperarDescripcion(texto(R.string.racha_actual) + ": " + tresDias)
+        esperarDescripcion(texto(R.string.mejor_racha) + ": " + tresDias)
     }
 
     @Test
@@ -155,6 +157,16 @@ class PantallaHabitosTest {
 
         app.onNodeWithContentDescription(texto(R.string.logros_titulo)).performClick()
         // Racha de 3 días: "primer paso", "calentando" y "día perfecto" conseguidos.
-        esperarTexto(texto(R.string.logros_resumen, 3, 12))
+        esperarTexto(texto(R.string.cuenta_de_meta, 3, 12))
+    }
+
+    @Test
+    fun conLaRachaRotaElPinguinoConsuela() {
+        val hoy = LocalDate.now()
+        guardar(listOf(Habito(id = 1, nombre = "Leer").sumar(hoy.minusDays(2)).sumar(hoy.minusDays(3))))
+        esperarTexto(texto(R.string.mascota_triste))
+        // Al marcarlo, el día queda completo y lo celebra.
+        app.onNodeWithContentDescription(texto(R.string.sumar_uno)).performClick()
+        esperarTexto(texto(R.string.todo_hecho_hoy))
     }
 }
