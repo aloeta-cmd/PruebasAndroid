@@ -131,6 +131,7 @@ dependencies {
     implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.datastore.preferences) // estado (configuración) de cada widget
     implementation(libs.androidx.work.runtime) // ver comentario en libs.versions.toml
+    "githubImplementation"(libs.okhttp) // WebSocket del widget «BTC en vivo»: el sabor play no lo lleva
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     // Instala el Baseline Profile en el teléfono al instalar la app (también fuera de Google Play).

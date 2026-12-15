@@ -24,7 +24,7 @@ glance = "1.2.0"
 graphicsShapes = "1.1.0"
 # Glance trae WorkManager 2.7.1 (2021), cuyas reglas de R8 rompen la app en release. Forzamos una versión actual.
 work = "2.12.0"
-mockwebserver = "5.5.1"
+okhttp = "5.5.1"              # cliente HTTP y WebSocket (widget BTC, solo sabor github) y su servidor falso para tests
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -45,7 +45,8 @@ androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", versi
 androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 junit = { module = "junit:junit", version.ref = "junit" }
-okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "mockwebserver" }
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp" }
 # Tests instrumentados (corren en un emulador o teléfono)
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestJunit" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
