@@ -79,8 +79,16 @@ jobs:
             echo
             echo "**Instalar:** descarga el \`.apk\` desde el teléfono y ábrelo. El \`.aab\` es para Google Play."
           } > notas.md
+
+          # «Latest» es la que descarga el actualizador de la app. Si salen dos versiones a la vez, GitHub se la
+          # daría a la última en terminar; aquí solo la recibe la del número más alto.
+          git fetch --quiet --tags origin
+          MAYOR=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          LATEST=false
+          if [ "$GITHUB_REF_NAME" = "$MAYOR" ]; then LATEST=true; fi
+
           gh release create "$GITHUB_REF_NAME" "PruebasAndroid-$GITHUB_REF_NAME.apk" "PruebasAndroid-$GITHUB_REF_NAME.aab" \
-            --title "Hábitos $GITHUB_REF_NAME" --notes-file notas.md --generate-notes
+            --title "Hábitos $GITHUB_REF_NAME" --notes-file notas.md --generate-notes --latest="$LATEST"
 
       - name: Borrar el keystore
         if: always()
