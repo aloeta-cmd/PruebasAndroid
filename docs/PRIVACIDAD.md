@@ -6,7 +6,8 @@
 
 Hay dos versiones de la app: la de **Google Play** y la que se descarga de **GitHub Releases**. Son iguales, salvo
 que la de GitHub trae un actualizador (ver [«Versión de GitHub: actualizaciones»](#versión-de-github-actualizaciones))
-y un widget opcional con el precio de Bitcoin (ver [«Versión de GitHub: BTC en vivo»](#versión-de-github-btc-en-vivo)).
+y precios opcionales de criptomonedas (ver [«BTC en vivo»](#versión-de-github-btc-en-vivo) y
+[«Precios y alertas»](#versión-de-github-precios-y-alertas)).
 
 ## Qué datos maneja la app
 - Los hábitos que creas: nombre, emoji, color, meta diaria y hora del recordatorio.
@@ -17,7 +18,7 @@ Todo se guarda **solo en tu teléfono**, en el almacenamiento privado de la app.
 
 ## Qué NO hace
 - **La versión de Google Play no tiene acceso a Internet.** No declara el permiso `INTERNET`, así que Android no la
-  deja conectarse a ningún servidor. La de GitHub solo se conecta a GitHub para buscar actualizaciones y, si usas «BTC en vivo», a Binance,
+  deja conectarse a ningún servidor. La de GitHub solo se conecta a GitHub para buscar actualizaciones y, si usas «BTC en vivo» o «Precios y alertas», a Binance,
   Coinbase o Kraken para leer el precio (abajo).
 - No tiene cuentas, ni publicidad, ni analítica, ni seguimiento, ni SDK de terceros que recojan datos.
 - No comparte datos con nadie.
@@ -49,13 +50,21 @@ y cuál responda.
   widget o una alerta, consulta el precio cada 15 minutos o más.
 - El último precio y tu alerta se guardan solo en tu teléfono. Sin widget y sin alertas, las consultas se detienen.
 
+## Versión de GitHub: Precios y alertas
+Solo si añades monedas a tu lista, la app pide sus precios públicos a **Binance**, **Coinbase** o **Kraken**.
+- Esas empresas ven tu dirección IP y **qué monedas consultas**, pero no tus alertas ni tus hábitos. No se usan cuentas.
+- Con la pantalla abierta consulta cada 15 segundos; cerrada, cada 15 minutos o más mientras tengas el widget o alguna alerta.
+- Tu lista y tus alertas se guardan en tu teléfono.
+- **Claves de «Bolsa»**: si pegas una, se guarda cifrada con una llave del sistema (Android Keystore) y queda fuera de las
+  copias de seguridad. En esta versión la app no la usa ni la envía a ningún sitio. Puedes borrarla en la misma pantalla.
+
 ## Permisos
 | Permiso | Para qué |
 |---|---|
 | Notificaciones (`POST_NOTIFICATIONS`) | Mostrar el recordatorio diario que tú configuras. Se pide solo al activar un recordatorio y, en la versión de GitHub, al activar «BTC en vivo» o una alerta de precio. |
 | Al iniciar (`RECEIVE_BOOT_COMPLETED`) | Volver a programar los recordatorios después de reiniciar el teléfono y, en la versión de GitHub, reanudar «BTC en vivo» si lo tenías activado. |
 | `WAKE_LOCK`, `FOREGROUND_SERVICE`, `ACCESS_NETWORK_STATE` | Los añade la librería WorkManager de Google, que usa el widget para actualizarse. La versión de GitHub usa además los dos últimos para «BTC en vivo». |
-| Internet (`INTERNET`) · **solo versión de GitHub** | Preguntar a GitHub si hay una versión nueva y descargarla, y leer el precio de «BTC en vivo». |
+| Internet (`INTERNET`) · **solo versión de GitHub** | Preguntar a GitHub si hay una versión nueva y descargarla, y leer los precios de «BTC en vivo» y «Precios y alertas». |
 | Servicio en primer plano especial (`FOREGROUND_SERVICE_SPECIAL_USE`) · **solo versión de GitHub** | Mantener el precio en vivo con la app cerrada, siempre con una notificación visible. |
 | Instalar apps (`REQUEST_INSTALL_PACKAGES`) · **solo versión de GitHub** | Pedir a Android que instale la actualización descargada. Android te pide activarlo en Ajustes y confirmar cada instalación. |
 
@@ -88,7 +97,7 @@ All of it is stored **only on your phone**, in the app's private storage. Other 
 ## What it does NOT do
 - **The Google Play version has no Internet access.** It does not declare the `INTERNET` permission, so Android
   does not allow it to connect to any server. The GitHub version only connects to GitHub to check for updates and, if you use
-  "Live BTC", to Binance, Coinbase or Kraken to read the price (below).
+  "Live BTC" or "Prices and alerts", to Binance, Coinbase or Kraken to read the price (below).
 - No accounts, ads, analytics, tracking or third-party SDKs that collect data.
 - It does not share data with anyone.
 
@@ -101,7 +110,7 @@ All of it is stored **only on your phone**, in the app's private storage. Other 
 
 ## GitHub version: updates
 There are two versions of the app: the **Google Play** one and the one downloaded from **GitHub Releases**. They are the
-same, except that the GitHub one includes an updater and an optional Bitcoin price widget. When opened (at most once every 12 hours), it asks GitHub's
+same, except that the GitHub one includes an updater and optional cryptocurrency prices. When opened (at most once every 12 hours), it asks GitHub's
 public API (`api.github.com`) for the latest published version. If there is a newer one and you accept, it downloads
 the APK from GitHub.
 - **It sends none of your data**: no habits, no identifiers. It is the same request a browser makes when opening the
@@ -121,13 +130,21 @@ which one answers.
   checks the price every 15 minutes or more.
 - The last price and your alert are stored only on your phone. With no widget and no alerts, the checks stop.
 
+## GitHub version: Prices and alerts
+Only if you add coins to your list, the app asks **Binance**, **Coinbase** or **Kraken** for their public prices.
+- Those companies see your IP address and **which coins you look up**, but not your alerts or your habits. No accounts are used.
+- With the screen open it checks every 15 seconds; closed, every 15 minutes or more while you have the widget or an alert.
+- Your list and alerts are stored on your phone.
+- **"Stocks" keys**: if you paste one, it is stored encrypted with a system key (Android Keystore) and left out of backups.
+  In this version the app does not use it or send it anywhere. You can delete it on the same screen.
+
 ## Permissions
 | Permission | Why |
 |---|---|
 | Notifications (`POST_NOTIFICATIONS`) | To show the daily reminder you set up. Only requested when you turn a reminder on and, in the GitHub version, when you turn on "Live BTC" or a price alert. |
 | Run at startup (`RECEIVE_BOOT_COMPLETED`) | To reschedule reminders after the phone restarts and, in the GitHub version, to resume "Live BTC" if it was on. |
 | `WAKE_LOCK`, `FOREGROUND_SERVICE`, `ACCESS_NETWORK_STATE` | Added by Google's WorkManager library, which the widget uses to refresh. The GitHub version also uses the last two for "Live BTC". |
-| Internet (`INTERNET`) · **GitHub version only** | To ask GitHub whether there is a new version and download it, and to read the "Live BTC" price. |
+| Internet (`INTERNET`) · **GitHub version only** | To ask GitHub whether there is a new version and download it, and to read the prices in "Live BTC" and "Prices and alerts". |
 | Special foreground service (`FOREGROUND_SERVICE_SPECIAL_USE`) · **GitHub version only** | To keep the price live while the app is closed, always with a visible notification. |
 | Install apps (`REQUEST_INSTALL_PACKAGES`) · **GitHub version only** | To ask Android to install the downloaded update. Android asks you to allow it in Settings and to confirm every install. |
 

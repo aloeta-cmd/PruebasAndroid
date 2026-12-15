@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Precios y alertas» y «Bolsa»: solo en la versión de GitHub. -->
+<resources>
+    <string name="precios_titulo">Precios y alertas</string>
+    <string name="precios_widget">Mis precios</string>
+    <string name="precios_desc">Tus criptomonedas con su precio y el cambio en 24 h</string>
+    <string name="precios_vacia">Toca para añadir criptomonedas</string>
+    <string name="precios_vacia_larga">Escribe una moneda (por ejemplo, ETH) o elige una de arriba para seguir su precio y recibir avisos.</string>
+    <string name="precios_moneda">Moneda</string>
+    <string name="precios_anadir">Añadir</string>
+    <string name="precios_ya_estaba">Ya está en tu lista</string>
+    <string name="precios_llena">La lista está llena (20)</string>
+    <string name="precios_no_existe">No encontramos esa moneda</string>
+    <string name="precios_sin_conexion">No se pudieron consultar todos los precios. Revisa la conexión.</string>
+    <string name="precios_nota">Criptomonedas en USDT (escribe ETH/USD para verla en dólares), de Binance, Coinbase o Kraken. Con esta pantalla abierta se actualizan cada 15 segundos. Las alertas se revisan cada 15 minutos aproximadamente y Android puede retrasarlas: no son instantáneas. Solo informativo; no es consejo financiero.</string>
+    <string name="precios_sin_alertas">Sin alertas · toca para poner una</string>
+    <string name="precios_al_llegar">Avisa al llegar a %1$s</string>
+    <string name="precios_al_mover">Avisa si cambia %1$s %% en 24 h</string>
+    <string name="precios_alertas_de">Alertas de %1$s</string>
+    <string name="precios_ahora">Ahora: %1$s</string>
+    <string name="precios_objetivo">Precio objetivo</string>
+    <string name="precios_objetivo_ayuda">Avisa una vez al llegar. Vacío = sin alerta.</string>
+    <string name="precios_porcentaje">Cambio en 24 h</string>
+    <string name="precios_porcentaje_ayuda">Suba o baje, como mucho una vez al día.</string>
+    <string name="precios_quitar">Quitar de la lista</string>
+    <string name="precios_canal">Alertas de precios</string>
+    <string name="precios_aviso_objetivo">%1$s llegó a %2$s</string>
+    <string name="precios_aviso_cambio">%1$s %2$s en 24 h</string>
+    <string name="precios_aviso_texto">Ahora %1$s · %2$s en 24 h</string>
+    <string name="bolsa_titulo">Bolsa</string>
+    <string name="bolsa_pronto">Los precios de acciones llegarán en otra versión. Ya puedes dejar lista tu clave gratuita; de momento la app la guarda, pero no la usa.</string>
+    <string name="bolsa_finnhub">Acciones y ETF de Estados Unidos</string>
+    <string name="bolsa_databursatil">Bolsa mexicana (BMV y BIVA), con 20 minutos de retraso</string>
+    <string name="bolsa_crear_cuenta">Crear cuenta gratuita</string>
+    <string name="bolsa_pega">Pega aquí tu clave</string>
+    <string name="bolsa_guardada">Clave guardada</string>
+    <string name="bolsa_fallo">No se pudo guardar la clave en este teléfono</string>
+    <string name="bolsa_seguridad">Tu clave se guarda cifrada en este teléfono y no entra en las copias de seguridad.</string>
+</resources>

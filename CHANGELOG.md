@@ -3,7 +3,18 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen
 [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. El `versionCode` es `MAYOR·10000 + MENOR·100 + PARCHE`.
 
-## [1.2.1] - sin publicar · BTC/USDT e icono nuevo
+## [1.3.0] - sin publicar · Precios y alertas
+Solo en la versión de GitHub; la de Google Play sigue sin acceso a Internet.
+### Añadido
+- **Precios y alertas**: tu lista de criptomonedas en USDT (o en dólares, si escribes `ETH/USD`), sin cuenta ni clave.
+  Los precios vienen de Binance, Coinbase o Kraken. Cada moneda sale una vez: si la añades en el otro par, cambia sin perder sus alertas.
+- **Dos alertas por moneda**: al llegar a un precio y al subir o bajar un porcentaje en 24 horas. Se revisan cada
+  15 minutos aproximadamente; Android puede retrasarlas.
+- **Widget «Mis precios»** con las primeras monedas de tu lista.
+- Pantalla **Bolsa** para dejar guardada una clave gratuita de Finnhub o DataBursatil, cifrada en el teléfono. Los precios de acciones
+  todavía no están: llegarán en otra versión.
+
+## [1.2.1] - 2026-12-15 · BTC/USDT e icono nuevo
 ### Cambiado
 - **BTC en vivo muestra BTC/USDT** por defecto, con dos decimales. En su pantalla puedes cambiar a BTC/USD; cada par
   conserva su alerta y su gráfica. El precio en USDT viene de Binance y, si falla o no da servicio en tu país, de Coinbase o Kraken.
