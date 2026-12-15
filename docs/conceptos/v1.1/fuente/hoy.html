@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="../../ronda2/fuente/comun.css">
+<script src="sistema.js"></script><script src="objetos.js"></script>
+<style>
+@font-face{font-family:Fredoka;src:url(tipos/fredoka.ttf);font-weight:300 700}
+@font-face{font-family:Baloo;src:url(tipos/baloo2.ttf);font-weight:400 800}
+body{color:#12304A;background:#fff}.barra-estado{position:relative;z-index:5}
+.abs{position:absolute}.nav{position:absolute;left:0;right:0;bottom:0;height:84px;padding:0 40px 18px;display:flex;align-items:center;justify-content:space-between;z-index:6}
+.nav div{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:800;color:#6B8299;gap:1px;width:84px}.nav .on{color:#0D6AA3}
+.mas{width:56px!important;height:56px;border-radius:20px;background:#0F5F95;color:#fff!important;justify-content:center}
+/* A · Vinilo */
+#a{background:#EAF5FC}
+#a .cielo{left:0;right:0;top:0;height:330px;background:#0F5F95;color:#fff}
+#a .d{font-family:Fredoka;font-weight:600}
+#a .sig{left:16px;right:16px;top:300px;height:150px;border-radius:32px;background:#FFC94D;padding:20px 22px;color:#3F2800}
+#a .marca{display:inline-flex;gap:6px;align-items:center;height:48px;padding:0 20px 0 14px;border-radius:24px;background:#3F2800;color:#FFE9B0;font-size:16px;font-weight:900;margin-top:12px}
+#a .rej{left:16px;right:16px;top:466px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#a .ficha{height:112px;border-radius:24px;padding:14px 16px;position:relative;background:#fff}
+#a .ficha b{font-size:16px;font-weight:900;line-height:1.15;display:block;max-width:92px}
+#a .ficha small{position:absolute;left:16px;bottom:13px;font-size:13px;font-weight:800;opacity:.8}
+#a .ficha .obj{position:absolute;right:10px;top:22px}
+#a .ficha .ok{position:absolute;right:8px;bottom:8px;width:28px;height:28px;border-radius:14px;display:grid;place-items:center;color:#fff}
+/* B · La ruta */
+#b{background:linear-gradient(#BFE6FA,#E6F5FD 45%,#F7FCFF)}
+#b .d,#b h1{font-family:Baloo;font-weight:800}
+#b .par{left:0;right:0}#b .par .t{position:absolute;white-space:nowrap}#b .par b{font-size:18px;font-weight:900;display:block;line-height:1.2}#b .par small{font-size:13.5px;font-weight:700;color:#466580}
+#b .hito{position:absolute;width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
+/* C · Cuaderno */
+#c{background:#F3F9FC}
+#c .d{font-weight:1000;letter-spacing:-.5px}
+#c .ren{position:absolute;left:24px;right:24px;border-top:1.5px solid #C9DCE8;display:flex;align-items:center}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="tinta"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="r"/><feColorMatrix in="r" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.9" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+
+<section class="pantalla" id="a">
+ <div class="abs cielo"><svg class="abs" style="bottom:0" width="412" height="200" viewBox="0 0 412 200"><path d="M150 200L262 46Q275 30 288 46L412 190V200Z" fill="#2D83BC"/><path d="M231 89L262 46Q275 30 288 46L322 86L300 100L281 84L258 104Z" fill="#EAF5FC"/><path d="M0 170Q110 120 230 152T412 140V200H0Z" fill="#CBE7F7"/></svg></div>
+ <div class="barra-estado" style="color:#fff"><span>9:41</span><span class="iconos"><i></i><i></i><i></i></span></div>
+ <div class="abs d" style="left:24px;top:48px;color:#fff;font-size:20px;opacity:.9">Lunes 14</div>
+ <div class="abs" style="right:20px;top:44px;color:#fff">${G}</div>
+ <div class="abs d num" style="left:22px;top:76px;color:#fff;font-size:104px;line-height:1;font-weight:700">3<span style="font-size:44px;opacity:.75">/6</span></div>
+ <div class="abs" style="left:24px;top:190px;color:#fff;font-size:17px;font-weight:800;line-height:1.3;width:176px">Media montaña antes del desayuno.</div>
+ <img class="abs" src="../../../../core/ui/src/main/res/drawable-nodpi/mascota_se_anima.webp" style="width:250px;right:-22px;top:72px">
+ <div class="abs sig"><div style="font-size:14px;font-weight:900">Siguiente parada</div><div class="d" style="font-size:29px;line-height:1.1">Salir a correr</div><div class="marca">${K} Marcar</div><div class="abs" style="right:14px;top:4px;transform:rotate(-12deg)">${ZAPATO}</div></div>
+ <div class="abs rej" id="rej"></div>
+ <div class="nav" style="background:#fff"><div class="on">${N1}Hoy</div><div class="mas">${P}</div><div>${N2}Logros</div></div>
+</section>
+
+<section class="pantalla" id="b">
+ <svg class="abs" width="412" height="915" viewBox="0 0 412 915"><path d="M96 300L262 92Q278 74 294 92L412 236V915H0V420Z" fill="#8FC8E6"/><path d="M214 152L262 92Q278 74 294 92L350 160L318 182L288 156L256 190Z" fill="#fff"/><path d="M0 330Q120 250 250 292T412 272V915H0Z" fill="#fff"/><path d="M0 560Q140 500 412 590V915H0Z" fill="#EDF7FC"/>
+  <path d="M276 108C230 180 330 230 236 268S60 300 72 372S330 400 336 470" fill="none" stroke="#B9D6E6" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 17"/>
+  <path d="M336 480C336 545 76 500 76 566S330 590 336 662S150 690 76 760" transform="translate(0 0)" fill="none" stroke="#0F7F73" stroke-width="7" stroke-linecap="round"/></svg>
+ <div class="barra-estado"><span>9:41</span><span class="iconos"><i></i><i></i><i></i></span></div>
+ <h1 class="abs" style="left:24px;top:42px;font-size:34px;line-height:1.02;white-space:nowrap">Cumbre a<br>tres paradas</h1>
+ <div class="abs" style="left:24px;top:122px;font-size:16px;font-weight:700;color:#2B516D;width:160px;line-height:1.3">La brújula dice agua. Yo le haría caso.</div>
+ <div class="abs" style="right:18px;top:42px">${G}</div><div class="abs" style="left:270px;top:66px;color:#D64E26">${F}</div>
+ <div id="ruta"></div>
+ <img class="abs" src="../../../../core/ui/src/main/res/drawable-nodpi/mascota_saluda.webp" style="width:164px;left:254px;top:288px">
+ <div class="nav" style="background:#fff"><div class="on">${N1}Hoy</div><div class="mas" style="border-radius:28px">${P}</div><div>${N2}Logros</div></div>
+</section>
+
+<section class="pantalla" id="c">
+ <div class="barra-estado"><span>9:41</span><span class="iconos"><i></i><i></i><i></i></span></div>
+ <div class="abs d" style="left:24px;top:44px;font-size:42px">Lunes 14</div><div class="abs" style="right:20px;top:54px">${G}</div>
+ <div class="abs" style="left:24px;top:100px;font-size:17px;font-weight:700;color:#3C5C74;width:215px;line-height:1.35">Tres sellos en el cuaderno. Quedan tres huecos y todo el día.</div>
+ <div class="abs" id="sem" style="left:24px;top:184px"></div>
+ <img class="abs" src="../../../../core/ui/src/main/res/drawable-nodpi/mascota_piensa.webp" style="width:190px;right:-8px;top:88px">
+ <div id="ren"></div>
+ <div class="nav" style="background:#F3F9FC;border-top:1.5px solid #C9DCE8"><div class="on">${N1}Hoy</div><div class="mas" style="border-radius:16px;background:#12304A">${P}</div><div>${N2}Logros</div></div>
+</section>
+<script>
+const V={G:sis('settings',26),K:sis('check',24),N1:sis('camping',28),N2:sis('landscape',28),P:sis('add',30),F:sis('flag',40),ZAPATO:vinilo('correr',138)};
+document.querySelectorAll('section').forEach(s=>s.innerHTML=s.innerHTML.replace(/\$\{(\w+)\}/g,(_,k)=>V[k]));
+const $=i=>document.getElementById(i);
+$('rej').innerHTML=[['agua','Beber agua','6 de 8 vasos','#fff',0],['luna','Sin pantallas','Desde las 22:00','#fff',0],['leer','Leer 20 páginas','17 días','#FFD9CB',1,'#B9431F'],['calma','Meditar','15 días','#E0D7FF',1,'#5A3FAE'],['diente','Hilo dental','21 días','#CDE9F7',1,'#1272A8']]
+ .map(([i,n,s,c,h,o])=>`<div class="ficha" style="background:${c};${i=='diente'?'grid-column:span 2;height:84px':''}"><b>${n}</b><small class="num">${s}</small><div class="obj" style="${i=='diente'?'top:12px;right:52px':''}">${vinilo(i,62)}</div>${h?`<div class="ok" style="background:${o}">${sis('check',20)}</div>`:''}</div>`).join('');
+// De abajo (hecho) hacia la cumbre (pendiente)
+$('ruta').innerHTML=[['diente','Hilo dental','21 días',76,748,1,1],['calma','Meditar','15 días',336,662,1,0],['leer','Leer 20 páginas','17 días',76,566,1,1],['agua','Beber agua','6 de 8 vasos',336,480,2,0],['correr','Salir a correr','5 días',72,376,0,1],['luna','Sin pantallas','Desde las 22:00',196,284,0,2]]
+ .map(([i,n,s,x,y,e,l])=>{const r=e==2?38:28,bg=e==1?'#0F7F73':e==2?'#D64E26':'#fff',fg=e?'#fff':'#466580';
+ const pos=l==1?`left:${x+r+12}px`:l==2?`right:${412-x+r+8}px;text-align:right`:`right:${412-x+r+12}px;text-align:right`;
+ return `<div class="par"><div class="hito" style="left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;background:${bg};${e?'':'border:3px solid #B9D6E6'};${e==2?'outline:7px solid #D64E2633':''}">${relleno(i,e==2?42:30,fg,bg)}</div><div class="t" style="${pos};top:${y-22+(i=='diente'?14:i=='agua'?6:0)}px"><b style="${e==2?'font-size:24px;font-family:Baloo;font-weight:800':''}">${n}</b><small class="num">${s}</small></div></div>`}).join('');
+$('sem').innerHTML=`<svg width="200" height="62" viewBox="0 0 200 62"><path d="M8 30L38 20L68 34L98 12L128 24L158 6L188 26" fill="none" stroke="#12304A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${[30,20,34,12,24,6,26].map((y,i)=>`<circle cx="${8+30*i}" cy="${y}" r="${i==6?7:4.5}" fill="${i==6?'#D64E26':'#12304A'}"/><text x="${8+30*i}" y="58" text-anchor="middle" font-family="Nunito" font-size="13" font-weight="${i==6?1000:700}" fill="#3C5C74">${'MMJVSDL'[i]}</text>`).join('')}</svg>`;
+let y=262;$('ren').innerHTML=[['agua','Beber agua','6 de 8 vasos','#1272A8',0,0],['correr','Salir a correr','5 días seguidos','',0,0],['luna','Sin pantallas','Desde las 22:00','',0,0],['leer','Leer 20 páginas','17 días','#B9431F',1,-11],['calma','Meditar','15 días','#5A3FAE',1,7],['diente','Hilo dental','21 días','#0F7F73',1,-5]]
+ .map(([i,n,s,c,h,g],k)=>{const a=k==0?132:h?88:88;const r=`<div class="ren" style="top:${y}px;height:${a}px"><div style="flex:1"><div class="${k==0?'d':''}" style="font-size:${k==0?31:20}px;font-weight:${k==0?1000:800}">${n}</div><div class="num" style="font-size:15px;font-weight:700;color:#3C5C74">${s}</div>${k==0?`<div style="display:flex;gap:6px;margin-top:10px">${Array.from({length:8},(_,j)=>`<svg width="20" height="26" viewBox="8 2 48 62"><path d="${SILUETA.agua[0]}" fill="${j<6?'#1272A8':'none'}" stroke="#1272A8" stroke-width="4"/></svg>`).join('')}</div>`:''}</div>${sello(i,k==0?104:h?82:72,c,g,h)}</div>`;y+=a;return r}).join('');
+$(location.hash.slice(1)||'a').classList.add('activa');
+</script></body></html>
