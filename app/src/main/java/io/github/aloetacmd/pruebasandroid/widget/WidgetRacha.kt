@@ -63,14 +63,14 @@ class WidgetRacha : GlanceAppWidget() {
         provideContent {
             val config = currentState<Preferences>().config()
             val habitos by repo.habitos.collectAsState(initial = null)
-            GlanceTheme(colors = ColoresMarca) { ContenidoRacha(habitos, config, LocalDateTime.now()) }
+            TemaWidget { ContenidoRacha(habitos, config, LocalDateTime.now()) }
         }
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         // A mediodía: en la vista previa el pingüino abraza la llama, sin prisas.
         val ahora = LocalDate.now().atTime(12, 0)
-        provideContent { GlanceTheme(colors = ColoresMarca) { ContenidoRacha(Ejemplos.habitos(ahora.toLocalDate()), ConfigWidget(habitoId = 2), ahora) } }
+        provideContent { TemaWidget { ContenidoRacha(Ejemplos.habitos(ahora.toLocalDate()), ConfigWidget(habitoId = 2), ahora) } }
     }
 
     companion object {
@@ -172,7 +172,7 @@ private fun ContenidoRacha(habitos: List<Habito>?, config: ConfigWidget, ahora: 
                         if (grande) {
                             Spacer(GlanceModifier.height(4.dp))
                             Text(
-                                inicialDelDia(hoy.minusDays((6 - i).toLong())),
+                                inicialDelDia(hoy.minusDays((6 - i).toLong()), context.resources.configuration.locales[0]),
                                 style = TextStyle(
                                     fontSize = 11.sp,
                                     fontWeight = if (i == 6) FontWeight.Bold else FontWeight.Normal,
@@ -188,6 +188,6 @@ private fun ContenidoRacha(habitos: List<Habito>?, config: ConfigWidget, ahora: 
     }
 }
 
-/** «L», «M», «X»… según el idioma del teléfono. */
-private fun inicialDelDia(dia: LocalDate): String =
-    dia.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, Locale.getDefault()).uppercase(Locale.getDefault())
+/** «L», «M», «X»… según el idioma. */
+private fun inicialDelDia(dia: LocalDate, idioma: Locale): String =
+    dia.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, idioma).uppercase(idioma)

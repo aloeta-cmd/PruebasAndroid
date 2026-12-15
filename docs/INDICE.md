@@ -150,6 +150,14 @@ Iconos propios, jerarquía y una historia: el día como subida a una montaña. L
 
 Capturas en [docs/v1.1](v1.1/) · Conceptos en [docs/conceptos/v1.1](conceptos/v1.1/README.md)
 
+### v1.2.0 · BTC en vivo
+Datos en tiempo real sin gastar batería de más. Lo que se aprende aquí:
+- **WebSocket**: en vez de preguntar una y otra vez, se abre una conexión y el servidor avisa de cada cambio ([ConexionBtc.kt](../app/src/github/java/io/github/aloetacmd/pruebasandroid/btc/ConexionBtc.kt)).
+- **Servicio en primer plano**: para trabajar con la app cerrada, Android exige una notificación visible ([ServicioBtc.kt](../app/src/github/java/io/github/aloetacmd/pruebasandroid/btc/ServicioBtc.kt)).
+- **Recibir no es pintar**: llegan muchos precios por segundo, pero el widget cambia como mucho cada 3 segundos.
+- **Probar la red sin red**: un servidor de mentira (MockWebServer) corta la conexión a propósito ([ConexionBtcTest.kt](../app/src/testGithub/java/io/github/aloetacmd/pruebasandroid/btc/ConexionBtcTest.kt)).
+- **Medir antes de opinar**: el consumo real, en [docs/v1.2](v1.2/README.md).
+
 ## Minutos de GitHub Actions gastados
 
 Los repos privados del plan gratis tienen **2000 min/mes**. Cifras aproximadas (cada trabajo se redondea al minuto hacia arriba):

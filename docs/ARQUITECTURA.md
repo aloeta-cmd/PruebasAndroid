@@ -213,8 +213,8 @@ widgets de la lista `catalogoWidgets()`. Un widget nuevo hay que añadirlo ahí,
 
 ```
 app/src/main/     → código común (la interfaz `Actualizador` y sus diálogos)
-app/src/github/   → ActualizadorGitHub, ClienteGitHub, Instalador + permisos INTERNET y REQUEST_INSTALL_PACKAGES
-app/src/play/     → crearActualizador() = null  (sin red, sin permisos)
+app/src/github/   → ActualizadorGitHub, ClienteGitHub, Instalador, btc/ + permisos INTERNET, REQUEST_INSTALL_PACKAGES…
+app/src/play/     → crearActualizador() = null y un Sabor.kt vacío  (sin red, sin permisos)
 ```
 
 La app solo conoce la interfaz; cada sabor decide si hay implementación. Así la versión de Play no lleva
@@ -224,6 +224,26 @@ Flujo: `comprobarAlAbrir()` (si toca: 12 h y no es versión `-dev`) → `Comprob
 `/releases/latest` → `Actualizaciones.evaluar()` compara semver y mira si la omitiste → diálogo →
 descarga a `cache/actualizacion/` (primero `.parcial`, luego se renombra) → `Instalador.mismaFirma()`
 compara los certificados SHA-256 del APK con los de la app instalada → `PackageInstaller`.
+
+## BTC en vivo (desde v1.2, solo GitHub)
+
+```
+Coinbase / Kraken ──WebSocket──▶ ConexionBtc ──▶ MotorBtc ──cada 3 s como mucho──▶ WidgetBtc y notificación
+                                                    ├──cada precio──▶ PantallaBtc (si está abierta)
+                                                    └──cada minuto──▶ DataStore «btc»
+```
+
+| Pieza | Para qué |
+|---|---|
+| `Btc.kt` (`:core:model`) | Las reglas sin Android, con pruebas: leer mensajes, ritmo, espera entre reintentos, cruce de nivel y cuándo conectar. |
+| `ConexionBtc` | Coinbase y, si falla, Kraken. Reintenta con esperas crecientes, o en cuanto vuelve la red. |
+| `ServicioBtc` | Mantiene la conexión con la app cerrada. Se desconecta con la pantalla apagada o el ahorro de batería. |
+| `ConsultaPeriodicaBtc` | El respaldo con WorkManager: una consulta cada 15 minutos mientras haya widget. |
+| `PantallaBtc` | El gráfico, el interruptor, la alerta y también la configuración al añadir el widget. |
+| `Sabor.kt` | Lo que cada versión añade a la app común. El de Play está vacío. |
+
+**Por qué `specialUse` y no `dataSync`**: desde Android 15, un servicio `dataSync` se corta a las 6 horas al día y no
+puede arrancar al encender el teléfono. Si algún día va a Google Play, habrá que justificar `specialUse` en la consola.
 
 ## Lo siguiente que haría si la app creciera
 

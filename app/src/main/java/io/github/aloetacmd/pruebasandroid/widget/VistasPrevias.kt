@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.core.content.edit
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import io.github.aloetacmd.pruebasandroid.BuildConfig
+import io.github.aloetacmd.pruebasandroid.receptoresDelSabor
 
 /**
  * Vistas previas del selector de widgets.
@@ -16,15 +17,17 @@ import io.github.aloetacmd.pruebasandroid.BuildConfig
 suspend fun publicarVistasPrevias(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
     val prefs = context.getSharedPreferences("widgets", Context.MODE_PRIVATE)
-    if (prefs.getInt("vistas_version", -1) == BuildConfig.VERSION_CODE) return
     val gestor = GlanceAppWidgetManager(context)
     val receptores = listOf(
         ReceptorWidgetHabitos::class, ReceptorWidgetHabito::class, ReceptorWidgetRacha::class,
         ReceptorWidgetCalor::class, ReceptorWidgetProgreso::class,
-    )
-    val todasBien = receptores.all { receptor ->
-        runCatching { gestor.setWidgetPreviews(receptor) }.getOrNull() == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS
+    ) + receptoresDelSabor
+    // Se apunta una a una: si el sistema corta a la mitad por el límite, la próxima vez se sigue donde quedó.
+    for (receptor in receptores) {
+        val clave = "vista_" + receptor.java.simpleName
+        if (prefs.getInt(clave, -1) == BuildConfig.VERSION_CODE) continue
+        val bien = runCatching { gestor.setWidgetPreviews(receptor) }.getOrNull() == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS
+        if (!bien) return
+        prefs.edit { putInt(clave, BuildConfig.VERSION_CODE) }
     }
-    // Solo se marca como hecho si todas se publicaron (si hubo límite, se reintenta la próxima vez).
-    if (todasBien) prefs.edit { putInt("vistas_version", BuildConfig.VERSION_CODE) }
 }

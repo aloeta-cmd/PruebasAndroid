@@ -70,6 +70,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.aloetacmd.pruebasandroid.AjustesDelSabor
 import io.github.aloetacmd.pruebasandroid.BuildConfig
 import io.github.aloetacmd.pruebasandroid.actualizador.AjustesActualizacion
 import io.github.aloetacmd.pruebasandroid.actualizador.DialogosActualizacion
@@ -368,6 +369,7 @@ private fun DialogoAcercaDe(onCerrar: () -> Unit) {
                     AjustesActualizacion(act, contenedor.preferencias)
                     Spacer(Modifier.height(16.dp))
                 }
+                AjustesDelSabor()
                 Text(stringResource(R.string.acerca_texto, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, BuildConfig.GIT_SHA))
             }
         },
