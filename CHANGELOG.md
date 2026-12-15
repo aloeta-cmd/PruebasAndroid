@@ -3,6 +3,32 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen
 [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. El `versionCode` es `MAYOR·10000 + MENOR·100 + PARCHE`.
 
+## [1.1.0] - sin publicar · Diseño de autor
+El día se cuenta como una subida: cada hábito es una parada y completarlos todos es llegar a la cumbre.
+### Añadido
+- **Set propio de 34 objetos en 3D** en lugar de emojis: hábitos, racha, insignias y widgets.
+- **El pingüino está vivo**: entra de un salto al abrir la app, respira y parpadea, se anima con cada hábito marcado,
+  celebra el día completo, se preocupa, duerme… (10 animaciones; antes solo se movía al saludar y celebrar). Con las
+  animaciones del sistema quitadas, o en Android 8, se ve quieto. En los widgets siempre son poses fijas.
+- **Siguiente parada**: el hábito que toca ahora, en grande. Desde las 17:00 pasa delante la racha en peligro más larga.
+- **Mini-ruta** en la cabecera: el pingüino avanza una parada con cada hábito hecho, hasta la bandera.
+- El pingüino tiene **voz propia**: 11 situaciones según la hora y el progreso, con tres frases cada una.
+- Logros: **el perfil de tu semana**, una gráfica de montañas (con nieve los días completos).
+- Prueba de la cabecera en sus estados difíciles (racha en peligro, nombre largo, letra grande), con captura de cada uno.
+- Al cumplir un hábito, su objeto cae como un sello, con rebote y vibración.
+### Cambiado
+- Hoy: cabecera con la cifra del día y tres tamaños de ficha (la que toca, las pendientes y «Ya recorrido»).
+- Títulos y cifras en Fredoka (OFL); Nunito queda para leer.
+- Barra inferior con iconos de línea que se rellenan al elegirlos, y con su nombre.
+- Sin hábitos, la pantalla es el «campamento base» con ejemplos para empezar.
+- Las notificaciones muestran el nombre del hábito sin emoji.
+- El APK pasa de 4,3 a 6,8 MB, casi todo por las animaciones.
+### Corregido
+- En móviles estrechos, la cabecera de Hoy crecía según lo que dijera el pingüino.
+- Las vistas previas del selector de widgets (Android 15+) salían con un tamaño equivocado y textos cortados.
+
+Las copias de seguridad no cambian: cada hábito sigue guardando su emoji, y uno que no esté en el set se ve tal cual.
+
 ## [1.0.0] - 2026-12-14 · El pingüino explorador
 La app estrena compañero, colores y pantallas.
 ### Añadido

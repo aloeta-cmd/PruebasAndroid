@@ -66,13 +66,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.aloetacmd.pruebasandroid.core.ui.R
+import io.github.aloetacmd.pruebasandroid.core.model.Habito
+import io.github.aloetacmd.pruebasandroid.core.ui.Dibujo
 import io.github.aloetacmd.pruebasandroid.core.ui.EmojisHabitos
 import io.github.aloetacmd.pruebasandroid.core.ui.PaletaHabitos
+import io.github.aloetacmd.pruebasandroid.core.ui.R
 import io.github.aloetacmd.pruebasandroid.core.ui.formatoHora
 import io.github.aloetacmd.pruebasandroid.core.ui.idiomaActual
 import io.github.aloetacmd.pruebasandroid.core.ui.notificacionesPermitidas
-import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import java.time.LocalTime
 
 /**
@@ -154,14 +155,14 @@ fun EditorHabito(
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(48.dp)
                             .background(
                                 if (elegido) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
                                 RoundedCornerShape(12.dp),
                             )
                             .clickable { emoji = e }
                             .semantics { selected = elegido },
-                    ) { Text(e, fontSize = 22.sp) }
+                    ) { Dibujo(e, 36.dp) }
                 }
             }
 

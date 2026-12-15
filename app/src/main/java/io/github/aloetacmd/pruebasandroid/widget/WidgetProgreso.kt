@@ -10,11 +10,6 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
-import io.github.aloetacmd.pruebasandroid.core.ui.poseDe
-import io.github.aloetacmd.pruebasandroid.core.model.Mascota
-import androidx.glance.layout.padding
-import androidx.glance.appwidget.cornerRadius
-import androidx.glance.background
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
@@ -26,7 +21,9 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
+import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -34,27 +31,30 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.height
+import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
-import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import io.github.aloetacmd.pruebasandroid.MainActivity
 import io.github.aloetacmd.pruebasandroid.contenedor
 import io.github.aloetacmd.pruebasandroid.core.model.Calendario
 import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
+import io.github.aloetacmd.pruebasandroid.core.model.Mascota
+import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
+import io.github.aloetacmd.pruebasandroid.core.ui.poseDe
 import java.time.LocalDate
 import java.time.LocalDateTime
-import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 
 /** Progreso del día (2×2): un anillo con «4/6 hoy». En ancho, además, qué hábitos faltan. */
 class WidgetProgreso : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
     override val sizeMode = SizeMode.Responsive(setOf(CUADRADO, GRANDE, ANCHO, ANCHO_GRANDE))
-    override val previewSizeMode = SizeMode.Responsive(setOf(CUADRADO, ANCHO))
+    override val previewSizeMode = SizeMode.Responsive(setOf(GRANDE))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repo = context.contenedor.repositorio
@@ -138,11 +138,8 @@ private fun ContenidoProgreso(habitos: List<Habito>?, config: ConfigWidget, ahor
                         style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = GlanceTheme.colors.onSurfaceVariant),
                     )
                     if (!todo && faltan.isNotEmpty()) {
-                        Text(
-                            faltan.joinToString(" ") { it.emoji },
-                            maxLines = 2,
-                            style = TextStyle(fontSize = 20.sp, textAlign = TextAlign.Start),
-                        )
+                        Spacer(GlanceModifier.height(4.dp))
+                        Row { faltan.take(5).forEach { DibujoWidget(it.emoji, 26.dp); Spacer(GlanceModifier.width(3.dp)) } }
                     }
                 }
             }

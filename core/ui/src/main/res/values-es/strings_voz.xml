@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo que dice el pingüino. Una lista por Situacion (core:model); la app elige según el día y el progreso. -->
+<resources>
+    <string-array name="voz_salida_manana">
+        <item>Mochila lista. Tú eliges el primer paso.</item>
+        <item>Cielo despejado y todo por andar.</item>
+        <item>El sendero está recién nevado. Estrénalo.</item>
+    </string-array>
+    <string-array name="voz_salida_tarde">
+        <item>Aún hay luz de sobra para subir.</item>
+        <item>Salimos tarde, pero salimos.</item>
+        <item>La brújula ya apunta arriba. ¿Vamos?</item>
+    </string-array>
+    <string-array name="voz_salida_noche">
+        <item>Con linterna también se avanza.</item>
+        <item>Un paso corto antes de dormir y cuenta.</item>
+        <item>Noche clara. Se ve el camino.</item>
+    </string-array>
+    <string-array name="voz_ruta_manana">
+        <item>Buen ritmo para ser tan temprano.</item>
+        <item>Ya se ve el valle desde aquí.</item>
+        <item>Las botas ya entraron en calor.</item>
+    </string-array>
+    <string-array name="voz_ruta_tarde">
+        <item>Un sorbo de agua y seguimos.</item>
+        <item>Desde esta altura el viento ayuda.</item>
+        <item>La huella que dejas se ve desde lejos.</item>
+    </string-array>
+    <string-array name="voz_ruta_noche">
+        <item>La cumbre no se mueve. Nosotros sí.</item>
+        <item>Una parada más y monto la tienda.</item>
+        <item>Quedan estrellas para alumbrar el tramo.</item>
+    </string-array>
+    <string-array name="voz_ultima">
+        <item>Ya huelo la cumbre.</item>
+        <item>Un repecho más y ponemos la bandera.</item>
+        <item>Solo queda este tramo.</item>
+    </string-array>
+    <string-array name="voz_cumbre">
+        <item>Bandera puesta. Hoy se duerme con vistas.</item>
+        <item>Desde aquí arriba se ve mañana.</item>
+        <item>Saco el termo. Te lo ganaste.</item>
+    </string-array>
+    <string-array name="voz_peligro">
+        <item>«%1$s» lleva %2$d días. No dejemos que se apague la hoguera.</item>
+        <item>Hay nubes sobre «%1$s»: son %2$d días de huella.</item>
+        <item>%2$d días de «%1$s». Un paso y siguen en pie.</item>
+    </string-array>
+    <string-array name="voz_niebla">
+        <item>Perdimos la huella. Abrimos otra aquí mismo.</item>
+        <item>La niebla pasa. Yo llevo la brújula.</item>
+        <item>Hasta los mejores mapas tienen un desvío.</item>
+    </string-array>
+    <string-array name="voz_campamento">
+        <item>Mmm… ¿ya recogemos la tienda?</item>
+        <item>Guardé tu mochila junto al fuego.</item>
+        <item>El campamento estuvo bien. ¿Salimos?</item>
+    </string-array>
+</resources>

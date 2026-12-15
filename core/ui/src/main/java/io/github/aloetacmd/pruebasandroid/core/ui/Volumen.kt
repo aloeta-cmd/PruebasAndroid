@@ -1,7 +1,10 @@
 package io.github.aloetacmd.pruebasandroid.core.ui
 
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -13,10 +16,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,16 +46,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /*
  * Piezas con "volumen": tarjetas y botones que parecen de juguete, como el pingüino.
@@ -111,7 +118,7 @@ fun BotonMarcar(
     val interaccion = remember { MutableInteractionSource() }
     val pulsado by interaccion.collectIsPressedAsState()
     val bajada by animateDpAsState(if (pulsado) Canto else 0.dp, label = "bajada")
-    val lleno by animateFloatAsState(if (cumplido) 1f else 0f, label = "lleno")
+    val lleno by animateFloatAsState(if (cumplido) 1f else 0f, spring(0.45f, Spring.StiffnessMedium), label = "lleno")
     val anillo by animateFloatAsState(progreso, label = "anillo")
     val esquema = MaterialTheme.colorScheme
     val cara = esquema.surfaceContainerLow
@@ -135,7 +142,7 @@ fun BotonMarcar(
                 val r = size.minDimension / 2 - 4.dp.toPx()
                 val centro = Offset(size.width / 2, size.height / 2 - Canto.toPx() / 2 + bajada.toPx())
                 val abajo = Offset(size.width / 2, size.height / 2 + Canto.toPx() / 2)
-                drawCircle(lerp(borde, lerp(oscuro, Color.Black, 0.15f), lleno), r, abajo)
+                drawCircle(lerp(borde, lerp(oscuro, Color.Black, 0.15f), lleno.coerceIn(0f, 1f)), r, abajo)
                 drawCircle(cara, r, centro)
                 if (contador) {
                     val g = 4.dp.toPx()
@@ -146,7 +153,7 @@ fun BotonMarcar(
                 } else {
                     drawCircle(borde, r - 1.dp.toPx(), centro, style = Stroke(2.dp.toPx()))
                 }
-                if (lleno > 0f) {
+                if (lleno > 0.01f) {
                     drawCircle(
                         Brush.verticalGradient(listOf(lerp(tonos.fuerte, oscuro, 0.2f), oscuro), centro.y - r, centro.y + r),
                         r * lleno.coerceAtMost(1f),
@@ -157,7 +164,7 @@ fun BotonMarcar(
     ) {
         val alto = Modifier.offset { IntOffset(0, (bajada - Canto / 2).roundToPx()) }.size(26.dp)
         when {
-            cumplido -> Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = alto)
+            cumplido -> Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = alto.graphicsLayer { scaleX = lleno; scaleY = lleno })
             contador -> Icon(Icons.Default.Add, contentDescription = null, tint = tonos.texto, modifier = alto)
         }
     }
@@ -165,57 +172,54 @@ fun BotonMarcar(
 
 enum class Pestana { HOY, LOGROS }
 
-/** Barra inferior flotante: Hoy, crear y Logros. */
+/** Barra inferior: Hoy (el campamento), crear y Logros (las cumbres). El icono se rellena al elegirlo. */
 @Composable
 fun BarraInferior(actual: Pestana, onElegir: (Pestana) -> Unit, onCrear: () -> Unit, modifier: Modifier = Modifier) {
-    val fondo = MaterialTheme.colorScheme.background
+    val esquema = MaterialTheme.colorScheme
     Row(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
-            // Un velo del color de fondo: la lista se desvanece al pasar por detrás de la barra.
-            .background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to fondo.copy(alpha = 0.94f), 1f to fondo))
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
             .fillMaxWidth()
-            .volumen(MaterialTheme.shapes.large)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .background(esquema.surfaceContainerLow)
+            .navigationBarsPadding()
+            .height(72.dp),
     ) {
-        Boton("🏠", stringResource(R.string.hoy), actual == Pestana.HOY) { onElegir(Pestana.HOY) }
+        Boton(R.drawable.ic_campamento, R.drawable.ic_campamento_lleno, stringResource(R.string.hoy), actual == Pestana.HOY) { onElegir(Pestana.HOY) }
         val nuevo = stringResource(R.string.nuevo_habito)
         val interaccion = remember { MutableInteractionSource() }
         val pulsado by interaccion.collectIsPressedAsState()
-        val bajada by animateDpAsState(if (pulsado) Canto else 0.dp, label = "bajada")
-        val esquema = MaterialTheme.colorScheme
+        val escala by animateFloatAsState(if (pulsado) 0.9f else 1f, spring(0.5f, Spring.StiffnessMedium), label = "pulsar")
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(56.dp)
+                .graphicsLayer { scaleX = escala; scaleY = escala }
+                .clip(RoundedCornerShape(20.dp))
+                .background(esquema.primary)
                 .clickable(interaccion, indication = null, role = Role.Button, onClick = onCrear)
                 .semantics { contentDescription = nuevo }
-                .testTag("nuevo")
-                .drawBehind {
-                    val r = 25.dp.toPx()
-                    val canto = Canto.toPx()
-                    drawCircle(lerp(esquema.primary, Color.Black, 0.3f), r, center + Offset(0f, canto / 2))
-                    drawCircle(esquema.primary, r, center + Offset(0f, bajada.toPx() - canto / 2))
-                },
+                .testTag("nuevo"),
         ) {
-            Icon(Icons.Default.Add, null, tint = esquema.onPrimary, modifier = Modifier.offset { IntOffset(0, (bajada - Canto / 2).roundToPx()) }.size(28.dp))
+            Icon(Icons.Default.Add, null, tint = esquema.onPrimary, modifier = Modifier.size(28.dp))
         }
-        Boton("🏅", stringResource(R.string.logros_titulo), actual == Pestana.LOGROS) { onElegir(Pestana.LOGROS) }
+        Boton(R.drawable.ic_cumbres, R.drawable.ic_cumbres_lleno, stringResource(R.string.logros_titulo), actual == Pestana.LOGROS) { onElegir(Pestana.LOGROS) }
     }
 }
 
 @Composable
-private fun Boton(emoji: String, nombre: String, elegido: Boolean, onClick: () -> Unit) {
-    Box(
-        contentAlignment = Alignment.Center,
+private fun Boton(@DrawableRes icono: Int, @DrawableRes lleno: Int, nombre: String, elegido: Boolean, onClick: () -> Unit) {
+    val color = if (elegido) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(if (elegido) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+            .clip(RoundedCornerShape(16.dp))
             .selectable(elegido, role = Role.Tab, onClick = onClick)
             .semantics { contentDescription = nombre }
-            .padding(horizontal = 24.dp, vertical = 11.dp),
-    ) { Text(emoji, fontSize = 20.sp) }
+            .widthIn(min = 88.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Icon(painterResource(if (elegido) lleno else icono), null, tint = color, modifier = Modifier.size(28.dp))
+        Text(nombre, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
+    }
 }

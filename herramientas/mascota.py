@@ -3,10 +3,11 @@
 
     python3 herramientas/mascota.py <carpeta de la mascota>
 
-La carpeta debe tener poses/, icono/ y anim/ (PNG con transparencia). Qué hace:
-  * Recorta TODAS las poses y animaciones con el mismo cuadro, para que el personaje no «salte»
-    de sitio al cambiar de una a otra, y las reduce (poses a 640 px, animaciones a 440 px).
-  * De cada animación de 48 fotogramas (24 por segundo) se queda con uno de cada dos.
+La carpeta debe tener poses/, icono/, iconos/ y anim/. Qué hace:
+  * Recorta todas las poses con el mismo cuadro, para que el personaje no «salte» de sitio al cambiar
+    de una a otra, y las reduce a 640 px. (Clips.kt aplica el mismo cuadro a las animaciones.)
+  * Copia las animaciones tal cual: son WebP animados de 384 px.
+  * Reduce los objetos de los hábitos a 256 px.
   * Compone el icono adaptativo: primer plano (busto al 78 %) y capa monocroma (Android 13).
 
 No necesita instalar nada: macOS no trae conversor a WebP, así que usa Google Chrome sin ventana
@@ -16,6 +17,7 @@ import base64
 import http.server
 import json
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,7 +27,7 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PUERTO = 48731
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 UI = RAIZ / "core/ui/src/main/res/drawable-nodpi"
-KT = RAIZ / "core/ui/src/main/java/io/github/aloetacmd/pruebasandroid/core/ui/Fotogramas.kt"
+CLIPS = RAIZ / "core/ui/src/main/res/raw"
 APP = RAIZ / "app/src/main/res/drawable-nodpi"
 
 # Cuadro común (en fracción del lienzo): x, y, lado. Quita el aire de los lados.
@@ -67,6 +69,8 @@ function difuminarSombra(c) {
       const img = await cargar('/leer/' + t.origen), n = img.naturalWidth;
       if (t.tipo === 'cuadro') {
         await enviar(t.destino, difuminarSombra(reducir(img, CUADRO[0] * n, CUADRO[1] * n, CUADRO[2] * n, t.lado)), t.calidad);
+      } else if (t.tipo === 'objeto') {
+        await enviar(t.destino, reducir(img, 0, 0, n, t.lado), t.calidad);
       } else { // icono: el busto al 78 %% del lienzo de 108 dp, centrado
         const lado = 432, s = Math.round(lado * 0.78), peq = reducir(img, 0, 0, n, s);
         const c = document.createElement('canvas'); c.width = c.height = lado;
@@ -91,32 +95,17 @@ function difuminarSombra(c) {
 </script>"""
 
 
-def escribir_fotogramas():
-    """Genera Fotogramas.kt. Las imágenes repetidas (el gesto se hace dos veces) se guardan una sola vez."""
-    lineas = ["package io.github.aloetacmd.pruebasandroid.core.ui", "",
-              "// Generado por herramientas/mascota.py: no lo edites a mano."]
-    for anim in ("saludo", "celebracion"):
-        vistos, ids = {}, []
-        for f in sorted(UI.glob(f"anim_{anim}_*.webp")):
-            datos = f.read_bytes()
-            if datos in vistos:
-                f.unlink()
-            ids.append(vistos.setdefault(datos, f.stem))
-        lineas += ["", f"internal val Fotogramas{anim.capitalize()} = intArrayOf("]
-        lineas += ["    " + ", ".join(f"R.drawable.{i}" for i in ids[n:n + 4]) + "," for n in range(0, len(ids), 4)]
-        lineas.append(")")
-    KT.write_text("\n".join(lineas) + "\n")
-
-
 def main():
     origen = pathlib.Path(sys.argv[1]).resolve()
     tareas = []
     for f in sorted((origen / "poses").glob("*.png")):
         if f.stem != "hoja_poses":
             tareas.append(dict(tipo="cuadro", origen=f"poses/{f.name}", destino=str(UI / f"mascota_{f.stem}.webp"), lado=640, calidad=0.86))
-    for anim in ("saludo", "celebracion"):
-        for n, f in enumerate(sorted((origen / "anim" / anim).glob("*.png"))[::2]):
-            tareas.append(dict(tipo="cuadro", origen=f"anim/{anim}/{f.name}", destino=str(UI / f"anim_{anim}_{n:02d}.webp"), lado=440, calidad=0.76))
+    for f in sorted((origen / "iconos").glob("objeto_*.webp")):
+        tareas.append(dict(tipo="objeto", origen=f"iconos/{f.name}", destino=str(UI / f.name), lado=256, calidad=0.88))
+    CLIPS.mkdir(parents=True, exist_ok=True)
+    for f in sorted((origen / "anim").glob("*/*_384.webp")):
+        shutil.copyfile(f, CLIPS / f"clip_{f.parent.name}.webp")
     tareas.append(dict(tipo="icono", origen="icono/busto_alfa_1024.png", destino=str(APP / "ic_launcher_pinguino.webp"), calidad=0.92))
     tareas.append(dict(tipo="mono", origen="icono/busto_alfa_1024.png", destino=str(APP / "ic_launcher_mono.webp"), calidad=0.92))
     permitidos = {t["destino"] for t in tareas}
@@ -166,7 +155,6 @@ def main():
     srv.shutdown()
     if not terminado or resultado != ["ok"]:
         sys.exit(f"Falló: {resultado or 'sin respuesta en 3 minutos'}")
-    escribir_fotogramas()
     total = sum(pathlib.Path(p).stat().st_size for p in permitidos if pathlib.Path(p).exists())
     print(f"{len(tareas)} imágenes, {total / 1024:.0f} KB en total")
 

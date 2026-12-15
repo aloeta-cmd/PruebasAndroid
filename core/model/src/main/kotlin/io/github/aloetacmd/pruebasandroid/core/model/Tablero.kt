@@ -36,6 +36,10 @@ object Tablero {
     fun fraccionCumplida(habitos: List<Habito>, dia: LocalDate): Float =
         if (habitos.isEmpty()) 0f else habitos.count { it.cumplido(dia) }.toFloat() / habitos.size
 
+    /** Los últimos 7 días (el último es [hoy]): qué parte de los hábitos se cumplió cada uno. */
+    fun perfilSemana(habitos: List<Habito>, hoy: LocalDate): List<Float> =
+        (6L downTo 0L).map { fraccionCumplida(habitos, hoy.minusDays(it)) }
+
     /** Un día "activo" es uno en el que se cumplió al menos un hábito. */
     private fun activo(habitos: List<Habito>, dia: LocalDate) = habitos.any { it.cumplido(dia) }
 

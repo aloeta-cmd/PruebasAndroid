@@ -8,6 +8,6 @@
     { "id": "caminar",    "nombre": { "en": "Walk",         "es": "Caminar" },          "emoji": "🚶", "color": 7 },
     { "id": "dormir",     "nombre": { "en": "Sleep by 11",  "es": "Dormir antes de las 11" }, "emoji": "😴", "color": 2, "recordatorio": "22:30" },
     { "id": "sin_movil",  "nombre": { "en": "Phone-free hour", "es": "Una hora sin móvil" }, "emoji": "📵", "color": 4 },
-    { "id": "fruta",      "nombre": { "en": "Eat fruit",    "es": "Comer fruta" },      "emoji": "🥗", "color": 7, "meta": 2 }
+    { "id": "fruta",      "nombre": { "en": "Eat fruit",    "es": "Comer fruta" },      "emoji": "🍎", "color": 7, "meta": 2 }
   ]
 }

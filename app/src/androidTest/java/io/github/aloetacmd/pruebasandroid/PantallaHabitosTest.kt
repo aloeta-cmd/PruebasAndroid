@@ -1,25 +1,29 @@
 package io.github.aloetacmd.pruebasandroid
 
 import android.content.Context
-import androidx.annotation.StringRes
-import androidx.compose.ui.test.ComposeTimeoutException
-import androidx.compose.ui.test.isRoot
 import android.util.Log
+import androidx.annotation.StringRes
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
+import io.github.aloetacmd.pruebasandroid.core.model.Ruta
 import io.github.aloetacmd.pruebasandroid.core.ui.R
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
@@ -27,7 +31,6 @@ import org.junit.Test
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import java.time.LocalDate
 
 /**
  * Tests de interfaz: abren la app de verdad en un emulador y la usan como una persona
@@ -109,7 +112,7 @@ class PantallaHabitosTest {
         app.waitForIdle()
 
         esperarTexto("Estirar")
-        esperarTexto(texto(R.string.cuenta_de_meta, 0, 1)) // la barra del día
+        esperarDescripcion(texto(R.string.progreso_ruta, 0, 1)) // la cifra del día
     }
 
     @Test
@@ -119,7 +122,7 @@ class PantallaHabitosTest {
 
         app.onNodeWithContentDescription(texto(R.string.sumar_uno)).performClick()
 
-        esperarTexto(texto(R.string.hecho_hoy), substring = true)
+        esperarDescripcion(texto(R.string.progreso_ruta, 1, 1))
         esperarTexto(texto(R.string.todo_hecho_hoy))
     }
 
@@ -130,7 +133,8 @@ class PantallaHabitosTest {
         guardar(listOf(habito))
 
         esperarTexto("Meditar")
-        app.onNodeWithText("Meditar").performClick()
+        // Acción de abrir, no un toque: en una pantalla pequeña la ficha asoma tras la barra inferior.
+        app.onNodeWithText("Meditar").performSemanticsAction(SemanticsActions.OnClick)
 
         // Cada cifra se lee entera ("Racha actual: 3 días"), y la mejor racha es la misma.
         val tresDias = app.activity.resources.getQuantityString(R.plurals.dias, 3, 3)
@@ -164,7 +168,8 @@ class PantallaHabitosTest {
     fun conLaRachaRotaElPinguinoConsuela() {
         val hoy = LocalDate.now()
         guardar(listOf(Habito(id = 1, nombre = "Leer").sumar(hoy.minusDays(2)).sumar(hoy.minusDays(3))))
-        esperarTexto(texto(R.string.mascota_triste))
+        val frases = app.activity.resources.getStringArray(R.array.voz_niebla)
+        esperarTexto(frases[Ruta.variante(hoy, 0, frases.size)])
         // Al marcarlo, el día queda completo y lo celebra.
         app.onNodeWithContentDescription(texto(R.string.sumar_uno)).performClick()
         esperarTexto(texto(R.string.todo_hecho_hoy))

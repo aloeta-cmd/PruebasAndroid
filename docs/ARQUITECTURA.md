@@ -162,14 +162,24 @@ bienvenida dicen "Página 2 de 3", y los textos usan `sp`, así que respetan el 
 (`graphicsLayer`/`drawBehind`), no al componer. Lint lo vigila (`FrequentlyChangingValue`). El Baseline Profile
 se regeneró para incluir la bienvenida y las formas nuevas.
 
+### Los objetos y la ruta (desde v1.1)
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| Los objetos | `core/ui/Objetos.kt` + `drawable-nodpi/objeto_*` | Traduce el emoji guardado en cada hábito a su dibujo. En la base de datos y en las copias sigue el emoji: no hubo que migrar nada. |
+| Las imágenes | `herramientas/mascota.py` | Reduce los objetos 3D (512 → 256 px) y los guarda como `drawable-nodpi/objeto_<nombre>.webp`. Los iconos de la barra inferior salen de `herramientas/iconos_barra.py`. |
+| La ruta | `core/model/Ruta.kt` | Funciones puras: cuál es la siguiente parada, de qué habla el pingüino y qué frase toca. Se prueban en `RutaTest`. |
+| La voz | `core/ui/res/values*/strings_voz.xml` | Las frases, por situación. Añadir una es añadir un `<item>` en cada idioma. |
+| La pantalla | `feature/habitos`: `CabeceraRuta.kt`, `Fichas.kt`, `PantallaLista.kt` | Cabecera, fichas en tres tamaños y la cuadrícula. |
+
 ### El pingüino (desde v1.0)
 
 | Pieza | Dónde | Qué hace |
 |---|---|---|
 | El «cerebro» | `core/model/Mascota.kt` | Función pura: hábitos + día + hora → ánimo. La usan la app y los widgets; se prueba en `MascotaTest`. |
-| El dibujo | `core/ui/Pinguino.kt` | Una imagen por ánimo y un reproductor de fotogramas que solo tiene dos en memoria. |
-| El mensaje | `PantallaLista.kt` (`mensaje`) | Traduce el ánimo a un texto, en español e inglés. |
-| Las imágenes | `herramientas/mascota.py` | Convierte los renders de Blender a WebP (26 MB → 1 MB), recorta y hace el icono. |
+| El dibujo | `core/ui/Pinguino.kt` y `Clips.kt` | `guionDe` dice qué animaciones van con cada ánimo y en qué orden (gesto → reposo). Son WebP animados (`res/raw/clip_*`) que Android descodifica mientras se ven; sin animaciones o en Android 8, la pose fija. |
+| El mensaje | `CabeceraRuta.kt` (`Voz`) | Traduce la situación a una frase, en español e inglés. |
+| Las imágenes | `herramientas/mascota.py` | Convierte los renders de Blender a WebP recorta, copia las animaciones y hace el icono. |
 | El volumen | `core/ui/Volumen.kt` | Tarjetas y botones con canto: la misma forma, 3 dp más abajo y más oscura. |
 
 ¿Por qué separar el cerebro del dibujo? Porque la regla «son las 17:00 y falta leer» se puede comprobar en

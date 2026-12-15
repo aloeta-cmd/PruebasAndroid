@@ -9,9 +9,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.github.aloetacmd.pruebasandroid.MainActivity
 import io.github.aloetacmd.pruebasandroid.R
+import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 import io.github.aloetacmd.pruebasandroid.core.ui.notificacionesPermitidas
-import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import java.time.LocalDate
 
 /** Crea y muestra las notificaciones de recordatorio. */
@@ -52,7 +52,7 @@ object Notificaciones {
         }
         val notificacion = NotificationCompat.Builder(context, CANAL)
             .setSmallIcon(R.drawable.ic_notificacion)
-            .setContentTitle("${habito.emoji} ${habito.nombre}")
+            .setContentTitle(habito.nombre)
             .setContentText(texto)
             .setContentIntent(abrirApp)
             .setAutoCancel(true)
