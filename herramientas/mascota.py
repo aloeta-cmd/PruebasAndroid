@@ -70,12 +70,7 @@ function difuminarSombra(c) {
       if (t.tipo === 'cuadro') {
         await enviar(t.destino, difuminarSombra(reducir(img, CUADRO[0] * n, CUADRO[1] * n, CUADRO[2] * n, t.lado)), t.calidad);
       } else if (t.tipo === 'objeto') {
-        const c = reducir(img, 0, 0, n, t.lado);
-        if (t.filtro) { // la llama sale del render algo pálida y en pequeño no parecía fuego
-          const g = c.getContext('2d'), copia = await createImageBitmap(c);
-          g.clearRect(0, 0, t.lado, t.lado); g.filter = t.filtro; g.drawImage(copia, 0, 0);
-        }
-        await enviar(t.destino, c, t.calidad);
+        await enviar(t.destino, reducir(img, 0, 0, n, t.lado), t.calidad);
       } else { // icono: el busto al 78 %% del lienzo de 108 dp, centrado
         const lado = 432, s = Math.round(lado * 0.78), peq = reducir(img, 0, 0, n, s);
         const c = document.createElement('canvas'); c.width = c.height = lado;
@@ -107,8 +102,7 @@ def main():
         if f.stem != "hoja_poses":
             tareas.append(dict(tipo="cuadro", origen=f"poses/{f.name}", destino=str(UI / f"mascota_{f.stem}.webp"), lado=640, calidad=0.86))
     for f in sorted((origen / "iconos").glob("objeto_*.webp")):
-        tareas.append(dict(tipo="objeto", origen=f"iconos/{f.name}", destino=str(UI / f.name), lado=256, calidad=0.88,
-                           filtro="saturate(2.1) contrast(1.12) brightness(1.06)" if f.stem == "objeto_llama" else ""))
+        tareas.append(dict(tipo="objeto", origen=f"iconos/{f.name}", destino=str(UI / f.name), lado=256, calidad=0.88))
     CLIPS.mkdir(parents=True, exist_ok=True)
     for f in sorted((origen / "anim").glob("*/*_384.webp")):
         shutil.copyfile(f, CLIPS / f"clip_{f.parent.name}.webp")
