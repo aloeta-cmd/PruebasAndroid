@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «BTC en vivo»: solo en la versión de GitHub. -->
+<resources>
+    <string name="btc_titulo">Live BTC</string>
+    <string name="btc_desc">Bitcoin price in dollars, live while the screen is on</string>
+    <string name="btc_en_vivo">Live</string>
+    <string name="btc_conectando">Connecting…</string>
+    <string name="btc_sin_conexion">No connection</string>
+    <string name="btc_en_pausa">Paused</string>
+    <string name="btc_apagado">Live mode off</string>
+    <string name="btc_encender">Tap to turn live mode on</string>
+    <string name="btc_apagar">Tap to turn live mode off</string>
+    <string name="btc_detener">Stop</string>
+    <string name="btc_canal_vivo">Live BTC price</string>
+    <string name="btc_canal_vivo_desc">The fixed notification with the price, always silent</string>
+    <string name="btc_canal_alerta">BTC alerts</string>
+    <string name="btc_alerta_titulo">BTC crossed %1$s</string>
+    <string name="btc_grafica">Last 24 hours</string>
+    <string name="btc_grafica_leida">Last 24 hours: low %1$s, high %2$s</string>
+    <string name="btc_cambio_24h">%1$s in 24 h</string>
+    <string name="btc_actualizado">%1$s · updated at %2$s</string>
+    <string name="btc_min">Low %1$s</string>
+    <string name="btc_max">High %1$s</string>
+    <string name="btc_vivo_titulo">Live on your home screen</string>
+    <string name="btc_vivo_texto">Updates every few seconds while the screen is on, with a fixed silent notification. When off, the widget checks every 15 minutes.</string>
+    <string name="btc_alerta">Price alert</string>
+    <string name="btc_alerta_texto">One notification when the price crosses this level. With live mode off, it can take up to 15 minutes or more.</string>
+    <string name="btc_alerta_puesta">You’ll be told when it crosses %1$s</string>
+    <string name="btc_avisar">Notify me</string>
+    <string name="btc_quitar">Remove</string>
+    <string name="btc_anadir">Add widget</string>
+    <string name="btc_fuentes">Prices from Coinbase, or Kraken if it fails. For information only, not financial advice.</string>
+    <string name="btc_nivel">Level</string>
+</resources>

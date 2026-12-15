@@ -3,6 +3,17 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen
 [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. El `versionCode` es `MAYOR·10000 + MENOR·100 + PARCHE`.
 
+## [1.2.0] - sin publicar · BTC en vivo
+Solo en la versión de GitHub; la de Google Play sigue sin acceso a Internet.
+### Añadido
+- **Widget «BTC en vivo»** (4×2 y 2×1): precio, cambio en 24 h, línea del día y si está en vivo o sin conexión.
+  Con la pantalla encendida se actualiza cada pocos segundos; apagada o con ahorro de batería, se desconecta.
+- Notificación fija y silenciosa con el precio, y botón para detenerlo. También se enciende y apaga desde el widget.
+- Pantalla con el gráfico de 24 horas (arrastra el dedo para ver cada momento) y una **alerta** al cruzar un precio.
+### Corregido
+- Widgets y notificaciones salían en el idioma del teléfono si se elegía otro solo para la app (Android 13+).
+- Vistas previas de los widgets: si Android corta por su límite, la próxima vez se sigue donde quedó.
+
 ## [1.1.0] - sin publicar · Diseño de autor
 El día se cuenta como una subida: cada hábito es una parada y completarlos todos es llegar a la cumbre.
 ### Añadido

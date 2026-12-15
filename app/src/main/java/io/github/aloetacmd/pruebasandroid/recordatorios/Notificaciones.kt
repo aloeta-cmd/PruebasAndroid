@@ -11,6 +11,7 @@ import io.github.aloetacmd.pruebasandroid.MainActivity
 import io.github.aloetacmd.pruebasandroid.R
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
+import io.github.aloetacmd.pruebasandroid.core.ui.enIdiomaDeLaApp
 import io.github.aloetacmd.pruebasandroid.core.ui.notificacionesPermitidas
 import java.time.LocalDate
 
@@ -30,8 +31,9 @@ object Notificaciones {
 
     fun permitidas(context: Context): Boolean = notificacionesPermitidas(context)
 
-    fun mostrar(context: Context, habito: Habito, hoy: LocalDate) {
-        if (!permitidas(context)) return
+    fun mostrar(app: Context, habito: Habito, hoy: LocalDate) {
+        if (!permitidas(app)) return
+        val context = app.enIdiomaDeLaApp()
         crearCanal(context)
         val abrirApp = PendingIntent.getActivity(
             context,

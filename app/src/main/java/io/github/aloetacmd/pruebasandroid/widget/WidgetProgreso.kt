@@ -61,13 +61,13 @@ class WidgetProgreso : GlanceAppWidget() {
         provideContent {
             val config = currentState<Preferences>().config()
             val habitos by repo.habitos.collectAsState(initial = null)
-            GlanceTheme(colors = ColoresMarca) { ContenidoProgreso(habitos, config, LocalDateTime.now()) }
+            TemaWidget { ContenidoProgreso(habitos, config, LocalDateTime.now()) }
         }
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         val ahora = LocalDate.now().atTime(12, 0)
-        provideContent { GlanceTheme(colors = ColoresMarca) { ContenidoProgreso(Ejemplos.habitos(ahora.toLocalDate()), ConfigWidget(), ahora) } }
+        provideContent { TemaWidget { ContenidoProgreso(Ejemplos.habitos(ahora.toLocalDate()), ConfigWidget(), ahora) } }
     }
 
     companion object {

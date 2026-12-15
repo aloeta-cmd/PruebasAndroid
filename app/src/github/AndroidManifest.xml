@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Solo el sabor «github»: lo que necesita el actualizador. La versión de Play no lleva nada de esto. -->
+<!-- Solo el sabor «github»: el actualizador y «BTC en vivo». La versión de Play no lleva nada de esto. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Preguntar a GitHub si hay versión nueva y descargar el APK. -->
@@ -7,7 +7,48 @@
     <!-- Pedir al sistema que instale el APK descargado (el usuario lo autoriza en Ajustes y confirma cada vez). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- «BTC en vivo»: seguir recibiendo el precio con la app cerrada y saber cuándo vuelve la red. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application>
+        <!-- exported: el launcher la abre al añadir el widget. -->
+        <activity
+            android:name=".btc.PantallaBtc"
+            android:exported="true"
+            android:label="@string/btc_titulo"
+            android:theme="@style/Theme.Habitos">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".btc.ServicioBtc"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <!-- Android pide explicar por qué ningún otro tipo sirve. -->
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Live price on a home screen widget the user added and turned on. It only runs while the screen is on, and dataSync is limited to 6 hours a day." />
+        </service>
+        <receiver android:name=".btc.ArranqueBtc" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".btc.ReceptorWidgetBtc"
+            android:exported="true"
+            android:label="@string/btc_titulo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_btc_info" />
+        </receiver>
         <receiver android:name=".actualizador.ReceptorInstalacion" android:exported="false" />
     </application>
 </manifest>

@@ -64,14 +64,14 @@ class WidgetHabito : GlanceAppWidget() {
         provideContent {
             val config = currentState<Preferences>().config()
             val habitos by repo.habitos.collectAsState(initial = null)
-            GlanceTheme(colors = ColoresMarca) { ContenidoHabito(habitos, config, LocalDate.now()) }
+            TemaWidget { ContenidoHabito(habitos, config, LocalDate.now()) }
         }
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         val hoy = LocalDate.now()
         provideContent {
-            GlanceTheme(colors = ColoresMarca) { ContenidoHabito(Ejemplos.habitos(hoy), ConfigWidget(habitoId = 2), hoy) }
+            TemaWidget { ContenidoHabito(Ejemplos.habitos(hoy), ConfigWidget(habitoId = 2), hoy) }
         }
     }
 

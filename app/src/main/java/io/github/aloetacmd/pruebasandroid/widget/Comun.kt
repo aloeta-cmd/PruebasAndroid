@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
@@ -14,8 +15,10 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.createBitmap
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
+import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
@@ -42,6 +45,7 @@ import io.github.aloetacmd.pruebasandroid.core.ui.EsquemaClaro
 import io.github.aloetacmd.pruebasandroid.core.ui.EsquemaOscuro
 import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 import io.github.aloetacmd.pruebasandroid.core.ui.colorHabito
+import io.github.aloetacmd.pruebasandroid.core.ui.enIdiomaDeLaApp
 import io.github.aloetacmd.pruebasandroid.core.ui.objetoDe
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -55,6 +59,14 @@ import kotlin.math.roundToInt
 
 /** Colores de la marca en claro y oscuro (Glance elige según el modo del sistema). */
 val ColoresMarca = ColorProviders(light = EsquemaClaro, dark = EsquemaOscuro)
+
+/** Lo que envuelve a todos los widgets: los colores de la marca y los textos en el idioma de la app. */
+@Composable
+fun TemaWidget(contenido: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalContext provides LocalContext.current.enIdiomaDeLaApp()) {
+        GlanceTheme(colors = ColoresMarca, content = contenido)
+    }
+}
 
 /** Todos los widgets del catálogo. Al cambiar un hábito se redibujan todos (ver Contenedor). */
 fun catalogoWidgets(): List<GlanceAppWidget> =
