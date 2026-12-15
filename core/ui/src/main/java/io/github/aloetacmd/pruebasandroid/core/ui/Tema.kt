@@ -1,15 +1,15 @@
 package io.github.aloetacmd.pruebasandroid.core.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -26,13 +26,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /*
- * Dirección de arte de "Hábitos" (v1.0, paleta «Fresca»)
+ * Dirección de arte de "Hábitos" (v1.1, «Vinilo en ruta»)
  * -----------------------------------------------------
- * - Blanco, azul cielo y aguamarina; un pastel por hábito. El naranja se reserva para la racha 🔥.
+ * - Blanco, azul cielo y aguamarina; un pastel por hábito. El naranja se reserva para la racha.
  * - El cielo (#2AA7E0) es para dibujar. Para textos y botones se usa su versión oscura: el blanco
  *   encima del cielo no llega al contraste mínimo de accesibilidad (4,5:1).
  * - Modo oscuro: azul marino (no negro), con las tarjetas un tono más claro que el fondo.
- * - Tipografía: Nunito (licencia OFL, incluida en la app). Redondeada y amable, legible en números.
+ * - Tipografía: Fredoka para títulos y cifras (gorda y redonda, como el pingüino) y Nunito para leer.
+ *   Las dos con licencia OFL e incluidas en la app.
+ * - Jerarquía: un solo protagonista con volumen (la «siguiente parada»); lo demás es plano y más pequeño.
+ * - Iconos: objetos propios (Objetos.kt). Los emojis solo quedan si el usuario trae uno que no está en el set.
  * - Formas: esquinas generosas, tarjetas con volumen (ver Volumen.kt) y formas expresivas de Material 3.
  */
 
@@ -104,6 +107,25 @@ val EsquemaOscuro = darkColorScheme(
 /** Aguamarina de las barras de avance y los puntos de racha (igual en claro y oscuro). */
 val Aguamarina = Color(0xFF22B8A8)
 
+/** Colores de la ruta: la cabecera es siempre un cielo profundo, de día y de noche. */
+@Immutable
+data class ColoresRuta(
+    val cielo: Color,
+    val montana: Color,
+    val nieve: Color,
+    val sobreCielo: Color = Color.White,
+    val sol: Color = Color(0xFFFFC94D), // la tarjeta protagonista y lo ya recorrido
+    val sobreSol: Color = Color(0xFF3F2800),
+)
+
+private val RutaClara = ColoresRuta(cielo = Color(0xFF0F5F95), montana = Color(0xFF2D83BC), nieve = Color(0xFFF5FAFE))
+private val RutaOscura = ColoresRuta(cielo = Color(0xFF123F61), montana = Color(0xFF1F5E8A), nieve = Color(0xFF0E1B29), sol = Color(0xFFF3BC43))
+
+/** La nieve es el color de fondo de la pantalla: la cabecera se funde con la lista. */
+@Composable
+@ReadOnlyComposable
+fun coloresRuta(): ColoresRuta = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) RutaClara else RutaOscura
+
 /** Nunito es una fuente "variable": un solo archivo con todos los grosores. */
 private fun nunito(peso: FontWeight) = Font(
     R.font.nunito,
@@ -120,20 +142,32 @@ val Nunito = FontFamily(
     nunito(FontWeight.Black),
 )
 
+private fun fredoka(peso: FontWeight) = Font(
+    R.font.fredoka,
+    weight = peso,
+    variationSettings = FontVariation.Settings(FontVariation.weight(peso.weight)),
+)
+
+/** Para títulos y cifras. Su grosor máximo es 700. */
+val Fredoka = FontFamily(fredoka(FontWeight.Medium), fredoka(FontWeight.SemiBold), fredoka(FontWeight.Bold))
+
 private val Base = Typography()
 
 private fun TextStyle.con(peso: FontWeight, espaciado: Float? = null) =
     copy(fontFamily = Nunito, fontWeight = peso, letterSpacing = espaciado?.sp ?: letterSpacing)
 
+private fun TextStyle.titular(peso: FontWeight = FontWeight.SemiBold) =
+    copy(fontFamily = Fredoka, fontWeight = peso, letterSpacing = 0.sp)
+
 /** Títulos con más peso y algo más juntos; textos de lectura en Regular. */
 private val Tipografia = Typography(
-    displayLarge = Base.displayLarge.con(FontWeight.ExtraBold, -0.5f),
-    displayMedium = Base.displayMedium.con(FontWeight.ExtraBold, -0.25f),
-    displaySmall = Base.displaySmall.con(FontWeight.ExtraBold),
-    headlineLarge = Base.headlineLarge.con(FontWeight.ExtraBold, -0.25f),
-    headlineMedium = Base.headlineMedium.con(FontWeight.Bold),
-    headlineSmall = Base.headlineSmall.con(FontWeight.Bold),
-    titleLarge = Base.titleLarge.con(FontWeight.Bold),
+    displayLarge = Base.displayLarge.titular(FontWeight.Bold),
+    displayMedium = Base.displayMedium.titular(FontWeight.Bold),
+    displaySmall = Base.displaySmall.titular(FontWeight.Bold),
+    headlineLarge = Base.headlineLarge.titular(),
+    headlineMedium = Base.headlineMedium.titular(),
+    headlineSmall = Base.headlineSmall.titular(),
+    titleLarge = Base.titleLarge.titular(),
     titleMedium = Base.titleMedium.con(FontWeight.Bold, 0f),
     titleSmall = Base.titleSmall.con(FontWeight.Bold),
     bodyLarge = Base.bodyLarge.con(FontWeight.Normal),

@@ -139,6 +139,14 @@ Rediseño completo con mascota propia en 3D, paleta «Fresca» y pantallas nueva
 
 Capturas en [docs/v1.0](v1.0/) · [Release v1.0.0](https://github.com/aloeta-cmd/PruebasAndroid/releases/tag/v1.0.0)
 
+### v1.1.0 · Diseño de autor
+Iconos propios, jerarquía y una historia: el día como subida a una montaña. Lo que se aprende aquí:
+- **Cambiar el dibujo sin tocar los datos**: el hábito guarda su emoji y la app lo traduce a un objeto ([Objetos.kt](../core/ui/src/main/java/io/github/aloetacmd/pruebasandroid/core/ui/Objetos.kt)). Las copias antiguas siguen valiendo.
+- **Variar sin azar**: la frase del pingüino sale de una cuenta con el día y el progreso ([Ruta.kt](../core/model/src/main/kotlin/io/github/aloetacmd/pruebasandroid/core/model/Ruta.kt)), así que se puede probar.
+- **Provisional pero reemplazable**: un script genera los iconos, y los definitivos solo sustituyen a su archivo.
+
+Capturas en [docs/v1.1](v1.1/) · Conceptos en [docs/conceptos/v1.1](conceptos/v1.1/README.md)
+
 ## Minutos de GitHub Actions gastados
 
 Los repos privados del plan gratis tienen **2000 min/mes**. Cifras aproximadas (cada trabajo se redondea al minuto hacia arriba):

@@ -1,9 +1,9 @@
 package io.github.aloetacmd.pruebasandroid.feature.logros
 
-import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,19 +21,18 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -43,13 +42,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -63,11 +63,11 @@ import io.github.aloetacmd.pruebasandroid.core.model.Animo
 import io.github.aloetacmd.pruebasandroid.core.model.EstadoLogro
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import io.github.aloetacmd.pruebasandroid.core.model.Mascota
-import io.github.aloetacmd.pruebasandroid.core.model.Racha
 import io.github.aloetacmd.pruebasandroid.core.model.Tablero
 import io.github.aloetacmd.pruebasandroid.core.ui.Aguamarina
 import io.github.aloetacmd.pruebasandroid.core.ui.BarraInferior
 import io.github.aloetacmd.pruebasandroid.core.ui.CargandoConRetraso
+import io.github.aloetacmd.pruebasandroid.core.ui.Dibujo
 import io.github.aloetacmd.pruebasandroid.core.ui.PaletaHabitos
 import io.github.aloetacmd.pruebasandroid.core.ui.Pestana
 import io.github.aloetacmd.pruebasandroid.core.ui.Pinguino
@@ -119,6 +119,7 @@ fun PantallaLogros(
                 Text(stringResource(R.string.logros_titulo), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(start = 4.dp).semantics { heading() })
             }
             item(key = "racha", span = todaLaFila) { TarjetaRacha(habitos, ahora) }
+            if (habitos.isNotEmpty()) item(key = "semana", span = todaLaFila) { PerfilSemana(habitos, ahora.toLocalDate()) }
             item(key = "insignias", span = todaLaFila) {
                 Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.insignias), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
@@ -151,7 +152,7 @@ private fun TarjetaRacha(habitos: List<Habito>, ahora: LocalDateTime) {
             Column(Modifier.fillMaxWidth().padding(20.dp)) {
                 // El texto deja libre el lado del pingüino.
                 Column(Modifier.padding(end = 150.dp)) {
-                    Text("${racha.actual}", fontSize = 72.sp, lineHeight = 66.sp, fontWeight = FontWeight.Black, style = MaterialTheme.typography.displayLarge, color = esquema.tertiary, maxLines = 1)
+                    Text("${racha.actual}", fontSize = 72.sp, lineHeight = 66.sp, style = MaterialTheme.typography.displayLarge, color = esquema.tertiary, maxLines = 1)
                     Text(stringResource(R.string.widget_dias_seguidos), style = MaterialTheme.typography.titleLarge, color = esquema.tertiary)
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -164,44 +165,66 @@ private fun TarjetaRacha(habitos: List<Habito>, ahora: LocalDateTime) {
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
-                Spacer(Modifier.height(20.dp))
-                SemanaDeRacha(racha, hoy)
+                Spacer(Modifier.height(8.dp))
             }
         }
     }
 }
 
+/**
+ * El perfil de la semana: cada día es una cima, tan alta como la parte de tus hábitos que hiciste.
+ * Los días completos llevan nieve y la de hoy va en un azul más fuerte.
+ */
 @Composable
-private fun SemanaDeRacha(racha: Racha, hoy: LocalDate) {
+private fun PerfilSemana(habitos: List<Habito>, hoy: LocalDate) {
+    val perfil = remember(habitos, hoy) { Tablero.perfilSemana(habitos, hoy) }
     val idioma = idiomaActual()
     val esquema = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        racha.semana.forEachIndexed { i, hecho ->
-            val dia = hoy.minusDays(6L - i).dayOfWeek
-            val descripcion = stringResource(if (hecho) R.string.dia_cumplido else R.string.dia_no_cumplido, dia.getDisplayName(TextStyle.FULL, idioma))
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.clearAndSetSemantics { contentDescription = descripcion },
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(36.dp).drawBehind {
-                        val r = size.minDimension / 2 - 2.dp.toPx()
-                        if (hecho) {
-                            drawCircle(Color(0xFF0B7A6F), r, center + Offset(0f, 2.dp.toPx()))
-                            drawCircle(Brush.verticalGradient(listOf(Aguamarina, Color(0xFF14998C))), r)
-                        } else {
-                            drawCircle(esquema.surfaceContainerLow, r)
-                            // Hoy, si aún falta: borde de puntos ("te espera").
-                            val trazo = if (i == 6) PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())) else null
-                            drawCircle(if (i == 6) Aguamarina else esquema.outlineVariant, r, style = Stroke(2.dp.toPx(), pathEffect = trazo))
-                        }
-                    },
-                ) {
-                    if (hecho) Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(20.dp))
+    // Las montañas crecen al entrar.
+    var listo by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { listo = true }
+    val crece by animateFloatAsState(if (listo) 1f else 0f, spring(0.6f, Spring.StiffnessVeryLow), label = "montañas")
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Text(stringResource(R.string.perfil_semana), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 4.dp).semantics { heading() })
+        Spacer(Modifier.height(12.dp))
+        Canvas(Modifier.fillMaxWidth().height(112.dp)) {
+            val paso = size.width / 7
+            val maximo = size.height - 14.dp.toPx()
+            // De atrás hacia delante: primero las altas, para que las bajas no queden tapadas.
+            for (i in perfil.indices.sortedByDescending { perfil[it] }) {
+                val cima = Offset(paso * (i + 0.5f), size.height - (8.dp.toPx() + (maximo - 8.dp.toPx()) * perfil[i]) * crece)
+                val medio = paso * 0.86f
+                fun ladera(bajada: Float) = Offset(medio * bajada / (size.height - cima.y).coerceAtLeast(1f), cima.y + bajada)
+                val color = if (i == 6) esquema.primary else lerp(esquema.primary, esquema.background, 0.45f)
+                val punta = 5.dp.toPx().coerceAtMost((size.height - cima.y) / 2)
+                fun monte(hasta: Float) = Path().apply {
+                    val a = ladera(punta)
+                    val b = ladera(hasta)
+                    moveTo(cima.x - b.x, b.y)
+                    lineTo(cima.x - a.x, a.y)
+                    quadraticTo(cima.x, cima.y, cima.x + a.x, a.y)
+                    lineTo(cima.x + b.x, b.y)
+                    close()
                 }
-                Spacer(Modifier.height(4.dp))
-                Text(dia.getDisplayName(TextStyle.NARROW, idioma).uppercase(idioma), style = MaterialTheme.typography.labelMedium)
+                drawPath(monte(size.height - cima.y), color)
+                // Un borde del color del fondo separa unas montañas de otras.
+                drawPath(monte(size.height - cima.y), esquema.background, style = Stroke(2.dp.toPx(), join = StrokeJoin.Round))
+                if (perfil[i] >= 1f) drawPath(monte(24.dp.toPx().coerceAtMost(size.height - cima.y)), if (esquema.background.luminance() > 0.5f) Color(0xFFD7EEFF) else Color(0xFFE6F1FA))
+            }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            perfil.forEachIndexed { i, _ ->
+                val fecha = hoy.minusDays(6L - i)
+                val hechos = habitos.count { it.cumplido(fecha) }
+                val descripcion = stringResource(R.string.dia_cuenta, fecha.dayOfWeek.getDisplayName(TextStyle.FULL, idioma), hechos, habitos.size)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.weight(1f).padding(top = 6.dp).clearAndSetSemantics { contentDescription = descripcion },
+                ) {
+                    val color = if (i == 6) esquema.primary else esquema.onSurfaceVariant
+                    Text("$hechos", style = MaterialTheme.typography.titleMedium, color = color)
+                    Text(fecha.dayOfWeek.getDisplayName(TextStyle.NARROW, idioma).uppercase(idioma), style = MaterialTheme.typography.labelMedium, color = color)
+                }
             }
         }
     }
@@ -264,13 +287,8 @@ private fun Insignia(estado: EstadoLogro, indice: Int, modifier: Modifier = Modi
                     },
                 )
             }
-            val apagado = Modifier.alpha(if (conseguido) 1f else 0.4f)
-            val dibujo = dibujoPropio(logro.id)
-            if (dibujo != null) {
-                Image(painterResource(dibujo), contentDescription = null, modifier = apagado.size(44.dp))
-            } else {
-                Text(logro.emoji, fontSize = 34.sp, modifier = apagado)
-            }
+            val apagado = Modifier.alpha(if (conseguido) 1f else 0.35f)
+            Dibujo(logro.emoji, 52.dp, apagado)
         }
         Spacer(Modifier.height(6.dp))
         Text(nombre, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
@@ -282,7 +300,3 @@ private fun Insignia(estado: EstadoLogro, indice: Int, modifier: Modifier = Modi
         )
     }
 }
-
-/** Insignias con dibujo propio en vez de emoji (null = usa el emoji del catálogo). */
-@DrawableRes
-private fun dibujoPropio(id: String): Int? = if (id == "racha_7") R.drawable.insignia_semana else null

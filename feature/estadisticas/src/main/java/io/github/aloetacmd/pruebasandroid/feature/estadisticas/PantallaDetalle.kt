@@ -67,7 +67,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,6 +75,7 @@ import io.github.aloetacmd.pruebasandroid.core.model.Calendario
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import io.github.aloetacmd.pruebasandroid.core.model.Tablero
 import io.github.aloetacmd.pruebasandroid.core.ui.ClavesCompartidas
+import io.github.aloetacmd.pruebasandroid.core.ui.ConLlama
 import io.github.aloetacmd.pruebasandroid.core.ui.IconoHabito
 import io.github.aloetacmd.pruebasandroid.core.ui.R
 import io.github.aloetacmd.pruebasandroid.core.ui.TarjetaVolumen
@@ -171,9 +171,8 @@ private fun Cabecera(habito: Habito, hoy: LocalDate, tonos: Tonos) {
         // Mismo icono y misma clave que en la tarjeta: Compose anima el paso de uno a otro.
         IconoHabito(
             emoji = habito.emoji,
-            color = habito.color,
             cumplido = habito.cumplido(hoy),
-            tamano = 108.dp,
+            tamano = 120.dp,
             modifier = Modifier.compartido(ClavesCompartidas.icono(habito.id)),
         )
         Spacer(Modifier.height(10.dp))
@@ -201,7 +200,7 @@ private fun Estadisticas(habito: Habito, hoy: LocalDate) {
     val racha = habito.rachaActual(hoy)
     val mejor = habito.mejorRacha()
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-        Dato("🔥 $racha", stringResource(R.string.racha_actual), dias(racha), Modifier.weight(1f), MaterialTheme.colorScheme.tertiary)
+        Dato("$racha", stringResource(R.string.racha_actual), dias(racha), Modifier.weight(1f), MaterialTheme.colorScheme.tertiary, llama = racha > 0)
         Dato("$mejor", stringResource(R.string.mejor_racha), dias(mejor), Modifier.weight(1f))
         val porcentaje = stringResource(R.string.porcentaje, (habito.constancia(hoy, 30) * 100).roundToInt())
         Dato(porcentaje, stringResource(R.string.ultimos_30), porcentaje, Modifier.weight(1f))
@@ -213,10 +212,10 @@ private fun dias(n: Int) = pluralStringResource(R.plurals.dias, n, n)
 
 /** Una cifra grande. TalkBack la lee entera: "Racha actual: 12 días". */
 @Composable
-private fun Dato(valor: String, etiqueta: String, leido: String, modifier: Modifier, color: Color = MaterialTheme.colorScheme.onSurface) {
+private fun Dato(valor: String, etiqueta: String, leido: String, modifier: Modifier, color: Color = MaterialTheme.colorScheme.onSurface, llama: Boolean = false) {
     TarjetaVolumen(modifier.fillMaxHeight().clearAndSetSemantics { contentDescription = "$etiqueta: $leido" }, forma = MaterialTheme.shapes.medium) {
         Column(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(valor, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = color, maxLines = 1)
+            if (llama) ConLlama(valor, estilo = MaterialTheme.typography.headlineMedium, color = color) else Text(valor, style = MaterialTheme.typography.headlineMedium, color = color, maxLines = 1)
             Text(etiqueta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }

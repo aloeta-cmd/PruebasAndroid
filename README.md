@@ -5,7 +5,7 @@
 📚 **[Índice del curso](docs/INDICE.md)**: las 10 lecciones explicadas, enlaces a cada ejecución y Release, glosario, minutos gastados y cómo publicar en Google Play.
 
 - 🐧 Un **pingüino explorador** te acompaña: saluda, se anima, celebra… y se preocupa si una racha peligra.
-  ![Hoy, detalle, logros y widgets](docs/v1.0/resumen.png)
+  ![Hoy, detalle, logros y widgets](docs/v1.1/resumen.png)
 - Varios hábitos, cada uno con su meta diaria (p. ej. 💧 8 vasos de agua, 📚 leer 1 vez).
 - Racha 🔥 de días seguidos, récord y 12 insignias.
 - Pantalla de detalle con estadísticas e calendario del mes y mapa de 20 semanas. Tocando un día se puede corregir.

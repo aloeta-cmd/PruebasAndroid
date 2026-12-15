@@ -44,13 +44,17 @@ object Mascota {
         else -> Momento.NOCHE
     }
 
+    /** Desde [HORA_PELIGRO], el hábito pendiente con la racha más larga (null si no hay ninguna que cuidar). */
+    fun enPeligro(habitos: List<Habito>, hoy: LocalDate, hora: LocalTime): Habito? =
+        if (hora < HORA_PELIGRO) null else {
+            habitos.filter { !it.cumplido(hoy) && it.rachaActual(hoy) >= RACHA_VALIOSA }.maxByOrNull { it.rachaActual(hoy) }
+        }
+
     /** El ánimo en «Hoy». Con [recienMarcado] (acaba de tocar un +1) se anima unos segundos. */
     fun hoy(habitos: List<Habito>, hoy: LocalDate, hora: LocalTime, recienMarcado: Boolean = false): Compania {
         val momento = momento(hora)
         val pendientes = habitos.filterNot { it.cumplido(hoy) }
-        val enPeligro = if (hora < HORA_PELIGRO) null else {
-            pendientes.filter { it.rachaActual(hoy) >= RACHA_VALIOSA }.maxByOrNull { it.rachaActual(hoy) }
-        }
+        val enPeligro = enPeligro(habitos, hoy, hora)
         val general = deRacha(habitos, hoy, hora)
         val animo = when {
             habitos.isEmpty() -> Animo.SALUDA

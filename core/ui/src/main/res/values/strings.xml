@@ -15,9 +15,9 @@
 
     <!-- Lista -->
     <string name="todo_hecho_hoy">All done today!</string>
-    <string name="vacio_titulo">Start a habit</string>
-    <string name="vacio_texto">Check off what you do each day and watch your streak grow. Try one of these:</string>
-    <string name="acerca_texto">Version %1$s (code %2$d)\nCommit %3$s\n\nMade with Kotlin and Jetpack Compose. Built, signed and published with GitHub Actions.\n\nNunito font © The Nunito Project Authors, SIL Open Font License 1.1.</string>
+    <string name="vacio_titulo">Base camp</string>
+    <string name="vacio_texto">Every climb starts with one stop. Pick yours and I’ll carry the compass.</string>
+    <string name="acerca_texto">Version %1$s (code %2$d)\nCommit %3$s\n\nMade with Kotlin and Jetpack Compose. Built, signed and published with GitHub Actions.\n\nFredoka © The Fredoka Project Authors and Nunito © The Nunito Project Authors, SIL Open Font License 1.1. Icons based on Material Symbols by Google, Apache License 2.0.</string>
 
     <!-- Tarjeta -->
     <string name="hecho_hoy">Done today</string>
@@ -114,10 +114,10 @@
     <string name="logros_titulo">Achievements</string>
     <string name="logro_conseguido">Unlocked</string>
     <string name="logro_progreso">%1$d / %2$d</string>
-    <string name="logro_nuevo">🏆 Achievement unlocked: %1$s</string>
+    <string name="logro_nuevo">Achievement unlocked: %1$s</string>
     <plurals name="logros_nuevos">
-        <item quantity="one">🏆 %d new achievement</item>
-        <item quantity="other">🏆 %d new achievements</item>
+        <item quantity="one">%d new achievement</item>
+        <item quantity="other">%d new achievements</item>
     </plurals>
     <string name="ver">View</string>
     <!-- v0.9: catálogo de widgets -->
@@ -163,29 +163,7 @@
     <string name="act_auto_sub">At most every 12 hours, when you open the app</string>
     <string name="act_notas">What’s new</string>
     <!-- v1.0: the explorer penguin -->
-    <string name="buenos_dias">Good morning!</string>
-    <string name="buenas_tardes">Good afternoon!</string>
-    <string name="buenas_noches">Good evening!</string>
-    <plurals name="mascota_tienes">
-        <item quantity="one">You have %1$d habit today. Shall we start with “%2$s”?</item>
-        <item quantity="other">You have %1$d habits today. Shall we start with “%2$s”?</item>
-    </plurals>
-    <string name="mascota_anima">That’s the way!</string>
-    <plurals name="mascota_faltan">
-        <item quantity="one">Just %d to go. You’ve got this!</item>
-        <item quantity="other">%d to go. We’re doing great!</item>
-    </plurals>
-    <string name="mascota_celebra">What a day. High flipper!</string>
     <string name="mascota_a_tiempo">There’s still time!</string>
-    <plurals name="mascota_peligra">
-        <item quantity="one">“%2$s” is on a %1$d-day streak. Keep the flame alive!</item>
-        <item quantity="other">“%2$s” is on a %1$d-day streak. Keep the flame alive!</item>
-    </plurals>
-    <string name="mascota_peligra_general">Mark one habit before bed and your streak lives on.</string>
-    <string name="mascota_triste">The streak broke…</string>
-    <string name="mascota_triste_texto">That’s okay: we start a new one together today.</string>
-    <string name="mascota_duerme">Zzz… oh, hi!</string>
-    <string name="mascota_duerme_texto">Your habits were on pause. Mark one and I’ll wake up.</string>
     <string name="dia_de_racha">Streak: %1$s</string>
     <string name="todos_los_dias">Every day</string>
     <string name="mes_anterior">Previous month</string>
@@ -199,4 +177,11 @@
     <string name="racha_mayuscula">STREAK</string>
     <string name="record_vas">Record: %1$s</string>
     <string name="record_ahora">You’re at your record!</string>
+    <!-- v1.1: the trail -->
+    <string name="siguiente_parada">Next stop</string>
+    <string name="ya_recorrido">Already behind us</string>
+    <string name="marcar">Check off</string>
+    <string name="ver_logros">See achievements</string>
+    <string name="progreso_ruta" tools:ignore="PluralsCandidate">%1$d of %2$d stops done today</string>
+    <string name="perfil_semana">Your week’s skyline</string>
 </resources>

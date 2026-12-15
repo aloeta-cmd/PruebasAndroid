@@ -1,0 +1,15 @@
+<!-- Generado por herramientas/objetos.py. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp" android:height="64dp" android:viewportWidth="960" android:viewportHeight="960">
+    <group android:translateY="940.8">
+        <group android:translateY="36">
+            <path android:fillColor="#A96A00" android:pathData="M280-528v-152h-80v40q0 38 22 68.5t58 43.5Zm400 0q36-13 58-43.5t22-68.5v-40h-80v152ZM440-200v-124q-49-11-87.5-41.5T296-442q-75-9-125.5-65.5T120-640v-40q0-33 23.5-56.5T200-760h80q0-33 23.5-56.5T360-840h240q33 0 56.5 23.5T680-760h80q33 0 56.5 23.5T840-680v40q0 76-50.5 132.5T664-442q-18 46-56.5 76.5T520-324v124h120q17 0 28.5 11.5T680-160q0 17-11.5 28.5T640-120H320q-17 0-28.5-11.5T280-160q0-17 11.5-28.5T320-200h120Z" />
+        </group>
+        <path android:pathData="M280-528v-152h-80v40q0 38 22 68.5t58 43.5Zm400 0q36-13 58-43.5t22-68.5v-40h-80v152ZM440-200v-124q-49-11-87.5-41.5T296-442q-75-9-125.5-65.5T120-640v-40q0-33 23.5-56.5T200-760h80q0-33 23.5-56.5T360-840h240q33 0 56.5 23.5T680-760h80q33 0 56.5 23.5T840-680v40q0 76-50.5 132.5T664-442q-18 46-56.5 76.5T520-324v124h120q17 0 28.5 11.5T680-160q0 17-11.5 28.5T640-120H320q-17 0-28.5-11.5T280-160q0-17 11.5-28.5T320-200h120Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="240.0" android:startY="-883.2" android:endX="672.0" android:endY="-48.0">
+                <item android:offset="0" android:color="#FFE38F" /><item android:offset="0.5" android:color="#F2B01E" /><item android:offset="1" android:color="#D19010" />
+            </gradient></aapt:attr></path>
+        <path android:pathData="M280-528v-152h-80v40q0 38 22 68.5t58 43.5Zm400 0q36-13 58-43.5t22-68.5v-40h-80v152ZM440-200v-124q-49-11-87.5-41.5T296-442q-75-9-125.5-65.5T120-640v-40q0-33 23.5-56.5T200-760h80q0-33 23.5-56.5T360-840h240q33 0 56.5 23.5T680-760h80q33 0 56.5 23.5T840-680v40q0 76-50.5 132.5T664-442q-18 46-56.5 76.5T520-324v124h120q17 0 28.5 11.5T680-160q0 17-11.5 28.5T640-120H320q-17 0-28.5-11.5T280-160q0-17 11.5-28.5T320-200h120Z"><aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="326.4" android:centerY="-729.6" android:gradientRadius="326.4">
+                <item android:offset="0" android:color="#99FFFFFF" /><item android:offset="1" android:color="#00FFFFFF" />
+            </gradient></aapt:attr></path>
+    </group>
+</vector>

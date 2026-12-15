@@ -1,0 +1,15 @@
+<!-- Generado por herramientas/objetos.py. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp" android:height="64dp" android:viewportWidth="960" android:viewportHeight="960">
+    <group android:translateY="940.8">
+        <group android:translateY="36">
+            <path android:fillColor="#C23A12" android:pathData="M160-400q0-113 67-217t184-182q22-15 45.5-1.5T480-760v52q0 34 23.5 57t57.5 23q17 0 32.5-7.5T621-657q8-10 20.5-12.5T665-664q63 45 99 115t36 149q0 88-43 160.5T644-125q17-24 26.5-52.5T680-238q0-40-15-75.5T622-377L480-516 339-377q-29 29-44 64t-15 75q0 32 9.5 60.5T316-125q-70-42-113-114.5T160-400Zm320-4 85 83q17 17 26 38t9 45q0 49-35 83.5T480-120q-50 0-85-34.5T360-238q0-23 9-44.5t26-38.5l85-83Z" />
+        </group>
+        <path android:pathData="M160-400q0-113 67-217t184-182q22-15 45.5-1.5T480-760v52q0 34 23.5 57t57.5 23q17 0 32.5-7.5T621-657q8-10 20.5-12.5T665-664q63 45 99 115t36 149q0 88-43 160.5T644-125q17-24 26.5-52.5T680-238q0-40-15-75.5T622-377L480-516 339-377q-29 29-44 64t-15 75q0 32 9.5 60.5T316-125q-70-42-113-114.5T160-400Zm320-4 85 83q17 17 26 38t9 45q0 49-35 83.5T480-120q-50 0-85-34.5T360-238q0-23 9-44.5t26-38.5l85-83Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="240.0" android:startY="-883.2" android:endX="672.0" android:endY="-48.0">
+                <item android:offset="0" android:color="#FFD27A" /><item android:offset="0.5" android:color="#FF7A3D" /><item android:offset="1" android:color="#E45D2A" />
+            </gradient></aapt:attr></path>
+        <path android:pathData="M160-400q0-113 67-217t184-182q22-15 45.5-1.5T480-760v52q0 34 23.5 57t57.5 23q17 0 32.5-7.5T621-657q8-10 20.5-12.5T665-664q63 45 99 115t36 149q0 88-43 160.5T644-125q17-24 26.5-52.5T680-238q0-40-15-75.5T622-377L480-516 339-377q-29 29-44 64t-15 75q0 32 9.5 60.5T316-125q-70-42-113-114.5T160-400Zm320-4 85 83q17 17 26 38t9 45q0 49-35 83.5T480-120q-50 0-85-34.5T360-238q0-23 9-44.5t26-38.5l85-83Z"><aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="326.4" android:centerY="-729.6" android:gradientRadius="326.4">
+                <item android:offset="0" android:color="#99FFFFFF" /><item android:offset="1" android:color="#00FFFFFF" />
+            </gradient></aapt:attr></path>
+    </group>
+</vector>

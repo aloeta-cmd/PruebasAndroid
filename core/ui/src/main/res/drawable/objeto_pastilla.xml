@@ -1,0 +1,15 @@
+<!-- Generado por herramientas/objetos.py. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp" android:height="64dp" android:viewportWidth="960" android:viewportHeight="960">
+    <group android:translateY="940.8">
+        <group android:translateY="36">
+            <path android:fillColor="#9E211A" android:pathData="m668-349 106-107q32-32 49-73t17-86q0-94-65.5-159.5T615-840q-45 0-86 17t-73 49L349-668l319 319ZM345-120q45 0 86-17t73-49l107-106-319-319-106 107q-32 32-49 73t-17 86q0 94 65.5 159.5T345-120Z" />
+        </group>
+        <path android:pathData="m668-349 106-107q32-32 49-73t17-86q0-94-65.5-159.5T615-840q-45 0-86 17t-73 49L349-668l319 319ZM345-120q45 0 86-17t73-49l107-106-319-319-106 107q-32 32-49 73t-17 86q0 94 65.5 159.5T345-120Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="240.0" android:startY="-883.2" android:endX="672.0" android:endY="-48.0">
+                <item android:offset="0" android:color="#FFA9A0" /><item android:offset="0.5" android:color="#E5483C" /><item android:offset="1" android:color="#C5362D" />
+            </gradient></aapt:attr></path>
+        <path android:pathData="m668-349 106-107q32-32 49-73t17-86q0-94-65.5-159.5T615-840q-45 0-86 17t-73 49L349-668l319 319ZM345-120q45 0 86-17t73-49l107-106-319-319-106 107q-32 32-49 73t-17 86q0 94 65.5 159.5T345-120Z"><aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="326.4" android:centerY="-729.6" android:gradientRadius="326.4">
+                <item android:offset="0" android:color="#99FFFFFF" /><item android:offset="1" android:color="#00FFFFFF" />
+            </gradient></aapt:attr></path>
+    </group>
+</vector>

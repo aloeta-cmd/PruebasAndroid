@@ -10,28 +10,39 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.graphics.createBitmap
-import androidx.glance.GlanceModifier
 import androidx.glance.ColorFilter
-import androidx.glance.GlanceTheme
+import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.updateAll
 import androidx.glance.background
+import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
-import androidx.glance.layout.ColumnScope
 import androidx.glance.layout.Column
+import androidx.glance.layout.ColumnScope
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.material3.ColorProviders
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
 import io.github.aloetacmd.pruebasandroid.core.model.Tablero
 import io.github.aloetacmd.pruebasandroid.core.ui.Aguamarina
 import io.github.aloetacmd.pruebasandroid.core.ui.EsquemaClaro
 import io.github.aloetacmd.pruebasandroid.core.ui.EsquemaOscuro
+import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 import io.github.aloetacmd.pruebasandroid.core.ui.colorHabito
+import io.github.aloetacmd.pruebasandroid.core.ui.objetoDe
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -163,4 +174,27 @@ fun dibujarMapa(context: Context, niveles: List<List<Int?>>, alto: Dp): Bitmap {
 @Composable
 fun Centrado(contenido: @Composable () -> Unit) {
     Box(GlanceModifier.fillMaxSize(), contentAlignment = androidx.glance.layout.Alignment.Center) { contenido() }
+}
+
+/** El objeto de un hábito; si su emoji no tiene objeto, el emoji. */
+@Composable
+internal fun DibujoWidget(emoji: String, tam: Dp) {
+    val objeto = objetoDe(emoji)
+    if (objeto != null) {
+        Image(ImageProvider(objeto), contentDescription = null, modifier = GlanceModifier.size(tam))
+    } else {
+        Text(emoji, style = TextStyle(fontSize = (tam.value * 0.62f).sp))
+    }
+}
+
+/** Una llama pequeña y el texto a su lado. */
+@Composable
+internal fun ConLlamaWidget(texto: String, estilo: TextStyle) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(ImageProvider(RUi.drawable.objeto_llama), contentDescription = null, modifier = GlanceModifier.size(((estilo.fontSize?.value ?: 12f) * 1.15f).dp))
+        if (texto.isNotEmpty()) {
+            Spacer(GlanceModifier.width(3.dp))
+            Text(texto, maxLines = 1, style = estilo)
+        }
+    }
 }

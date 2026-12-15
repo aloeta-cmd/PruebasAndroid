@@ -24,8 +24,8 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionRunCallback
-import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
@@ -47,8 +47,8 @@ import io.github.aloetacmd.pruebasandroid.contenedor
 import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import io.github.aloetacmd.pruebasandroid.core.model.Tablero
-import java.time.LocalDate
 import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
+import java.time.LocalDate
 
 /**
  * Widget de UN hábito (1×1 o 2×1): su emoji dentro de un anillo de progreso. Tocar el anillo lo marca
@@ -57,7 +57,7 @@ import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 class WidgetHabito : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
     override val sizeMode = SizeMode.Responsive(setOf(ICONO, MEDIO, CUADRADO, ANCHO, ANCHO_ALTO))
-    override val previewSizeMode = SizeMode.Responsive(setOf(ICONO, ANCHO))
+    override val previewSizeMode = SizeMode.Responsive(setOf(MEDIO))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repo = context.contenedor.repositorio
@@ -127,14 +127,14 @@ private fun ContenidoHabito(habitos: List<Habito>?, config: ConfigWidget, hoy: L
                         style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface),
                     )
                     val racha = habito.rachaActual(hoy)
-                    Text(
+                    val estilo = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant)
+                    if (habito.meta == 1 && racha > 0) ConLlamaWidget("$racha", estilo) else Text(
                         when {
                             habito.meta > 1 -> context.getString(RUi.string.cuenta_de_meta, habito.cuenta(hoy), habito.meta)
-                            racha > 0 -> "🔥 $racha"
                             else -> context.getString(if (habito.cumplido(hoy)) RUi.string.widget_hecho else RUi.string.widget_pendiente)
                         },
                         maxLines = 1,
-                        style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.onSurfaceVariant),
+                        style = estilo,
                     )
                 }
             }
@@ -169,7 +169,7 @@ private fun AnilloConEmoji(
                 .background(color.suave(if (hecho) 0.35f else 0.10f)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(habito.emoji, style = TextStyle(fontSize = (tam.value * 0.34f).sp))
+            DibujoWidget(habito.emoji, tam * 0.44f)
         }
     }
 }

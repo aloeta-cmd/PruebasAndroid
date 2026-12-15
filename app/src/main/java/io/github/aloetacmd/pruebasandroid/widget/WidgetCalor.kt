@@ -24,12 +24,13 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
-import androidx.glance.layout.ContentScale
+import androidx.glance.layout.width
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
@@ -39,9 +40,9 @@ import io.github.aloetacmd.pruebasandroid.contenedor
 import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import io.github.aloetacmd.pruebasandroid.core.model.Tablero
+import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 import java.time.LocalDate
 import kotlin.math.floor
-import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 
 /**
  * Mapa de calor (4×2) estilo GitHub: cada columna es una semana. Cuantas más semanas quepan a lo ancho,
@@ -50,7 +51,7 @@ import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 class WidgetCalor : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
     override val sizeMode = SizeMode.Responsive(setOf(MEDIANO, ANCHO, ALTO, GRANDE))
-    override val previewSizeMode = SizeMode.Responsive(setOf(MEDIANO, ANCHO))
+    override val previewSizeMode = SizeMode.Responsive(setOf(ALTO))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repo = context.contenedor.repositorio
@@ -96,15 +97,19 @@ private fun ContenidoCalor(habitos: List<Habito>?, config: ConfigWidget, hoy: Lo
     Tarjeta(padding = relleno) {
         Column(GlanceModifier.fillMaxSize().clickable(actionStartActivity<MainActivity>())) {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (habito != null) {
+                    DibujoWidget(habito.emoji, 18.dp)
+                    Spacer(GlanceModifier.width(4.dp))
+                }
                 Text(
-                    habito?.let { "${it.emoji} ${it.nombre}" } ?: context.getString(RUi.string.widget_todos),
+                    habito?.nombre ?: context.getString(RUi.string.widget_todos),
                     maxLines = 1,
                     style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface),
                     modifier = GlanceModifier.defaultWeight(),
                 )
                 val racha = Tablero.racha(lista, hoy, habito?.id).actual
                 if (racha > 0) {
-                    Text("🔥 $racha", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.tertiary))
+                    ConLlamaWidget("$racha", TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.tertiary))
                 }
             }
             Spacer(GlanceModifier.height(6.dp))

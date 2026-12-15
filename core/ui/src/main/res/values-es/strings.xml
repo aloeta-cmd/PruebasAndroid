@@ -14,9 +14,9 @@
     <string name="editar">Editar</string>
 
     <string name="todo_hecho_hoy">¡Todo hecho hoy!</string>
-    <string name="vacio_titulo">Empieza un hábito</string>
-    <string name="vacio_texto">Marca cada día lo que haces y mira crecer tu racha. Prueba con uno de estos:</string>
-    <string name="acerca_texto">Versión %1$s (código %2$d)\nCommit %3$s\n\nHecha con Kotlin y Jetpack Compose. Compilada, firmada y publicada con GitHub Actions.\n\nFuente Nunito © The Nunito Project Authors, licencia SIL Open Font License 1.1.</string>
+    <string name="vacio_titulo">Campamento base</string>
+    <string name="vacio_texto">Toda subida empieza con una parada. Elige la tuya y yo llevo la brújula.</string>
+    <string name="acerca_texto">Versión %1$s (código %2$d)\nCommit %3$s\n\nHecha con Kotlin y Jetpack Compose. Compilada, firmada y publicada con GitHub Actions.\n\nFuentes Fredoka © The Fredoka Project Authors y Nunito © The Nunito Project Authors, licencia SIL Open Font License 1.1. Iconos basados en Material Symbols de Google, licencia Apache 2.0.</string>
 
     <string name="hecho_hoy">Hecho hoy</string>
     <string name="pendiente_hoy">Pendiente hoy</string>
@@ -110,11 +110,11 @@
     <string name="logros_titulo">Logros</string>
     <string name="logro_conseguido">Conseguido</string>
     <string name="logro_progreso">%1$d / %2$d</string>
-    <string name="logro_nuevo">🏆 Logro desbloqueado: %1$s</string>
+    <string name="logro_nuevo">Logro desbloqueado: %1$s</string>
     <plurals name="logros_nuevos">
-        <item quantity="one">🏆 %d logro nuevo</item>
-        <item quantity="many">🏆 %d logros nuevos</item>
-        <item quantity="other">🏆 %d logros nuevos</item>
+        <item quantity="one">%d logro nuevo</item>
+        <item quantity="many">%d logros nuevos</item>
+        <item quantity="other">%d logros nuevos</item>
     </plurals>
     <string name="ver">Ver</string>
     <!-- v0.9: catálogo de widgets -->
@@ -160,32 +160,7 @@
     <string name="act_auto_sub">Como mucho cada 12 horas, al abrir la app</string>
     <string name="act_notas">Novedades</string>
     <!-- v1.0: el pingüino explorador -->
-    <string name="buenos_dias">¡Buenos días!</string>
-    <string name="buenas_tardes">¡Buenas tardes!</string>
-    <string name="buenas_noches">¡Buenas noches!</string>
-    <plurals name="mascota_tienes">
-        <item quantity="one">Hoy tienes %1$d hábito. ¿Empezamos por «%2$s»?</item>
-        <item quantity="many">Hoy tienes %1$d hábitos. ¿Empezamos por «%2$s»?</item>
-        <item quantity="other">Hoy tienes %1$d hábitos. ¿Empezamos por «%2$s»?</item>
-    </plurals>
-    <string name="mascota_anima">¡Así se hace!</string>
-    <plurals name="mascota_faltan">
-        <item quantity="one">Solo te falta %d. ¡Tú puedes!</item>
-        <item quantity="many">Te faltan %d. ¡Vamos bien!</item>
-        <item quantity="other">Te faltan %d. ¡Vamos bien!</item>
-    </plurals>
-    <string name="mascota_celebra">Qué gran día. ¡Choca esa aleta!</string>
     <string name="mascota_a_tiempo">¡Aún estás a tiempo!</string>
-    <plurals name="mascota_peligra">
-        <item quantity="one">«%2$s» lleva %1$d día seguido. ¡Que no se apague!</item>
-        <item quantity="many">«%2$s» lleva %1$d días seguidos. ¡Que no se apague!</item>
-        <item quantity="other">«%2$s» lleva %1$d días seguidos. ¡Que no se apague!</item>
-    </plurals>
-    <string name="mascota_peligra_general">Marca un hábito antes de dormir y tu racha sigue viva.</string>
-    <string name="mascota_triste">Se cortó la racha…</string>
-    <string name="mascota_triste_texto">No pasa nada: hoy empezamos otra juntos.</string>
-    <string name="mascota_duerme">Zzz… ¡ah, hola!</string>
-    <string name="mascota_duerme_texto">Tus hábitos estaban en pausa. Marca uno y me despierto.</string>
     <string name="dia_de_racha">Racha: %1$s</string>
     <string name="todos_los_dias">Todos los días</string>
     <string name="mes_anterior">Mes anterior</string>
@@ -200,4 +175,11 @@
     <string name="racha_mayuscula">RACHA</string>
     <string name="record_vas">Récord: %1$s</string>
     <string name="record_ahora">¡Estás en tu récord!</string>
+    <!-- v1.1: la ruta -->
+    <string name="siguiente_parada">Siguiente parada</string>
+    <string name="ya_recorrido">Ya recorrido</string>
+    <string name="marcar">Marcar</string>
+    <string name="ver_logros">Ver logros</string>
+    <string name="progreso_ruta">%1$d de %2$d paradas hechas hoy</string>
+    <string name="perfil_semana">El perfil de tu semana</string>
 </resources>

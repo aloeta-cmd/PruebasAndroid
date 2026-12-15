@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the penguin says. One list per Situacion (core:model); the app picks one by day and progress. -->
+<resources>
+    <string-array name="voz_salida_manana">
+        <item>Pack’s ready. You pick the first step.</item>
+        <item>Clear sky, whole trail ahead.</item>
+        <item>Fresh snow on the path. Be the first.</item>
+    </string-array>
+    <string-array name="voz_salida_tarde">
+        <item>Plenty of light left for the climb.</item>
+        <item>A late start is still a start.</item>
+        <item>The compass already points up. Shall we?</item>
+    </string-array>
+    <string-array name="voz_salida_noche">
+        <item>A headlamp gets us there too.</item>
+        <item>One short step before bed still counts.</item>
+        <item>Clear night. I can see the trail.</item>
+    </string-array>
+    <string-array name="voz_ruta_manana">
+        <item>Good pace for this early.</item>
+        <item>You can see the valley from here.</item>
+        <item>The boots are warm now.</item>
+    </string-array>
+    <string-array name="voz_ruta_tarde">
+        <item>A sip of water and on we go.</item>
+        <item>At this height the wind helps.</item>
+        <item>Your tracks show from far away.</item>
+    </string-array>
+    <string-array name="voz_ruta_noche">
+        <item>The summit isn’t moving. We are.</item>
+        <item>One more stop and I’ll pitch the tent.</item>
+        <item>Enough stars to light this stretch.</item>
+    </string-array>
+    <string-array name="voz_ultima">
+        <item>I can smell the summit.</item>
+        <item>One more rise and the flag goes up.</item>
+        <item>Just this stretch left.</item>
+    </string-array>
+    <string-array name="voz_cumbre">
+        <item>Flag’s up. Tonight we sleep with a view.</item>
+        <item>You can see tomorrow from up here.</item>
+        <item>I’ll get the flask. You earned it.</item>
+    </string-array>
+    <string-array name="voz_peligro">
+        <item>“%1$s” is at %2$d days. Let’s not let the fire go out.</item>
+        <item>Clouds over “%1$s”: that’s %2$d days of tracks.</item>
+        <item>%2$d days of “%1$s”. One step keeps them standing.</item>
+    </string-array>
+    <string-array name="voz_niebla">
+        <item>We lost the trail. Let’s cut a new one here.</item>
+        <item>Fog lifts. I’ve got the compass.</item>
+        <item>Even the best maps have a detour.</item>
+    </string-array>
+    <string-array name="voz_campamento">
+        <item>Mmm… time to pack the tent?</item>
+        <item>I kept your pack by the fire.</item>
+        <item>Camp was nice. Shall we head out?</item>
+    </string-array>
+</resources>

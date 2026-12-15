@@ -3,6 +3,27 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen
 [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. El `versionCode` es `MAYOR·10000 + MENOR·100 + PARCHE`.
 
+## [1.1.0] - sin publicar · Diseño de autor
+El día se cuenta como una subida: cada hábito es una parada y completarlos todos es llegar a la cumbre.
+### Añadido
+- **Set propio de 33 objetos** con acabado de vinilo en lugar de emojis: hábitos, racha, insignias y widgets. Son
+  provisionales (`herramientas/objetos.py`); los definitivos se modelarán en 3D con el mismo nombre de archivo.
+- **Siguiente parada**: el hábito que toca ahora, en grande. Desde las 17:00 pasa delante la racha en peligro más larga.
+- **Mini-ruta** en la cabecera: el pingüino avanza una parada con cada hábito hecho, hasta la bandera.
+- El pingüino tiene **voz propia**: 11 situaciones según la hora y el progreso, con tres frases cada una.
+- Logros: **el perfil de tu semana**, una gráfica de montañas (con nieve los días completos).
+- Al cumplir un hábito, su objeto cae como un sello, con rebote y vibración.
+### Cambiado
+- Hoy: cabecera con la cifra del día y tres tamaños de ficha (la que toca, las pendientes y «Ya recorrido»).
+- Títulos y cifras en Fredoka (OFL); Nunito queda para leer.
+- Barra inferior con iconos de línea que se rellenan al elegirlos, y con su nombre.
+- Sin hábitos, la pantalla es el «campamento base» con ejemplos para empezar.
+- Las notificaciones muestran el nombre del hábito sin emoji.
+### Corregido
+- Las vistas previas del selector de widgets (Android 15+) salían con un tamaño equivocado y textos cortados.
+
+Las copias de seguridad no cambian: cada hábito sigue guardando su emoji, y uno que no esté en el set se ve tal cual.
+
 ## [1.0.0] - 2026-12-14 · El pingüino explorador
 La app estrena compañero, colores y pantallas.
 ### Añadido

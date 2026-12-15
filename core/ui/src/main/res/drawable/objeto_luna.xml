@@ -1,0 +1,15 @@
+<!-- Generado por herramientas/objetos.py. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+    <group android:translateY="-1.3">
+        <group android:translateY="2.6">
+            <path android:fillColor="#2C3E94" android:pathData="M38 7A26 26 0 1 0 57 43A22 22 0 0 1 38 7Z" />
+        </group>
+        <path android:pathData="M38 7A26 26 0 1 0 57 43A22 22 0 0 1 38 7Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="16.0" android:startY="5.1" android:endX="44.8" android:endY="60.8">
+                <item android:offset="0" android:color="#9FB4FF" /><item android:offset="0.5" android:color="#4C63C9" /><item android:offset="1" android:color="#3E52B1" />
+            </gradient></aapt:attr></path>
+        <path android:pathData="M38 7A26 26 0 1 0 57 43A22 22 0 0 1 38 7Z"><aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="21.8" android:centerY="15.4" android:gradientRadius="21.8">
+                <item android:offset="0" android:color="#99FFFFFF" /><item android:offset="1" android:color="#00FFFFFF" />
+            </gradient></aapt:attr></path>
+    </group>
+</vector>

@@ -24,9 +24,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -59,10 +59,11 @@ import androidx.lifecycle.lifecycleScope
 import io.github.aloetacmd.pruebasandroid.contenedor
 import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
+import io.github.aloetacmd.pruebasandroid.core.ui.Dibujo
 import io.github.aloetacmd.pruebasandroid.core.ui.PaletaHabitos
+import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 import io.github.aloetacmd.pruebasandroid.core.ui.TemaHabitos
 import kotlinx.coroutines.launch
-import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 
 /**
  * Pantalla que Android abre al añadir un widget (y al mantenerlo pulsado → «Configurar» en Android 12+).
@@ -145,7 +146,7 @@ private fun PantallaConfig(
                 }
                 LazyColumn(Modifier.weight(1f)) {
                     if (tipo.permiteTodos) {
-                        item { OpcionHabito("✨", stringResource(RUi.string.widget_todos), habitoId == null) { habitoId = null } }
+                        item { OpcionHabito("🏔️", stringResource(RUi.string.widget_todos), habitoId == null) { habitoId = null } }
                     }
                     items(habitos.orEmpty(), key = { it.id }) { h ->
                         OpcionHabito(h.emoji, h.nombre, habitoId == h.id) { habitoId = h.id }
@@ -179,7 +180,7 @@ private fun OpcionHabito(emoji: String, nombre: String, elegido: Boolean, onClic
     ) {
         RadioButton(selected = elegido, onClick = null)
         Spacer(Modifier.width(8.dp))
-        Text(emoji, style = MaterialTheme.typography.titleLarge)
+        Dibujo(emoji, 28.dp)
         Spacer(Modifier.width(10.dp))
         Text(nombre, style = MaterialTheme.typography.bodyLarge)
     }

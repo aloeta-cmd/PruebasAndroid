@@ -1,0 +1,15 @@
+<!-- Generado por herramientas/objetos.py. No editar a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp" android:height="64dp" android:viewportWidth="960" android:viewportHeight="960">
+    <group android:translateY="940.8">
+        <group android:translateY="36">
+            <path android:fillColor="#0B6A60" android:pathData="M280-400v240q0 17-11.5 28.5T240-120q-17 0-28.5-11.5T200-160v-600q0-17 11.5-28.5T240-800h287q14 0 25 9t14 23l10 48h184q17 0 28.5 11.5T800-680v320q0 17-11.5 28.5T760-320H553q-14 0-25-9t-14-23l-10-48H280Z" />
+        </group>
+        <path android:pathData="M280-400v240q0 17-11.5 28.5T240-120q-17 0-28.5-11.5T200-160v-600q0-17 11.5-28.5T240-800h287q14 0 25 9t14 23l10 48h184q17 0 28.5 11.5T800-680v320q0 17-11.5 28.5T760-320H553q-14 0-25-9t-14-23l-10-48H280Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="240.0" android:startY="-883.2" android:endX="672.0" android:endY="-48.0">
+                <item android:offset="0" android:color="#7FE9DA" /><item android:offset="0.5" android:color="#18A594" /><item android:offset="1" android:color="#128A7D" />
+            </gradient></aapt:attr></path>
+        <path android:pathData="M280-400v240q0 17-11.5 28.5T240-120q-17 0-28.5-11.5T200-160v-600q0-17 11.5-28.5T240-800h287q14 0 25 9t14 23l10 48h184q17 0 28.5 11.5T800-680v320q0 17-11.5 28.5T760-320H553q-14 0-25-9t-14-23l-10-48H280Z"><aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="326.4" android:centerY="-729.6" android:gradientRadius="326.4">
+                <item android:offset="0" android:color="#99FFFFFF" /><item android:offset="1" android:color="#00FFFFFF" />
+            </gradient></aapt:attr></path>
+    </group>
+</vector>

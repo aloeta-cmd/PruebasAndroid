@@ -9,13 +9,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
-import io.github.aloetacmd.pruebasandroid.core.ui.poseDe
-import io.github.aloetacmd.pruebasandroid.core.model.Mascota
-import io.github.aloetacmd.pruebasandroid.core.model.Animo
-import androidx.glance.ImageProvider
-import androidx.glance.Image
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.actionStartActivity
@@ -44,19 +41,22 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import io.github.aloetacmd.pruebasandroid.MainActivity
 import io.github.aloetacmd.pruebasandroid.contenedor
+import io.github.aloetacmd.pruebasandroid.core.model.Animo
 import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
+import io.github.aloetacmd.pruebasandroid.core.model.Mascota
 import io.github.aloetacmd.pruebasandroid.core.model.Tablero
+import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
+import io.github.aloetacmd.pruebasandroid.core.ui.poseDe
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.Locale
-import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 
 /** Widget de racha (2×2): número grande con la llama, el récord y los últimos 7 días. */
 class WidgetRacha : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
     override val sizeMode = SizeMode.Responsive(setOf(CUADRADO, GRANDE, ANCHO, ANCHO_GRANDE))
-    override val previewSizeMode = SizeMode.Responsive(setOf(CUADRADO, ANCHO))
+    override val previewSizeMode = SizeMode.Responsive(setOf(GRANDE))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repo = context.contenedor.repositorio
@@ -111,11 +111,16 @@ private fun ContenidoRacha(habitos: List<Habito>?, config: ConfigWidget, ahora: 
                     modifier = GlanceModifier.size(pinguino),
                 )
                 Column(GlanceModifier.fillMaxSize()) {
-                    Text(
-                        "🔥" + (habito?.emoji?.let { " $it" } ?: if (grande || ancho) " " + context.getString(RUi.string.racha_mayuscula) else ""),
-                        maxLines = 1,
-                        style = TextStyle(fontSize = if (habito == null) 12.sp else 15.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.tertiary),
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ConLlamaWidget(
+                            if (habito == null && (grande || ancho)) context.getString(RUi.string.racha_mayuscula) else "",
+                            TextStyle(fontSize = if (habito == null) 12.sp else 15.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.tertiary),
+                        )
+                        if (habito != null) {
+                            Spacer(GlanceModifier.width(3.dp))
+                            DibujoWidget(habito.emoji, 20.dp)
+                        }
+                    }
                     // A más cifras, letra más pequeña.
                     val base = if (grande) 50 else if (ancho) 38 else 34
                     Text(

@@ -8,11 +8,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.GlanceId
 import androidx.datastore.preferences.core.Preferences
-import androidx.glance.currentState
-import androidx.glance.state.PreferencesGlanceStateDefinition
-import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
+import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.ImageProvider
@@ -22,7 +19,6 @@ import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
-import androidx.glance.appwidget.components.CircleIconButton
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.LinearProgressIndicator
@@ -30,11 +26,13 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.appWidgetBackground
+import androidx.glance.appwidget.components.CircleIconButton
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -46,6 +44,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -54,10 +53,11 @@ import io.github.aloetacmd.pruebasandroid.MainActivity
 import io.github.aloetacmd.pruebasandroid.R
 import io.github.aloetacmd.pruebasandroid.contenedor
 import io.github.aloetacmd.pruebasandroid.core.model.Calendario
+import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
+import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 import io.github.aloetacmd.pruebasandroid.core.ui.colorHabito
 import java.time.LocalDate
-import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 
 /**
  * Widget «Lista de hoy» hecho con Glance ("Compose para widgets"). Es el widget original de la app
@@ -69,7 +69,7 @@ class WidgetHabitos : GlanceAppWidget() {
 
     /** Android elige el diseño más grande que quepa en el tamaño que el usuario le dio al widget. */
     override val sizeMode = SizeMode.Responsive(setOf(COMPACTO, LISTA))
-    override val previewSizeMode = SizeMode.Responsive(setOf(COMPACTO, LISTA))
+    override val previewSizeMode = SizeMode.Responsive(setOf(LISTA))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repo = context.contenedor.repositorio
@@ -135,8 +135,8 @@ private fun Compacto(habitos: List<Habito>?, hoy: LocalDate, config: ConfigWidge
         verticalAlignment = Alignment.CenterVertically,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            if (todo) "🎉" else "$hechos/$total",
+        if (todo) DibujoWidget("🏅", 40.dp) else Text(
+            "$hechos/$total",
             style = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.primary),
         )
         Text(
@@ -221,7 +221,7 @@ private fun Fila(habito: Habito, hoy: LocalDate) {
                 .background(ColorProvider(color.copy(alpha = if (cumplido) 0.45f else 0.18f))),
             contentAlignment = Alignment.Center,
         ) {
-            Text(habito.emoji, style = TextStyle(fontSize = 18.sp))
+            DibujoWidget(habito.emoji, 26.dp)
         }
         Spacer(GlanceModifier.width(10.dp))
         Column(GlanceModifier.defaultWeight()) {

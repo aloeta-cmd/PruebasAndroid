@@ -162,6 +162,16 @@ bienvenida dicen "Página 2 de 3", y los textos usan `sp`, así que respetan el 
 (`graphicsLayer`/`drawBehind`), no al componer. Lint lo vigila (`FrequentlyChangingValue`). El Baseline Profile
 se regeneró para incluir la bienvenida y las formas nuevas.
 
+### Los objetos y la ruta (desde v1.1)
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| Los objetos | `core/ui/Objetos.kt` + `drawable/objeto_*` | Traduce el emoji guardado en cada hábito a su dibujo. En la base de datos y en las copias sigue el emoji: no hubo que migrar nada. |
+| El generador | `herramientas/objetos.py` | Crea los objetos provisionales a partir de siluetas. Para cambiar uno por su versión 3D: guardar `drawable-nodpi/objeto_<nombre>.webp` y quitar su línea del generador (si no, habría dos recursos con el mismo nombre). |
+| La ruta | `core/model/Ruta.kt` | Funciones puras: cuál es la siguiente parada, de qué habla el pingüino y qué frase toca. Se prueban en `RutaTest`. |
+| La voz | `core/ui/res/values*/strings_voz.xml` | Las frases, por situación. Añadir una es añadir un `<item>` en cada idioma. |
+| La pantalla | `feature/habitos`: `CabeceraRuta.kt`, `Fichas.kt`, `PantallaLista.kt` | Cabecera, fichas en tres tamaños y la cuadrícula. |
+
 ### El pingüino (desde v1.0)
 
 | Pieza | Dónde | Qué hace |
