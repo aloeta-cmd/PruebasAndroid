@@ -9,8 +9,14 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -20,82 +26,83 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /*
- * Dirección de arte de "Hábitos"
- * ------------------------------
- * - Color principal: verde bosque (crecer, constancia). Acento: coral cálido (logros, celebraciones).
- * - Fondos ligeramente cálidos (papel), no gris frío: se siente más cercano.
+ * Dirección de arte de "Hábitos" (v1.0, paleta «Fresca»)
+ * -----------------------------------------------------
+ * - Blanco, azul cielo y aguamarina; un pastel por hábito. El naranja se reserva para la racha 🔥.
+ * - El cielo (#2AA7E0) es para dibujar. Para textos y botones se usa su versión oscura: el blanco
+ *   encima del cielo no llega al contraste mínimo de accesibilidad (4,5:1).
+ * - Modo oscuro: azul marino (no negro), con las tarjetas un tono más claro que el fondo.
  * - Tipografía: Nunito (licencia OFL, incluida en la app). Redondeada y amable, legible en números.
- * - Formas: esquinas generosas y "formas expresivas" de Material 3 para los iconos de hábito.
- *
- * Antes la app usaba "Material You" (colores del fondo de pantalla). Es bonito, pero cada teléfono
- * veía una app distinta: una marca necesita una identidad reconocible, así que el tema es fijo.
+ * - Formas: esquinas generosas, tarjetas con volumen (ver Volumen.kt) y formas expresivas de Material 3.
  */
 
 /** Esquemas de color de la marca (públicos para que el widget use los mismos). */
 val EsquemaClaro = lightColorScheme(
-    primary = Color(0xFF1F6B57),
+    primary = Color(0xFF0F76AD),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFB4F0D8),
-    onPrimaryContainer = Color(0xFF002118),
-    secondary = Color(0xFF4C635A),
+    primaryContainer = Color(0xFFD7EEFF),
+    onPrimaryContainer = Color(0xFF0B3F5E),
+    secondary = Color(0xFF0B7A6F),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFCEE9DC),
-    onSecondaryContainer = Color(0xFF082018),
-    tertiary = Color(0xFFB4492F),
+    secondaryContainer = Color(0xFFD0F3EF),
+    onSecondaryContainer = Color(0xFF064841),
+    tertiary = Color(0xFFC2512A),
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFDBD1),
-    onTertiaryContainer = Color(0xFF3B0900),
-    background = Color(0xFFFBF8F3),
-    onBackground = Color(0xFF1B1C19),
-    surface = Color(0xFFFBF8F3),
-    onSurface = Color(0xFF1B1C19),
-    surfaceVariant = Color(0xFFDDE5DE),
-    onSurfaceVariant = Color(0xFF434944),
+    tertiaryContainer = Color(0xFFFFE2D8),
+    onTertiaryContainer = Color(0xFF7A2C11),
+    background = Color(0xFFF5FAFE),
+    onBackground = Color(0xFF16324A),
+    surface = Color(0xFFF5FAFE),
+    onSurface = Color(0xFF16324A),
+    surfaceVariant = Color(0xFFE3EEF6),
+    onSurfaceVariant = Color(0xFF4F6A80),
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF6F3EE),
-    surfaceContainer = Color(0xFFF0EDE7),
-    surfaceContainerHigh = Color(0xFFEAE7E2),
-    surfaceContainerHighest = Color(0xFFE4E2DC),
-    outline = Color(0xFF737973),
-    outlineVariant = Color(0xFFC2C8C2),
-    // Los "inversos" se usan en avisos (snackbars): fondo oscuro con el acción en verde claro.
-    inverseSurface = Color(0xFF30312E),
-    inverseOnSurface = Color(0xFFF2F0EB),
-    inversePrimary = Color(0xFF98D5BC),
-    surfaceTint = Color(0xFF1F6B57),
+    surfaceContainerLow = Color.White, // las tarjetas
+    surfaceContainer = Color.White,
+    surfaceContainerHigh = Color(0xFFEAF3FA),
+    surfaceContainerHighest = Color(0xFFDFECF6),
+    outline = Color(0xFF6F889C),
+    outlineVariant = Color(0xFFCDDDE9),
+    inverseSurface = Color(0xFF16324A),
+    inverseOnSurface = Color(0xFFEFF7FD),
+    inversePrimary = Color(0xFF8AD3F7),
+    surfaceTint = Color(0xFF0F76AD),
 )
 
 val EsquemaOscuro = darkColorScheme(
-    primary = Color(0xFF98D5BC),
-    onPrimary = Color(0xFF00382B),
-    primaryContainer = Color(0xFF005140),
-    onPrimaryContainer = Color(0xFFB4F0D8),
-    secondary = Color(0xFFB3CCC1),
-    onSecondary = Color(0xFF1F352D),
-    secondaryContainer = Color(0xFF354B43),
-    onSecondaryContainer = Color(0xFFCEE9DC),
-    tertiary = Color(0xFFFFB4A1),
-    onTertiary = Color(0xFF611404),
-    tertiaryContainer = Color(0xFF8E3219),
-    onTertiaryContainer = Color(0xFFFFDBD1),
-    background = Color(0xFF121412),
-    onBackground = Color(0xFFE4E2DD),
-    surface = Color(0xFF121412),
-    onSurface = Color(0xFFE4E2DD),
-    surfaceVariant = Color(0xFF414944),
-    onSurfaceVariant = Color(0xFFC1C8C2),
-    surfaceContainerLowest = Color(0xFF0D0F0D),
-    surfaceContainerLow = Color(0xFF1A1C1A),
-    surfaceContainer = Color(0xFF1E201E),
-    surfaceContainerHigh = Color(0xFF292B28),
-    surfaceContainerHighest = Color(0xFF343633),
-    outline = Color(0xFF8B928C),
-    outlineVariant = Color(0xFF414944),
-    inverseSurface = Color(0xFFE4E2DD),
-    inverseOnSurface = Color(0xFF30312E),
-    inversePrimary = Color(0xFF1F6B57),
-    surfaceTint = Color(0xFF98D5BC),
+    primary = Color(0xFF7CCBF2),
+    onPrimary = Color(0xFF00344F),
+    primaryContainer = Color(0xFF17496A),
+    onPrimaryContainer = Color(0xFFD7EEFF),
+    secondary = Color(0xFF6FDCCD),
+    onSecondary = Color(0xFF003731),
+    secondaryContainer = Color(0xFF12504A),
+    onSecondaryContainer = Color(0xFFD0F3EF),
+    tertiary = Color(0xFFFFB08A),
+    onTertiary = Color(0xFF5A1C05),
+    tertiaryContainer = Color(0xFF6B2F18),
+    onTertiaryContainer = Color(0xFFFFE2D8),
+    background = Color(0xFF0E1B29),
+    onBackground = Color(0xFFE6F1FA),
+    surface = Color(0xFF0E1B29),
+    onSurface = Color(0xFFE6F1FA),
+    surfaceVariant = Color(0xFF2A4055),
+    onSurfaceVariant = Color(0xFFA9C0D3),
+    surfaceContainerLowest = Color(0xFF0A1520),
+    surfaceContainerLow = Color(0xFF192B3D), // las tarjetas
+    surfaceContainer = Color(0xFF1D3145),
+    surfaceContainerHigh = Color(0xFF243A50),
+    surfaceContainerHighest = Color(0xFF2C445C),
+    outline = Color(0xFF7E97AB),
+    outlineVariant = Color(0xFF344E66),
+    inverseSurface = Color(0xFFE6F1FA),
+    inverseOnSurface = Color(0xFF16324A),
+    inversePrimary = Color(0xFF0F76AD),
+    surfaceTint = Color(0xFF7CCBF2),
 )
+
+/** Aguamarina de las barras de avance y los puntos de racha (igual en claro y oscuro). */
+val Aguamarina = Color(0xFF22B8A8)
 
 /** Nunito es una fuente "variable": un solo archivo con todos los grosores. */
 private fun nunito(peso: FontWeight) = Font(
@@ -162,21 +169,39 @@ fun TemaHabitos(oscuro: Boolean = isSystemInDarkTheme(), content: @Composable ()
 }
 
 /**
- * Paleta para distinguir hábitos (cada hábito guarda el índice). Tonos afinados para que combinen
- * con el verde y el coral de la marca y tengan contraste suficiente con un icono blanco encima.
+ * Los tonos de un hábito: el mismo color en tres intensidades.
+ * @property fondo pastel, para formas y bandas. @property fuerte para anillos y botones.
+ * @property texto legible sobre [fondo] y sobre la tarjeta. @property profundo para botones con un ✓ blanco encima.
  */
-val PaletaHabitos = listOf(
-    Color(0xFF2A9D8F), // verde azulado
-    Color(0xFF3D7DD8), // azul
-    Color(0xFF7B5CC4), // violeta
-    Color(0xFFD6537E), // frambuesa
-    Color(0xFFE0603F), // coral
-    Color(0xFFE38B1E), // mandarina
-    Color(0xFFC9A227), // mostaza
-    Color(0xFF4E9A4A), // hoja
+@Immutable
+data class Tonos(val fondo: Color, val fuerte: Color, val texto: Color, val profundo: Color = lerp(fuerte, texto, 0.45f))
+
+private val TonosClaros = listOf(
+    Tonos(Color(0xFFD0F3EF), Color(0xFF22B8A8), Color(0xFF0B6B61)), // aguamarina
+    Tonos(Color(0xFFD7EEFF), Color(0xFF3D9BE9), Color(0xFF14609E)), // cielo
+    Tonos(Color(0xFFE7E0FF), Color(0xFF8C6BE0), Color(0xFF5B3BB0)), // lila
+    Tonos(Color(0xFFFFDDE9), Color(0xFFE76A9B), Color(0xFFA12A5C)), // rosa
+    Tonos(Color(0xFFFFE2D8), Color(0xFFF08A6B), Color(0xFFA1401F)), // melocotón
+    Tonos(Color(0xFFFFE7C9), Color(0xFFF0972E), Color(0xFF8A4B00)), // mandarina
+    Tonos(Color(0xFFFFF1C7), Color(0xFFE8B52A), Color(0xFF735400)), // mantequilla
+    Tonos(Color(0xFFD4F5E9), Color(0xFF2DBE8C), Color(0xFF0D6B4B)), // menta
 )
 
+/** Paleta para distinguir hábitos (cada hábito guarda el índice: no cambies el orden ni quites ninguno). */
+val PaletaHabitos = TonosClaros.map { it.fuerte }
+
 fun colorHabito(indice: Int): Color = PaletaHabitos[indice.mod(PaletaHabitos.size)]
+
+/** Los tonos de un hábito para el modo actual: de noche el pastel es un velo del color sobre la tarjeta. */
+@Composable
+@ReadOnlyComposable
+fun tonosHabito(indice: Int): Tonos {
+    val t = TonosClaros[indice.mod(TonosClaros.size)]
+    val esquema = MaterialTheme.colorScheme
+    return if (esquema.background.luminance() > 0.5f) t else {
+        Tonos(t.fuerte.copy(alpha = 0.26f).compositeOver(esquema.surfaceContainerLow), t.fuerte, texto = t.fondo, profundo = t.profundo)
+    }
+}
 
 /** Emojis sugeridos al crear un hábito. */
 val EmojisHabitos = listOf(

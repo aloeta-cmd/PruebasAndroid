@@ -3,6 +3,23 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen
 [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. El `versionCode` es `MAYOR·10000 + MENOR·100 + PARCHE`.
 
+## [1.0.0] - 2026-12-14 · El pingüino explorador
+La app estrena compañero, colores y pantallas.
+### Añadido
+- **Pingüino explorador**, modelado en 3D, que reacciona a tu día: saluda, se anima al marcar, celebra el día completo,
+  se preocupa desde las 17:00 si una racha peligra, se pone triste si se rompió y duerme si llevas 4 días o más sin
+  marcar nada. Saludar y celebrar están animados (quieto si quitaste las animaciones en Android).
+- El pingüino vive también en los widgets de **racha** (abraza la llama) y de **progreso** (dentro del anillo).
+- Icono nuevo con el pingüino, y versión monocroma para los iconos temáticos de Android 13.
+- Barra inferior: Hoy, crear y Logros.
+- Detalle: **calendario del mes** con las rachas unidas en bandas; se toca un día para corregirlo.
+### Cambiado
+- Paleta «Fresca»: blanco, cielo, aguamarina y un pastel por hábito. De noche, azul marino.
+- **Hoy** más simple: mensaje del día, una barra y tarjetas grandes con volumen. Los últimos 7 días pasan al detalle.
+- En un hábito con contador, mantener pulsado el botón resta uno (antes había un botón «−»).
+- **Logros**: la racha en grande y las insignias con su avance.
+- Los hábitos conservan su color elegido, pero en el tono nuevo.
+
 ## [0.9.0] - 2026-12-14 · Widgets y actualizador
 Cinco widgets para la pantalla de inicio y una app que se actualiza sola desde GitHub.
 ### Añadido

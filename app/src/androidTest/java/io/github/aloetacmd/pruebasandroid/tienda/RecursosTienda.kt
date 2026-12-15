@@ -106,14 +106,14 @@ class RecursosTienda {
             guardarMarco("${idioma}_1_lista", t.titular1)
 
             app.onNodeWithText(t.meditar).performClick()
-            esperar(texto(R.string.racha_actual), substring = true)
+            esperar(texto(R.string.toca_para_corregir))
             Thread.sleep(800) // que termine la transición compartida
             guardarMarco("${idioma}_2_detalle", t.titular2)
             atras()
 
             esperar(t.lista)
             app.onNodeWithContentDescription(texto(R.string.logros_titulo)).performClick()
-            esperar(texto(R.string.logro_conseguido))
+            esperar(texto(R.string.insignias))
             guardarMarco("${idioma}_3_logros", t.titular3)
             atras()
 
@@ -158,9 +158,9 @@ class RecursosTienda {
     // ---------- Marco con titular (1080×1920) ----------
 
     private val nunito: Typeface by lazy { ResourcesCompat.getFont(ctx, R.font.nunito)!! }
-    private val verde = Color.parseColor("#1F6B57")
-    private val menta = Color.parseColor("#B4F0D8")
-    private val coral = Color.parseColor("#FFB4A1")
+    private val azul = Color.parseColor("#136FDB") // el fondo del icono
+    private val menta = Color.parseColor("#D0F3EF")
+    private val coral = Color.parseColor("#FFE2D8")
 
     private fun guardarMarco(nombre: String, titular: String, oscuro: Boolean = false) {
         app.waitForIdle()
@@ -174,7 +174,7 @@ class RecursosTienda {
         val alto = 1920
         val bmp = createBitmap(ancho, alto)
         val c = Canvas(bmp)
-        c.drawColor(if (oscuro) Color.parseColor("#0D2A22") else verde)
+        c.drawColor(if (oscuro) Color.parseColor("#0E1B29") else azul)
         decoracion(c, ancho, alto)
 
         // Titular: Nunito ExtraBold, blanco, centrado, como mucho 2 líneas.
@@ -229,7 +229,7 @@ class RecursosTienda {
     private fun imagenDestacada(t: Textos): Bitmap {
         val bmp = createBitmap(1024, 500)
         val c = Canvas(bmp)
-        c.drawColor(verde)
+        c.drawColor(azul)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         fun forma(pol: RoundedPolygon, x: Float, y: Float, tam: Float, color: Int, emoji: String? = null) {
             val camino = pol.toPath()
@@ -246,7 +246,7 @@ class RecursosTienda {
         forma(MaterialShapes.Cookie9Sided, 860f, 40f, 170f, menta, "💧")
         forma(MaterialShapes.Flower, 860f, 300f, 170f, Color.parseColor("#FFDBD1"), "📚")
 
-        // Icono de la app (fondo verde + anillo coral y marca blanca) sobre una "píldora" menta.
+        // Icono de la app: el pingüino sobre azul.
         val icono = ctx.packageManager.getApplicationIcon(ctx.packageName).toBitmap(150, 150)
         c.drawBitmap(icono, 70f, 70f, null)
 
@@ -271,7 +271,7 @@ class RecursosTienda {
 
     private fun esperar(texto: String, substring: Boolean = false) {
         app.waitUntil(timeoutMillis = 10_000) {
-            // "Mis hábitos" sale dos veces (título grande y pequeño de la barra): basta con que haya alguno.
+            // Basta con que haya alguno.
             app.onAllNodesWithText(texto, substring = substring).fetchSemanticsNodes(false).isNotEmpty()
         }
     }
@@ -310,14 +310,14 @@ class RecursosTienda {
         companion object {
             fun de(idioma: String) = if (idioma == "es") {
                 Textos(
-                    "Mis hábitos", "Beber agua", "Meditar", "Leer 20 minutos", "Caminar", "Comer fruta",
+                    "Leer 20 minutos", "Beber agua", "Meditar", "Leer 20 minutos", "Caminar", "Comer fruta",
                     "Tus hábitos, de un vistazo", "Mira crecer tus rachas", "Desbloquea logros por el camino",
                     "Empieza en un minuto", "Bonita de día y de noche",
                     "Hábitos", "Pequeños pasos, grandes cambios",
                 )
             } else {
                 Textos(
-                    "My habits", "Drink water", "Meditate", "Read 20 minutes", "Walk", "Eat fruit",
+                    "Read 20 minutes", "Drink water", "Meditate", "Read 20 minutes", "Walk", "Eat fruit",
                     "Your habits at a glance", "Watch your streaks grow", "Unlock achievements along the way",
                     "Get started in a minute", "Beautiful by day and night",
                     "Habits", "Small steps, big changes",

@@ -9,6 +9,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
+import io.github.aloetacmd.pruebasandroid.core.ui.poseDe
+import io.github.aloetacmd.pruebasandroid.core.model.Mascota
+import io.github.aloetacmd.pruebasandroid.core.model.Animo
+import androidx.glance.ImageProvider
+import androidx.glance.Image
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.LocalContext
@@ -43,6 +48,7 @@ import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import io.github.aloetacmd.pruebasandroid.core.model.Tablero
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.Locale
 import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 
@@ -57,13 +63,14 @@ class WidgetRacha : GlanceAppWidget() {
         provideContent {
             val config = currentState<Preferences>().config()
             val habitos by repo.habitos.collectAsState(initial = null)
-            GlanceTheme(colors = ColoresMarca) { ContenidoRacha(habitos, config, LocalDate.now()) }
+            GlanceTheme(colors = ColoresMarca) { ContenidoRacha(habitos, config, LocalDateTime.now()) }
         }
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val hoy = LocalDate.now()
-        provideContent { GlanceTheme(colors = ColoresMarca) { ContenidoRacha(Ejemplos.habitos(hoy), ConfigWidget(habitoId = 2), hoy) } }
+        // A mediodía: en la vista previa el pingüino abraza la llama, sin prisas.
+        val ahora = LocalDate.now().atTime(12, 0)
+        provideContent { GlanceTheme(colors = ColoresMarca) { ContenidoRacha(Ejemplos.habitos(ahora.toLocalDate()), ConfigWidget(habitoId = 2), ahora) } }
     }
 
     companion object {
@@ -79,48 +86,64 @@ class ReceptorWidgetRacha : GlanceAppWidgetReceiver() {
 }
 
 @Composable
-private fun ContenidoRacha(habitos: List<Habito>?, config: ConfigWidget, hoy: LocalDate) {
+private fun ContenidoRacha(habitos: List<Habito>?, config: ConfigWidget, ahora: LocalDateTime) {
     val context = LocalContext.current
+    val hoy = ahora.toLocalDate()
     val lista = habitos.orEmpty()
     // Si el hábito configurado ya no existe, se muestra la racha global (no la de otro hábito).
     val habito = config.habitoId?.let { id -> lista.find { it.id == id } }
     val racha = Tablero.racha(lista, hoy, habito?.id)
+    val animo = Mascota.deRacha(habito?.let(::listOf) ?: lista, hoy, ahora.toLocalTime())
     val color = acento(config, habito?.color)
     val tam = LocalSize.current
     val ancho = tam.width >= WidgetRacha.ANCHO.width
     val grande = tam.height >= WidgetRacha.GRANDE.height
+    val pinguino = if (grande) 106.dp else if (ancho) 84.dp else 62.dp
 
     Tarjeta(padding = 12.dp) {
         Column(GlanceModifier.fillMaxSize().clickable(actionStartActivity<MainActivity>())) {
-            Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("🔥" + (habito?.emoji?.let { " $it" } ?: ""), style = TextStyle(fontSize = 16.sp))
-                Spacer(GlanceModifier.defaultWeight())
-                Text(
-                    context.getString(RUi.string.widget_record, racha.record),
-                    maxLines = 1,
-                    style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurfaceVariant),
+            // El pingüino va DETRÁS del texto, pegado a la derecha: su imagen trae aire a la izquierda,
+            // y así un número de tres cifras cabe sin empujarlo.
+            Box(GlanceModifier.fillMaxWidth().height(pinguino), contentAlignment = Alignment.TopEnd) {
+                Image(
+                    ImageProvider(poseDe(animo)),
+                    contentDescription = null, // decorativo: lo que cuenta es el número
+                    modifier = GlanceModifier.size(pinguino),
                 )
-            }
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    racha.actual.toString(),
-                    style = TextStyle(fontSize = if (grande) 56.sp else if (ancho) 40.sp else 36.sp, fontWeight = FontWeight.Bold, color = color.suave(1f)),
-                )
-                if (ancho) {
-                    Spacer(GlanceModifier.width(6.dp))
+                Column(GlanceModifier.fillMaxSize()) {
                     Text(
-                        context.getString(RUi.string.widget_dias_seguidos),
+                        "🔥" + (habito?.emoji?.let { " $it" } ?: if (grande || ancho) " " + context.getString(RUi.string.racha_mayuscula) else ""),
                         maxLines = 1,
-                        style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = GlanceTheme.colors.onSurface),
-                        modifier = GlanceModifier.defaultWeight(),
+                        style = TextStyle(fontSize = if (habito == null) 12.sp else 15.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.tertiary),
+                    )
+                    // A más cifras, letra más pequeña.
+                    val base = if (grande) 50 else if (ancho) 38 else 34
+                    Text(
+                        racha.actual.toString(),
+                        maxLines = 1,
+                        style = TextStyle(
+                            fontSize = (if (racha.actual >= 100) base * 0.72f else base.toFloat()).sp,
+                            fontWeight = FontWeight.Bold,
+                            color = GlanceTheme.colors.onSurface,
+                        ),
                     )
                 }
             }
-            if (!ancho) {
+            // Con la racha en peligro, el aviso ocupa el sitio de "días seguidos".
+            Text(
+                context.getString(if (animo == Animo.SE_PREOCUPA) RUi.string.mascota_a_tiempo else RUi.string.widget_dias_seguidos),
+                maxLines = 1,
+                style = TextStyle(
+                    fontSize = if (grande) 14.sp else 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (animo == Animo.SE_PREOCUPA) GlanceTheme.colors.tertiary else GlanceTheme.colors.onSurface,
+                ),
+            )
+            if (grande) {
                 Text(
-                    context.getString(RUi.string.widget_dias_seguidos),
+                    context.getString(RUi.string.widget_record, racha.record),
                     maxLines = 1,
-                    style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurface),
+                    style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = GlanceTheme.colors.onSurfaceVariant),
                 )
             }
             Spacer(GlanceModifier.defaultWeight())

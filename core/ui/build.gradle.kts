@@ -22,6 +22,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:model")) // el ánimo del pingüino (Animo)
     api(libs.androidx.core.ktx)
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.graphics.shapes)

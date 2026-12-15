@@ -2,7 +2,6 @@
 <!-- Textos en español. Los que falten aquí se mostrarían en inglés (lint avisa con MissingTranslation). -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Hábitos</string>
-    <string name="mis_habitos">Mis hábitos</string>
     <string name="nuevo_habito">Nuevo hábito</string>
     <string name="acerca_de">Acerca de</string>
     <string name="mas_opciones">Más opciones</string>
@@ -15,7 +14,6 @@
     <string name="editar">Editar</string>
 
     <string name="todo_hecho_hoy">¡Todo hecho hoy!</string>
-    <string name="resumen_cumplidos" tools:ignore="PluralsCandidate">%1$d de %2$d cumplidos</string>
     <string name="vacio_titulo">Empieza un hábito</string>
     <string name="vacio_texto">Marca cada día lo que haces y mira crecer tu racha. Prueba con uno de estos:</string>
     <string name="acerca_texto">Versión %1$s (código %2$d)\nCommit %3$s\n\nHecha con Kotlin y Jetpack Compose. Compilada, firmada y publicada con GitHub Actions.\n\nFuente Nunito © The Nunito Project Authors, licencia SIL Open Font License 1.1.</string>
@@ -58,10 +56,8 @@
         <item quantity="many">Meta: %d veces al día</item>
         <item quantity="other">Meta: %d veces al día</item>
     </plurals>
-    <string name="recordatorio_a">🔔 Recordatorio a las %1$s</string>
     <string name="racha_actual">Racha actual</string>
     <string name="mejor_racha">Mejor racha</string>
-    <string name="dias_cumplidos">Días cumplidos</string>
     <string name="ultimos_30">Últimos 30 días</string>
     <plurals name="dias">
         <item quantity="one">%d día</item>
@@ -69,12 +65,6 @@
         <item quantity="other">%d días</item>
     </plurals>
     <string name="porcentaje">%1$d %%</string>
-    <string name="historial">Historial</string>
-    <plurals name="historial_sub">
-        <item quantity="one">Última semana · toca un día para corregirlo</item>
-        <item quantity="many">Últimas %d semanas · toca un día para corregirlo</item>
-        <item quantity="other">Últimas %d semanas · toca un día para corregirlo</item>
-    </plurals>
     <string name="menos">Menos</string>
     <string name="mas">Más</string>
     <string name="hoy">Hoy</string>
@@ -118,7 +108,6 @@
 
     <!-- Logros -->
     <string name="logros_titulo">Logros</string>
-    <string name="logros_resumen" tools:ignore="PluralsCandidate">%1$d de %2$d conseguidos</string>
     <string name="logro_conseguido">Conseguido</string>
     <string name="logro_progreso">%1$d / %2$d</string>
     <string name="logro_nuevo">🏆 Logro desbloqueado: %1$s</string>
@@ -170,4 +159,45 @@
     <string name="act_auto">Buscar automáticamente</string>
     <string name="act_auto_sub">Como mucho cada 12 horas, al abrir la app</string>
     <string name="act_notas">Novedades</string>
+    <!-- v1.0: el pingüino explorador -->
+    <string name="buenos_dias">¡Buenos días!</string>
+    <string name="buenas_tardes">¡Buenas tardes!</string>
+    <string name="buenas_noches">¡Buenas noches!</string>
+    <plurals name="mascota_tienes">
+        <item quantity="one">Hoy tienes %1$d hábito. ¿Empezamos por «%2$s»?</item>
+        <item quantity="many">Hoy tienes %1$d hábitos. ¿Empezamos por «%2$s»?</item>
+        <item quantity="other">Hoy tienes %1$d hábitos. ¿Empezamos por «%2$s»?</item>
+    </plurals>
+    <string name="mascota_anima">¡Así se hace!</string>
+    <plurals name="mascota_faltan">
+        <item quantity="one">Solo te falta %d. ¡Tú puedes!</item>
+        <item quantity="many">Te faltan %d. ¡Vamos bien!</item>
+        <item quantity="other">Te faltan %d. ¡Vamos bien!</item>
+    </plurals>
+    <string name="mascota_celebra">Qué gran día. ¡Choca esa aleta!</string>
+    <string name="mascota_a_tiempo">¡Aún estás a tiempo!</string>
+    <plurals name="mascota_peligra">
+        <item quantity="one">«%2$s» lleva %1$d día seguido. ¡Que no se apague!</item>
+        <item quantity="many">«%2$s» lleva %1$d días seguidos. ¡Que no se apague!</item>
+        <item quantity="other">«%2$s» lleva %1$d días seguidos. ¡Que no se apague!</item>
+    </plurals>
+    <string name="mascota_peligra_general">Marca un hábito antes de dormir y tu racha sigue viva.</string>
+    <string name="mascota_triste">Se cortó la racha…</string>
+    <string name="mascota_triste_texto">No pasa nada: hoy empezamos otra juntos.</string>
+    <string name="mascota_duerme">Zzz… ¡ah, hola!</string>
+    <string name="mascota_duerme_texto">Tus hábitos estaban en pausa. Marca uno y me despierto.</string>
+    <string name="dia_de_racha">Racha: %1$s</string>
+    <string name="todos_los_dias">Todos los días</string>
+    <string name="mes_anterior">Mes anterior</string>
+    <string name="mes_siguiente">Mes siguiente</string>
+    <string name="insignias">Insignias</string>
+    <string name="toca_para_corregir">Toca un día para corregirlo</string>
+    <plurals name="ultimas_semanas">
+        <item quantity="one">Última semana</item>
+        <item quantity="many">Últimas %d semanas</item>
+        <item quantity="other">Últimas %d semanas</item>
+    </plurals>
+    <string name="racha_mayuscula">RACHA</string>
+    <string name="record_vas">Récord: %1$s</string>
+    <string name="record_ahora">¡Estás en tu récord!</string>
 </resources>

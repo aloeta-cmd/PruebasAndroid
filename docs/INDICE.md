@@ -131,6 +131,14 @@ Está la lista de comprobación para Play, con lo que falta y quién lo hace (ve
 
 ---
 
+### v1.0.0 · El pingüino explorador
+Rediseño completo con mascota propia en 3D, paleta «Fresca» y pantallas nuevas. Lo que se aprende aquí:
+- **Separar decidir de dibujar**: el ánimo del pingüino es una función pura con sus tests ([Mascota.kt](../core/model/src/main/kotlin/io/github/aloetacmd/pruebasandroid/core/model/Mascota.kt)).
+- **Preparar recursos con un script** repetible, en vez de a mano: si cambian los renders, un comando los actualiza.
+- **Un PR en borrador** pasa el CI igual que uno normal, pero avisa de que todavía no se debe fusionar.
+
+Capturas en [docs/v1.0](v1.0/) · [Release v1.0.0](https://github.com/aloeta-cmd/PruebasAndroid/releases/tag/v1.0.0)
+
 ## Minutos de GitHub Actions gastados
 
 Los repos privados del plan gratis tienen **2000 min/mes**. Cifras aproximadas (cada trabajo se redondea al minuto hacia arriba):

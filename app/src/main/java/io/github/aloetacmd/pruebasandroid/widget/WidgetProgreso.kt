@@ -10,6 +10,11 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
+import io.github.aloetacmd.pruebasandroid.core.ui.poseDe
+import io.github.aloetacmd.pruebasandroid.core.model.Mascota
+import androidx.glance.layout.padding
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.background
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
@@ -42,6 +47,7 @@ import io.github.aloetacmd.pruebasandroid.core.model.Calendario
 import io.github.aloetacmd.pruebasandroid.core.model.ConfigWidget
 import io.github.aloetacmd.pruebasandroid.core.model.Habito
 import java.time.LocalDate
+import java.time.LocalDateTime
 import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 
 /** Progreso del día (2×2): un anillo con «4/6 hoy». En ancho, además, qué hábitos faltan. */
@@ -55,13 +61,13 @@ class WidgetProgreso : GlanceAppWidget() {
         provideContent {
             val config = currentState<Preferences>().config()
             val habitos by repo.habitos.collectAsState(initial = null)
-            GlanceTheme(colors = ColoresMarca) { ContenidoProgreso(habitos, config, LocalDate.now()) }
+            GlanceTheme(colors = ColoresMarca) { ContenidoProgreso(habitos, config, LocalDateTime.now()) }
         }
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val hoy = LocalDate.now()
-        provideContent { GlanceTheme(colors = ColoresMarca) { ContenidoProgreso(Ejemplos.habitos(hoy), ConfigWidget(), hoy) } }
+        val ahora = LocalDate.now().atTime(12, 0)
+        provideContent { GlanceTheme(colors = ColoresMarca) { ContenidoProgreso(Ejemplos.habitos(ahora.toLocalDate()), ConfigWidget(), ahora) } }
     }
 
     companion object {
@@ -77,16 +83,18 @@ class ReceptorWidgetProgreso : GlanceAppWidgetReceiver() {
 }
 
 @Composable
-private fun ContenidoProgreso(habitos: List<Habito>?, config: ConfigWidget, hoy: LocalDate) {
+private fun ContenidoProgreso(habitos: List<Habito>?, config: ConfigWidget, ahora: LocalDateTime) {
     val context = LocalContext.current
+    val hoy = ahora.toLocalDate()
     val lista = habitos.orEmpty()
     val (hechos, total) = Calendario.resumen(lista, hoy)
     val todo = total > 0 && hechos == total
+    val animo = Mascota.hoy(lista, hoy, ahora.toLocalTime()).animo
     val color = acento(config, null)
     val tam = LocalSize.current
     // "Ancho" = sobra espacio a la derecha del anillo para la lista de pendientes.
     val ancho = tam.width >= tam.height * 1.5f
-    val anillo = (min(tam.width, tam.height) - 24.dp).coerceIn(56.dp, 120.dp)
+    val anillo = (min(tam.width, tam.height) - 24.dp).coerceIn(56.dp, 136.dp)
     val progreso = if (total == 0) 0f else hechos.toFloat() / total
 
     Tarjeta(padding = 12.dp) {
@@ -102,22 +110,24 @@ private fun ContenidoProgreso(habitos: List<Habito>?, config: ConfigWidget, hoy:
                     colorFilter = color.tinte,
                     modifier = GlanceModifier.size(anillo),
                 )
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        if (todo) "🎉" else "$hechos/$total",
-                        style = TextStyle(fontSize = (anillo.value * 0.24f).sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface),
-                    )
-                    Text(
-                        context.getString(RUi.string.hoy),
-                        style = TextStyle(fontSize = 11.sp, color = GlanceTheme.colors.onSurfaceVariant),
-                    )
+                // El pingüino dentro del anillo y, encima de sus pies, la cuenta.
+                Image(ImageProvider(poseDe(animo)), contentDescription = null, modifier = GlanceModifier.size(anillo * 0.94f))
+                if (!ancho) {
+                    Column(GlanceModifier.size(anillo), verticalAlignment = Alignment.Bottom, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Cuenta("$hechos/$total")
+                    }
                 }
             }
             if (ancho) {
                 Spacer(GlanceModifier.width(10.dp))
                 val faltan = lista.filterNot { it.cumplido(hoy) }
                 Column(GlanceModifier.defaultWeight()) {
-                    // El anillo ya dice «4/6»: aquí, qué falta (o la celebración).
+                    Text(
+                        context.getString(RUi.string.widget_hoy_cuenta, hechos, total),
+                        maxLines = 1,
+                        style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface),
+                    )
+                    // Debajo, qué falta (o la celebración).
                     Text(
                         when {
                             total == 0 -> context.getString(RUi.string.widget_vacio)
@@ -125,7 +135,7 @@ private fun ContenidoProgreso(habitos: List<Habito>?, config: ConfigWidget, hoy:
                             else -> context.getString(RUi.string.widget_pendientes, "")
                         },
                         maxLines = 3,
-                        style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onSurface),
+                        style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = GlanceTheme.colors.onSurfaceVariant),
                     )
                     if (!todo && faltan.isNotEmpty()) {
                         Text(
@@ -137,5 +147,13 @@ private fun ContenidoProgreso(habitos: List<Habito>?, config: ConfigWidget, hoy:
                 }
             }
         }
+    }
+}
+
+/** «4/6» en una píldora del color de la marca. */
+@Composable
+private fun Cuenta(texto: String) {
+    Box(GlanceModifier.background(GlanceTheme.colors.primary).cornerRadius(12.dp).padding(horizontal = 9.dp, vertical = 2.dp)) {
+        Text(texto, maxLines = 1, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GlanceTheme.colors.onPrimary))
     }
 }
