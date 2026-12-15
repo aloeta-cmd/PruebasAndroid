@@ -17,6 +17,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -103,6 +104,7 @@ fun CabeceraRuta(
     habitos: List<Habito>,
     ahora: LocalDateTime,
     recienMarcado: Boolean,
+    marcas: Int,
     onLogros: () -> Unit,
     menu: @Composable () -> Unit,
 ) {
@@ -120,12 +122,15 @@ fun CabeceraRuta(
             .statusBarsPadding(),
     ) {
         Barra(habitos, hoy, onLogros, menu)
-        Box(Modifier.fillMaxWidth().heightIn(min = ALTO_ESCENA)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = ALTO_ESCENA)) {
+            // En un móvil estrecho el pingüino encoge un poco y le deja sitio a la frase.
+            val escala = (maxWidth / 411.dp).coerceIn(0.72f, 1f)
+            val estrecha = maxWidth < 340.dp
             // La imagen trae aire a los lados (para el salto y los brazos abiertos): se deja que sobresalga.
-            Box(Modifier.align(Alignment.BottomEnd).size(172.dp, 196.dp).testTag("pinguino"), contentAlignment = Alignment.Center) {
-                Pinguino(if (vacio) Animo.SALUDA else compania.animo, Modifier.requiredSize(232.dp))
+            Box(Modifier.align(Alignment.BottomEnd).size(172.dp * escala, 196.dp * escala).testTag("pinguino"), contentAlignment = Alignment.Center) {
+                Pinguino(if (vacio) Animo.SALUDA else compania.animo, Modifier.requiredSize(232.dp * escala), pulso = marcas, entrar = true)
             }
-            Column(Modifier.padding(start = 24.dp, end = 176.dp, bottom = if (vacio) 60.dp else 32.dp)) {
+            Column(Modifier.padding(start = 24.dp, end = 176.dp * escala, bottom = if (vacio) 60.dp else 32.dp)) {
                 if (vacio) {
                     Text(
                         stringResource(R.string.vacio_titulo),
@@ -136,7 +141,7 @@ fun CabeceraRuta(
                     Text(stringResource(R.string.vacio_texto), style = MaterialTheme.typography.bodyLarge, color = colores.sobreCielo)
                 } else {
                     Cifra(hechos, habitos.size)
-                    Voz(compania, hoy, hechos)
+                    Voz(compania, hoy, hechos, estrecha)
                 }
             }
         }
@@ -215,14 +220,14 @@ private fun Cifra(hechos: Int, total: Int) {
 
 /** Lo que dice el pingüino. Los lectores de pantalla leen la frase nueva cuando cambia. */
 @Composable
-private fun Voz(compania: Compania, hoy: LocalDate, hechos: Int) {
+private fun Voz(compania: Compania, hoy: LocalDate, hechos: Int, estrecha: Boolean) {
     val situacion = Ruta.situacion(compania, hechos)
     val frases = stringArrayResource(frasesDe(situacion))
     val frase = frases[Ruta.variante(hoy, hechos, frases.size)]
     val habito = compania.habito
     Text(
         if (situacion == Situacion.PELIGRO && habito != null) frase.format(idiomaActual(), abreviar(habito.nombre), compania.racha) else frase,
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleMedium.let { if (estrecha) it.copy(fontSize = 14.sp, lineHeight = 19.sp) else it },
         color = coloresRuta().sobreCielo,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )

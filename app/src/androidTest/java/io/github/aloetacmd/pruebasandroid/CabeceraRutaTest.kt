@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -81,7 +82,8 @@ class CabeceraRutaTest {
         val (cabecera, pinguino) = medidas
         assertTrue("$caso: tapado por la barra de estado ($pinguino)", pinguino.top >= barraDeEstado())
         assertTrue("$caso: se sale de la cabecera ($pinguino en $cabecera)", pinguino.bottom <= cabecera.bottom && pinguino.right <= cabecera.right)
-        assertEquals("$caso: el pingüino no se aplasta", 196f, pinguino.height.value, 1f)
+        // Encoge en pantallas estrechas, pero siempre con las mismas proporciones.
+        assertEquals("$caso: el pingüino no se aplasta", 196f / 172f, pinguino.height / pinguino.width, 0.02f)
     }
 
     @Test

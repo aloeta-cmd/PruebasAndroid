@@ -6,8 +6,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 ## [1.1.0] - sin publicar · Diseño de autor
 El día se cuenta como una subida: cada hábito es una parada y completarlos todos es llegar a la cumbre.
 ### Añadido
-- **Set propio de 33 objetos** con acabado de vinilo en lugar de emojis: hábitos, racha, insignias y widgets. Son
-  provisionales (`herramientas/objetos.py`); los definitivos se modelarán en 3D con el mismo nombre de archivo.
+- **Set propio de 33 objetos en 3D** en lugar de emojis: hábitos, racha, insignias y widgets.
+- **El pingüino está vivo**: entra de un salto al abrir la app, respira y parpadea, se anima con cada hábito marcado,
+  celebra el día completo, se preocupa, duerme… (10 animaciones; antes solo se movía al saludar y celebrar). Con las
+  animaciones del sistema quitadas, o en Android 8, se ve quieto. En los widgets siempre son poses fijas.
 - **Siguiente parada**: el hábito que toca ahora, en grande. Desde las 17:00 pasa delante la racha en peligro más larga.
 - **Mini-ruta** en la cabecera: el pingüino avanza una parada con cada hábito hecho, hasta la bandera.
 - El pingüino tiene **voz propia**: 11 situaciones según la hora y el progreso, con tres frases cada una.
@@ -20,7 +22,9 @@ El día se cuenta como una subida: cada hábito es una parada y completarlos tod
 - Barra inferior con iconos de línea que se rellenan al elegirlos, y con su nombre.
 - Sin hábitos, la pantalla es el «campamento base» con ejemplos para empezar.
 - Las notificaciones muestran el nombre del hábito sin emoji.
+- El APK pasa de 4,3 a 6,8 MB, casi todo por las animaciones.
 ### Corregido
+- En móviles estrechos, la cabecera de Hoy crecía según lo que dijera el pingüino.
 - Las vistas previas del selector de widgets (Android 15+) salían con un tamaño equivocado y textos cortados.
 
 Las copias de seguridad no cambian: cada hábito sigue guardando su emoji, y uno que no esté en el set se ve tal cual.

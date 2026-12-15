@@ -3,6 +3,7 @@ package io.github.aloetacmd.pruebasandroid
 import android.content.Context
 import android.util.Log
 import androidx.annotation.StringRes
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -131,7 +133,8 @@ class PantallaHabitosTest {
         guardar(listOf(habito))
 
         esperarTexto("Meditar")
-        app.onNodeWithText("Meditar").performClick()
+        // Acción de abrir, no un toque: en una pantalla pequeña la ficha asoma tras la barra inferior.
+        app.onNodeWithText("Meditar").performSemanticsAction(SemanticsActions.OnClick)
 
         // Cada cifra se lee entera ("Racha actual: 3 días"), y la mejor racha es la misma.
         val tresDias = app.activity.resources.getQuantityString(R.plurals.dias, 3, 3)

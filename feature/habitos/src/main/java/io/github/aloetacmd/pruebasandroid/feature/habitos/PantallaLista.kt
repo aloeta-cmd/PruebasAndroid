@@ -135,7 +135,7 @@ fun PantallaLista(
         ) {
             item(key = "cabecera", span = fila) {
                 Box(Modifier.aSangre()) {
-                    CabeceraRuta(habitos, ahora, recienMarcado, onLogros) {
+                    CabeceraRuta(habitos, ahora, recienMarcado, marcas, onLogros) {
                         MenuAjustes(habitos.isNotEmpty(), onExportar, onImportar, onAcercaDe)
                     }
                 }

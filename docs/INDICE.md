@@ -143,7 +143,10 @@ Capturas en [docs/v1.0](v1.0/) · [Release v1.0.0](https://github.com/aloeta-cmd
 Iconos propios, jerarquía y una historia: el día como subida a una montaña. Lo que se aprende aquí:
 - **Cambiar el dibujo sin tocar los datos**: el hábito guarda su emoji y la app lo traduce a un objeto ([Objetos.kt](../core/ui/src/main/java/io/github/aloetacmd/pruebasandroid/core/ui/Objetos.kt)). Las copias antiguas siguen valiendo.
 - **Variar sin azar**: la frase del pingüino sale de una cuenta con el día y el progreso ([Ruta.kt](../core/model/src/main/kotlin/io/github/aloetacmd/pruebasandroid/core/model/Ruta.kt)), así que se puede probar.
-- **Provisional pero reemplazable**: un script genera los iconos, y los definitivos solo sustituyen a su archivo.
+- **Provisional pero reemplazable**: se diseñó con iconos provisionales y los 3D definitivos solo sustituyeron a sus archivos.
+- **Encadenar animaciones**: todas empiezan y acaban en el mismo fotograma, así que basta con esperar al final de una para poner la siguiente ([Clips.kt](../core/ui/src/main/java/io/github/aloetacmd/pruebasandroid/core/ui/Clips.kt)).
+- **Lo que funciona en tu pantalla puede fallar en otra**: GitHub prueba en un móvil de 320 dp y ahí la cabecera crecía. Para repetirlo en casa: `adb shell wm size 320x640` y `adb shell wm density 160` (y `reset` al terminar).
+- **Vigilar el peso**: el APK pasó de 4,3 a 6,8 MB por las animaciones.
 
 Capturas en [docs/v1.1](v1.1/) · Conceptos en [docs/conceptos/v1.1](conceptos/v1.1/README.md)
 
