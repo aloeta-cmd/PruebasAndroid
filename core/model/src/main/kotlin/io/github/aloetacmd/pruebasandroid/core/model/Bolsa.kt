@@ -5,15 +5,30 @@ import java.time.Instant
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.log10
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** Lo que vale un símbolo. [hora] es la del dato según la fuente (ms), no la de cuando lo pedimos. */
 @Serializable
 data class Cotizacion(val simbolo: String, val precio: Double, val cierreAnterior: Double, val hora: Long) {
-    /** Cambio desde el cierre de ayer, en %. */
+    /** Cambio desde el cierre de ayer, en %. En criptomonedas, [cierreAnterior] es el precio de hace 24 horas. */
     val cambio: Double get() = if (cierreAnterior > 0) (precio / cierreAnterior - 1) * 100 else 0.0
 }
+
+/** "$44,094", "$1,403.94", "$0.0474" o "$0.00000319": los decimales que hacen falta para que se note un cambio. */
+fun textoPrecio(precio: Double): String {
+    val decimales = when {
+        precio >= 10_000 -> 0
+        precio >= 1 || precio <= 0 -> 2
+        else -> (2 - floor(log10(precio)).toInt()).coerceAtMost(10) // tres cifras que digan algo
+    }
+    return "$" + String.format(Locale.US, "%,.${decimales}f", precio)
+}
+
+/** "▲ 1.23 %" */
+fun textoCambio(cambio: Double): String = (if (cambio >= 0) "▲ " else "▼ ") + String.format(Locale.US, "%.2f %%", abs(cambio))
 
 /** «Avísame cuando llegue a [nivel]». [subiendo] dice desde qué lado viene; null = aún no hemos visto un precio. */
 @Serializable
@@ -69,13 +84,14 @@ fun Vigilado.recibir(c: Cotizacion, diaDelDato: LocalDate, hoy: LocalDate): Pair
 
 /** La lista de vigilancia. Es inmutable: cada cambio devuelve una lista nueva. */
 @Serializable
-data class ListaVigilancia(val valores: List<Vigilado> = emptyList(), /** ms */ val ultimaConsulta: Long? = null) {
-    enum class Alta { HECHO, YA_ESTABA, LLENA, NO_VALIDO }
+data class ListaVigilancia(val valores: List<Vigilado> = emptyList(), /** Por fuente, en ms. */ val consultas: Map<String, Long> = emptyMap()) {
+    enum class Alta { HECHO, YA_ESTABA, LLENA, NO_VALIDO, NO_EXISTE, SIN_RESPUESTA }
 
-    fun anadir(texto: String): Pair<ListaVigilancia, Alta> {
-        val simbolo = normalizar(texto)
+    val conAlertas: Boolean get() = valores.any { it.objetivo != null || it.porcentaje != null }
+
+    /** [simbolo] ya normalizado por su fuente. */
+    fun anadir(simbolo: String): Pair<ListaVigilancia, Alta> {
         return when {
-            simbolo == null -> this to Alta.NO_VALIDO
             valores.any { it.simbolo == simbolo } -> this to Alta.YA_ESTABA
             valores.size >= MAXIMO -> this to Alta.LLENA
             else -> copy(valores = valores + Vigilado(simbolo)) to Alta.HECHO
@@ -89,8 +105,8 @@ data class ListaVigilancia(val valores: List<Vigilado> = emptyList(), /** ms */ 
         val o = objetivo?.takeIf { it.isFinite() && it > 0 }
         val p = porcentaje?.takeIf { it.isFinite() && it > 0 }
         v.copy(
-            // Sin lado: lo fija el primer precio que llegue, no uno guardado que puede ser de hace días.
-            objetivo = if (o == v.objetivo?.nivel) v.objetivo else o?.let { Objetivo(it) },
+            // El lado sale del precio que se está viendo al crearla: si veo 100 y pido 110, espero que suba.
+            objetivo = if (o == v.objetivo?.nivel) v.objetivo else o?.let { n -> Objetivo(n, v.ultima?.precio?.takeIf { it != n }?.let { it < n }) },
             porcentaje = p,
             avisadoEl = if (p == v.porcentaje) v.avisadoEl else null,
         )
@@ -122,7 +138,7 @@ data class ListaVigilancia(val valores: List<Vigilado> = emptyList(), /** ms */ 
         fun deTexto(texto: String): ListaVigilancia =
             runCatching { FORMATO.decodeFromString(serializer(), texto) }.getOrDefault(ListaVigilancia())
 
-        /** " brk.b " → "BRK.B"; null si no parece un símbolo. */
+        /** Para acciones: " brk.b " → "BRK.B"; null si no parece un símbolo. */
         fun normalizar(texto: String): String? = texto.trim().uppercase(Locale.ROOT).takeIf(VALIDO::matches)
     }
 }
@@ -138,6 +154,13 @@ interface QuoteSource {
     /** Identifica a la fuente; con este nombre se guarda su clave. */
     val id: String
     val mercado: Mercado
+
+    /** Cómo se guarda lo que escribió el usuario («eth» → «ETH-USD»); null si no puede ser un símbolo de esta fuente. */
+    fun normalizar(texto: String): String?
+
+    /** ¿Es de esta fuente este símbolo, ya normalizado? */
+    fun atiende(simbolo: String): Boolean
+
     /** Cuánto tarda el dato en estar disponible. */
     val retraso: Duration
 

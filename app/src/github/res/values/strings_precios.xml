@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Precios y alertas» y «Bolsa»: solo en la versión de GitHub. -->
+<resources>
+    <string name="precios_titulo">Prices and alerts</string>
+    <string name="precios_widget">My prices</string>
+    <string name="precios_desc">Your cryptocurrencies with price and 24 h change</string>
+    <string name="precios_vacia">Tap to add cryptocurrencies</string>
+    <string name="precios_vacia_larga">Type a coin (for example, ETH) or pick one above to follow its price and get alerts.</string>
+    <string name="precios_moneda">Coin</string>
+    <string name="precios_anadir">Add</string>
+    <string name="precios_ya_estaba">It’s already on your list</string>
+    <string name="precios_llena">The list is full (20)</string>
+    <string name="precios_no_existe">We couldn’t find that coin</string>
+    <string name="precios_sin_conexion">Couldn’t get all the prices. Check your connection.</string>
+    <string name="precios_nota">Cryptocurrencies in US dollars, from Coinbase or Kraken. With this screen open they update every 15 seconds. Alerts are checked about every 15 minutes, and Android may delay them: they are not instant. For information only, not financial advice.</string>
+    <string name="precios_sin_alertas">No alerts · tap to add one</string>
+    <string name="precios_al_llegar">Alert at %1$s</string>
+    <string name="precios_al_mover">Alert if it moves %1$s %% in 24 h</string>
+    <string name="precios_alertas_de">%1$s alerts</string>
+    <string name="precios_ahora">Now: %1$s</string>
+    <string name="precios_objetivo">Target price</string>
+    <string name="precios_objetivo_ayuda">One alert when it gets there. Leave empty for none.</string>
+    <string name="precios_porcentaje">Change in 24 h</string>
+    <string name="precios_porcentaje_ayuda">Up or down, at most once a day.</string>
+    <string name="precios_quitar">Remove from list</string>
+    <string name="precios_canal">Price alerts</string>
+    <string name="precios_aviso_objetivo">%1$s reached %2$s</string>
+    <string name="precios_aviso_sube">%1$s is up %2$s</string>
+    <string name="precios_aviso_baja">%1$s is down %2$s</string>
+    <string name="precios_aviso_texto">Now %1$s · %2$s in 24 h</string>
+    <string name="bolsa_titulo">Stocks</string>
+    <string name="bolsa_pronto">Stock prices are coming in a later version. You can get your free key ready now; for the moment the app stores it but doesn’t use it.</string>
+    <string name="bolsa_finnhub">US stocks and ETFs</string>
+    <string name="bolsa_databursatil">Mexican stock market (BMV and BIVA), 20 minutes delayed</string>
+    <string name="bolsa_crear_cuenta">Create a free account</string>
+    <string name="bolsa_pega">Paste your key here</string>
+    <string name="bolsa_guardada">Key saved</string>
+    <string name="bolsa_fallo">The key couldn’t be saved on this phone</string>
+    <string name="bolsa_seguridad">Your key is encrypted on this phone and isn’t included in backups.</string>
+</resources>

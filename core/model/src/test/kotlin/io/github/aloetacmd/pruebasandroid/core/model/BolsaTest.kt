@@ -59,11 +59,11 @@ class BolsaTest {
     }
 
     @Test fun altasYBajas() {
-        val (una, hecho) = ListaVigilancia().anadir(" brk.b ")
+        val (una, hecho) = ListaVigilancia().anadir(ListaVigilancia.normalizar(" brk.b ")!!)
         assertEquals(Alta.HECHO, hecho)
         assertEquals("BRK.B", una.valores.single().simbolo)
         assertEquals(Alta.YA_ESTABA, una.anadir("BRK.B").second)
-        listOf("", "A B", "¿?", "../x", "AAPL&token=1", "A".repeat(16)).forEach { assertEquals(it, Alta.NO_VALIDO, una.anadir(it).second) }
+        listOf("", "A B", "¿?", "../x", "AAPL&token=1", "A".repeat(16)).forEach { assertNull(it, ListaVigilancia.normalizar(it)) }
         val llena = (1..20).fold(ListaVigilancia()) { l, i -> l.anadir("S$i").first }
         assertEquals(Alta.LLENA, llena.anadir("OTRO").second)
         assertEquals(19, llena.quitar("S3").valores.size)
@@ -77,6 +77,38 @@ class BolsaTest {
         assertEquals(Objetivo(120.0), otra.objetivo)
         assertNull(otra.avisadoEl)
         assertEquals(Vigilado("AAPL"), lista.alertas("AAPL", null, -1.0).valores.single())
+    }
+
+    @Test fun elLadoSaleDelPrecioQueSeVeAlCrearla() {
+        val lista = ListaVigilancia(listOf(Vigilado("AAPL", ultima = c(105.0))))
+        val v = lista.alertas("AAPL", 110.0, null).valores.single()
+        assertEquals(true, v.objetivo!!.subiendo)
+        assertEquals(1, v.dia(111.0).second.size) // ya se lo saltó en la primera consulta: avisa igual
+    }
+
+    @Test fun losPreciosSeLeenBien() {
+        assertEquals(listOf("$44,094", "$1,403.94", "$1.00", "$0.0474", "$0.00000319"), listOf(44094.39, 1403.94, 1.0, 0.04738, 0.00000319).map(::textoPrecio))
+        assertEquals("▼ 3.10 %", textoCambio(-3.1))
+    }
+
+    @Test fun lasCriptomonedasNoSeConfundenConAcciones() {
+        listOf("eth", " ETH/USD ", "eth-usd").forEach { assertEquals("ETH-USD", Cripto.normalizar(it)) }
+        listOf("", "USD", "E", "ETH EUR", "../x", "ETH-EUR").forEach { assertNull(it, Cripto.normalizar(it)) }
+        assertTrue(Cripto.es("ETH-USD") && !Cripto.es("ETH"))
+    }
+
+    @Test fun lasCriptomonedasAvisanUnaVezPorDiaDelTelefono() {
+        val mexico = SiempreAbierto { java.time.ZoneId.of("America/Mexico_City") }
+        fun momento(t: String) = Instant.parse(t)
+        var lista = ListaVigilancia(listOf(Vigilado("ETH-USD", porcentaje = 3.0)))
+        fun avisos(t: String): Int {
+            val (nueva, a) = lista.recibir(listOf(Cotizacion("ETH-USD", 104.0, 100.0, momento(t).toEpochMilli())), mexico, momento(t))
+            lista = nueva
+            return a.size
+        }
+        assertEquals(1, avisos("2026-12-13T05:00:00Z")) // sábado 12 a las 23:00
+        assertEquals(0, avisos("2026-12-13T05:45:00Z"))
+        assertEquals(1, avisos("2026-12-13T06:15:00Z")) // ya es domingo en México
     }
 
     @Test fun elDiaEsElDeNuevaYorkNoElDelTelefono() {

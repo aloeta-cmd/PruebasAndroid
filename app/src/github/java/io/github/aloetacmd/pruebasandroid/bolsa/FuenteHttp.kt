@@ -1,6 +1,8 @@
 package io.github.aloetacmd.pruebasandroid.bolsa
 
 import io.github.aloetacmd.pruebasandroid.core.model.Cotizacion
+import io.github.aloetacmd.pruebasandroid.core.model.Cripto
+import io.github.aloetacmd.pruebasandroid.core.model.ListaVigilancia
 import io.github.aloetacmd.pruebasandroid.core.model.Mercado
 import io.github.aloetacmd.pruebasandroid.core.model.ProblemaBolsa
 import io.github.aloetacmd.pruebasandroid.core.model.QuoteSource
@@ -28,6 +30,9 @@ abstract class FuenteHttp(
     cliente: OkHttpClient,
     private val clave: suspend () -> String?,
 ) : QuoteSource {
+    override fun normalizar(texto: String) = ListaVigilancia.normalizar(texto)?.takeUnless(Cripto::es)
+    override fun atiende(simbolo: String) = !Cripto.es(simbolo)
+
     // Sin seguir redirecciones: la clave no debe acabar en otro servidor.
     private val cliente = cliente.newBuilder().followRedirects(false).followSslRedirects(false).build()
 

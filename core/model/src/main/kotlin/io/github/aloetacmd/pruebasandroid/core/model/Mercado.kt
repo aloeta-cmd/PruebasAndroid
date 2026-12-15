@@ -9,12 +9,37 @@ import java.time.Month
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
+/** Cuándo tiene sentido preguntar precios, y qué día es para ese mercado. */
+interface Mercado {
+    fun dia(momento: Instant): LocalDate
+
+    /** [retraso]: lo que tarda la fuente en tener cada dato. */
+    fun tocaConsultar(ahora: Instant, ultimaConsulta: Instant?, retraso: Duration = Duration.ZERO): Boolean
+
+    companion object {
+        /** Nueva York: 9:30 a 16:00, con sus festivos y los días que cierra a las 13:00. */
+        val NUEVA_YORK = BolsaConHorario(ZoneId.of("America/New_York"), LocalTime.of(9, 30)) { dia ->
+            when {
+                dia.dayOfWeek >= DayOfWeek.SATURDAY || dia in festivosNY(dia.year) -> null
+                cierraAntesNY(dia) -> LocalTime.of(13, 0)
+                else -> LocalTime.of(16, 0)
+            }
+        }
+    }
+}
+
+/** Las criptomonedas no cierran nunca. El día (para avisar una vez al día) es el del teléfono. */
+class SiempreAbierto(private val zona: () -> ZoneId = ZoneId::systemDefault) : Mercado {
+    override fun dia(momento: Instant): LocalDate = momento.atZone(zona()).toLocalDate()
+    override fun tocaConsultar(ahora: Instant, ultimaConsulta: Instant?, retraso: Duration) = true
+}
+
 /**
  * Cuándo abre una bolsa. Las horas van en la zona de la propia bolsa, así que el horario de verano sale solo:
  * da igual en qué país esté el teléfono. [cierre] devuelve null los días que no abre.
  */
-class Mercado(val zona: ZoneId, val abre: LocalTime, private val cierre: (LocalDate) -> LocalTime?) {
-    fun dia(momento: Instant): LocalDate = momento.atZone(zona).toLocalDate()
+class BolsaConHorario(val zona: ZoneId, val abre: LocalTime, private val cierre: (LocalDate) -> LocalTime?) : Mercado {
+    override fun dia(momento: Instant): LocalDate = momento.atZone(zona).toLocalDate()
 
     fun abierto(momento: Instant): Boolean {
         val local = momento.atZone(zona)
@@ -36,20 +61,9 @@ class Mercado(val zona: ZoneId, val abre: LocalTime, private val cierre: (LocalD
      * ¿Merece la pena preguntar los precios? Con la bolsa abierta, sí; cerrada, solo una vez más para saber cómo
      * acabó el día. Si la fuente da los datos con [retraso], todo se corre ese tiempo.
      */
-    fun tocaConsultar(ahora: Instant, ultimaConsulta: Instant?, retraso: Duration = Duration.ZERO): Boolean {
+    override fun tocaConsultar(ahora: Instant, ultimaConsulta: Instant?, retraso: Duration): Boolean {
         val momento = ahora - retraso
         return abierto(momento) || ultimaConsulta == null || ultimaConsulta - retraso < ultimoCierre(momento)
-    }
-
-    companion object {
-        /** Nueva York: 9:30 a 16:00, con sus festivos y los días que cierra a las 13:00. */
-        val NUEVA_YORK = Mercado(ZoneId.of("America/New_York"), LocalTime.of(9, 30)) { dia ->
-            when {
-                dia.dayOfWeek >= DayOfWeek.SATURDAY || dia in festivosNY(dia.year) -> null
-                cierraAntesNY(dia) -> LocalTime.of(13, 0)
-                else -> LocalTime.of(16, 0)
-            }
-        }
     }
 }
 

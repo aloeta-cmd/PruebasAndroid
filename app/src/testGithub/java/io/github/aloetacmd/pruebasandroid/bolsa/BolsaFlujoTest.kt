@@ -29,7 +29,7 @@ class BolsaFlujoTest {
     private var clave: String? = "clave-buena"
     private var ahora = Instant.parse("2026-12-15T15:00:00Z") // martes, 10:00 en Nueva York
     private val fuente = FuenteSimulada(bolsa.servidor.url("/")) { clave }
-    private val repo by lazy { RepositorioBolsa(almacen("bolsa"), fuente) { ahora } }
+    private val repo by lazy { RepositorioBolsa(almacen("bolsa"), listOf(fuente)) { ahora } }
 
     @After fun parar() = bolsa.servidor.close()
 
@@ -37,9 +37,9 @@ class BolsaFlujoTest {
     private fun poner(simbolo: String, precio: Double) { bolsa.precios[simbolo] = Cotizacion(simbolo, precio, 100.0, ahora.toEpochMilli()) }
 
     @Test fun delPrecioAlAvisoYUnaSolaVez() = runBlocking {
+        poner("AAPL", 105.0)
         repo.anadir("aapl")
         repo.alertas("AAPL", objetivo = 110.0, porcentaje = null)
-        poner("AAPL", 105.0)
         assertTrue(repo.revisar().avisos.isEmpty())
         ahora = ahora.plusSeconds(900)
         poner("AAPL", 111.0)
@@ -51,25 +51,37 @@ class BolsaFlujoTest {
     }
 
     @Test fun pidePorGruposYElDesconocidoNoEstorba() = runBlocking {
-        listOf("A", "B", "NOEXISTE", "D", "E").forEach { repo.anadir(it); if (it != "NOEXISTE") poner(it, 101.0) }
+        listOf("A", "B", "C", "D", "E").forEach { poner(it, 101.0); repo.anadir(it) }
+        bolsa.precios.remove("C") // dejó de cotizar
+        ahora = ahora.plusSeconds(900)
+        listOf("A", "B", "D", "E").forEach { poner(it, 102.0) }
+        val antes = bolsa.servidor.requestCount
         assertNull(repo.revisar().problema)
-        assertEquals(3, bolsa.servidor.requestCount)
-        assertEquals(listOf("NOEXISTE"), repo.lista.first().valores.filter { it.ultima == null }.map { it.simbolo })
+        assertEquals(3, bolsa.servidor.requestCount - antes)
+        assertEquals(listOf(102.0, 102.0, 101.0, 102.0, 102.0), repo.lista.first().valores.map { it.ultima!!.precio })
+    }
+
+    @Test fun soloSeAnadeLoQueExiste() = runBlocking {
+        assertEquals(ListaVigilancia.Alta.NO_EXISTE, repo.anadir("NOEXISTE"))
+        assertEquals(ListaVigilancia.Alta.NO_VALIDO, repo.anadir("a b"))
+        clave = null
+        assertEquals(ListaVigilancia.Alta.SIN_RESPUESTA, repo.anadir("A"))
+        assertTrue(repo.lista.first().valores.isEmpty())
     }
 
     @Test fun conLaBolsaCerradaSoloPreguntaUnaVez() = runBlocking {
-        repo.anadir("A"); poner("A", 101.0)
+        poner("A", 101.0); repo.anadir("A")
         repo.revisar()
         ahora = Instant.parse("2026-12-15T21:10:00Z")
         assertTrue(repo.revisar().consultado)
         ahora = ahora.plusSeconds(900)
         assertFalse(repo.revisar().consultado)
         assertTrue(repo.revisar(forzar = true).consultado)
-        assertEquals(3, bolsa.servidor.requestCount)
+        assertEquals(4, bolsa.servidor.requestCount)
     }
 
     @Test fun siFallaLaDelCierreSeRepite() = runBlocking {
-        repo.anadir("A"); poner("A", 101.0)
+        poner("A", 101.0); repo.anadir("A")
         repo.revisar()
         ahora = Instant.parse("2026-12-15T21:10:00Z")
         bolsa.respuestaFija = MockResponse().setResponseCode(503)
@@ -111,10 +123,11 @@ class BolsaFlujoTest {
 
     @Test fun laListaGuardadaSobrevive() = runBlocking {
         val datos = almacen("lista")
-        RepositorioBolsa(datos, fuente).run { anadir("SPY"); alertas("SPY", 700.0, 2.5) }
-        val v = RepositorioBolsa(datos, fuente).lista.first().valores.single()
+        poner("SPY", 690.0)
+        RepositorioBolsa(datos, listOf(fuente)).run { anadir("SPY"); alertas("SPY", 700.0, 2.5) }
+        val v = RepositorioBolsa(datos, listOf(fuente)).lista.first().valores.single()
         assertEquals(700.0, v.objetivo!!.nivel, 0.0)
-        assertEquals(ListaVigilancia.Alta.YA_ESTABA, RepositorioBolsa(datos, fuente).anadir("spy"))
+        assertEquals(ListaVigilancia.Alta.YA_ESTABA, RepositorioBolsa(datos, listOf(fuente)).anadir("spy"))
     }
 
     @Test fun lasClavesSeGuardanCifradasYCadaUnaEnLoSuyo() = runBlocking {

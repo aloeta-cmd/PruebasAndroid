@@ -5,7 +5,9 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.aloetacmd.pruebasandroid.core.model.AvisoBolsa
+import io.github.aloetacmd.pruebasandroid.core.model.Cotizacion
 import io.github.aloetacmd.pruebasandroid.core.model.ListaVigilancia
+import io.github.aloetacmd.pruebasandroid.core.model.ListaVigilancia.Alta
 import io.github.aloetacmd.pruebasandroid.core.model.ProblemaBolsa
 import io.github.aloetacmd.pruebasandroid.core.model.QuoteSource
 import java.time.Instant
@@ -15,22 +17,32 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Guarda la lista de vigilancia y la revisa contra la [QuoteSource]. */
+/** Guarda la lista de vigilancia y la revisa contra las [fuentes]: cada símbolo es de una sola. */
 class RepositorioBolsa(
     private val datos: DataStore<Preferences>,
-    private val fuente: QuoteSource,
+    private val fuentes: List<QuoteSource>,
     private val ahora: () -> Instant = Instant::now,
 ) {
-    /** [problema] null = todo bien; [consultado] false = la bolsa está cerrada y ya se sabía cómo acabó. */
+    /** [problema] null = todo bien; [consultado] false = no hacía falta preguntar (lista vacía o bolsa cerrada). */
     data class Revision(val avisos: List<AvisoBolsa>, val problema: ProblemaBolsa?, val consultado: Boolean)
 
     private val revisando = Mutex()
 
     val lista: Flow<ListaVigilancia> = datos.data.map(::leer)
 
-    suspend fun anadir(texto: String): ListaVigilancia.Alta {
-        var alta = ListaVigilancia.Alta.NO_VALIDO
-        cambiar { lista -> lista.anadir(texto).let { (nueva, resultado) -> alta = resultado; nueva } }
+    /** Busca lo que escribió el usuario y, si existe, lo añade con su precio. */
+    suspend fun anadir(texto: String): Alta {
+        val (fuente, simbolo) = fuentes.firstNotNullOfOrNull { f -> f.normalizar(texto)?.let { f to it } } ?: return Alta.NO_VALIDO
+        // Antes de gastar una consulta, ver si cabe.
+        lista.first().anadir(simbolo).second.let { if (it != Alta.HECHO) return it }
+        val respuesta = fuente.cotizaciones(listOf(simbolo))
+        if (respuesta.cotizaciones.isEmpty()) return if (respuesta.problema == null) Alta.NO_EXISTE else Alta.SIN_RESPUESTA
+        var alta = Alta.HECHO
+        cambiar { actual ->
+            val (nueva, resultado) = actual.anadir(simbolo)
+            alta = resultado
+            if (resultado == Alta.HECHO) nueva.recibir(respuesta.cotizaciones, fuente.mercado, ahora()).first else actual
+        }
         return alta
     }
 
@@ -41,21 +53,32 @@ class RepositorioBolsa(
     /** Pide precios y devuelve los avisos que hay que enseñar. Con [forzar], aunque la bolsa esté cerrada. */
     suspend fun revisar(forzar: Boolean = false): Revision = revisando.withLock {
         val antes = lista.first()
-        val momento = ahora()
-        val ultima = antes.ultimaConsulta?.let(Instant::ofEpochMilli)
-        if (antes.valores.isEmpty() || (!forzar && !fuente.mercado.tocaConsultar(momento, ultima, fuente.retraso))) {
-            return@withLock Revision(emptyList(), null, consultado = false)
+        val avisos = mutableListOf<AvisoBolsa>()
+        var problema: ProblemaBolsa? = null
+        var consultado = false
+        for (fuente in fuentes) {
+            val suyos = antes.valores.map { it.simbolo }.filter(fuente::atiende)
+            val momento = ahora()
+            val ultima = antes.consultas[fuente.id]?.let(Instant::ofEpochMilli)
+            if (suyos.isEmpty() || (!forzar && !fuente.mercado.tocaConsultar(momento, ultima, fuente.retraso))) continue
+            consultado = true
+            val respuesta = fuente.cotizaciones(suyos)
+            problema = problema ?: respuesta.problema
+            avisos += guardar(fuente, respuesta.cotizaciones, momento.takeIf { respuesta.problema == null })
         }
-        val respuesta = fuente.cotizaciones(antes.valores.map { it.simbolo })
+        Revision(avisos, problema, consultado)
+    }
+
+    /** [completa]: cuándo se preguntó, si no falló nada. Si falló, la consulta del cierre se repetirá en vez de perderse. */
+    private suspend fun guardar(fuente: QuoteSource, cotizaciones: List<Cotizacion>, completa: Instant?): List<AvisoBolsa> {
         var avisos = emptyList<AvisoBolsa>()
         // Sobre la lista de AHORA: el usuario pudo cambiarla mientras llegaban los precios.
         cambiar { actual ->
-            val (nueva, suyos) = actual.recibir(respuesta.cotizaciones, fuente.mercado, ahora())
+            val (nueva, suyos) = actual.recibir(cotizaciones, fuente.mercado, ahora())
             avisos = suyos
-            // Si falló, no cuenta como consulta: así se repite la del cierre en vez de perderse.
-            if (respuesta.problema == null) nueva.copy(ultimaConsulta = momento.toEpochMilli()) else nueva
+            if (completa == null) nueva else nueva.copy(consultas = nueva.consultas + (fuente.id to completa.toEpochMilli()))
         }
-        Revision(avisos, respuesta.problema, consultado = true)
+        return avisos
     }
 
     private suspend fun cambiar(como: (ListaVigilancia) -> ListaVigilancia) {
