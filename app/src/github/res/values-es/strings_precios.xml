@@ -25,8 +25,7 @@
     <string name="precios_quitar">Quitar de la lista</string>
     <string name="precios_canal">Alertas de precios</string>
     <string name="precios_aviso_objetivo">%1$s llegó a %2$s</string>
-    <string name="precios_aviso_sube">%1$s sube un %2$s</string>
-    <string name="precios_aviso_baja">%1$s baja un %2$s</string>
+    <string name="precios_aviso_cambio">%1$s %2$s en 24 h</string>
     <string name="precios_aviso_texto">Ahora %1$s · %2$s en 24 h</string>
     <string name="bolsa_titulo">Bolsa</string>
     <string name="bolsa_pronto">Los precios de acciones llegarán en otra versión. Ya puedes dejar lista tu clave gratuita; de momento la app la guarda, pero no la usa.</string>

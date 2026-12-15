@@ -26,6 +26,9 @@ fun textoPrecio(simbolo: String, precio: Double): String {
 /** "▲ 1.23 %" */
 fun textoCambio(cambio: Double): String = (if (cambio >= 0) "▲ " else "▼ ") + String.format(Locale.US, "%.2f %%", abs(cambio))
 
+/** "+1.23 %" o "−2.87 %", para frases en las que una flecha no pega. */
+fun textoCambioConSigno(cambio: Double): String = (if (cambio >= 0) "+" else "−") + String.format(Locale.US, "%.2f %%", abs(cambio))
+
 /** «Avísame cuando llegue a [nivel]». [subiendo] dice desde qué lado viene; null = aún no hemos visto un precio. */
 @Serializable
 data class Objetivo(val nivel: Double, val subiendo: Boolean? = null)
@@ -85,10 +88,20 @@ data class ListaVigilancia(val valores: List<Vigilado> = emptyList(), /** Por fu
 
     val conAlertas: Boolean get() = valores.any { it.objetivo != null || it.porcentaje != null }
 
-    /** [simbolo] ya normalizado por su fuente. */
+    /**
+     * [simbolo] ya normalizado por su fuente. Una criptomoneda sale una sola vez: si estaba en dólares y se añade en
+     * USDT (o al revés), cambia de par en su sitio y conserva las alertas.
+     */
     fun anadir(simbolo: String): Pair<ListaVigilancia, Alta> {
+        val otroPar = valores.find { Cripto.es(simbolo) && Cripto.es(it.simbolo) && Cripto.nombre(it.simbolo) == Cripto.nombre(simbolo) }
         return when {
             valores.any { it.simbolo == simbolo } -> this to Alta.YA_ESTABA
+            // Sin precio ni lado: los del otro par no valen, y podrían disparar un aviso falso.
+            otroPar != null -> copy(
+                valores = valores.map { v ->
+                    if (v != otroPar) v else v.copy(simbolo = simbolo, ultima = null, objetivo = v.objetivo?.copy(subiendo = null))
+                },
+            ) to Alta.HECHO
             valores.size >= MAXIMO -> this to Alta.LLENA
             else -> copy(valores = valores + Vigilado(simbolo)) to Alta.HECHO
         }

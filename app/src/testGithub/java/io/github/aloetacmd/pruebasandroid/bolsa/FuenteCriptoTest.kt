@@ -117,6 +117,9 @@ class FuenteCriptoTest {
         assertEquals(Alta.HECHO, repo.anadir("eth"))
         assertEquals(Alta.YA_ESTABA, repo.anadir("ETH/USDT"))
         assertEquals(Alta.NO_EXISTE, repo.anadir("nada"))
+        assertEquals(Alta.HECHO, repo.anadir("eth/usd")) // solo si se pide a mano
+        assertEquals(Alta.HECHO, repo.anadir("eth"))
+        assertEquals(listOf("ETH-USDT"), repo.lista.first().valores.map { it.simbolo })
         repo.alertas("ETH-USDT", objetivo = 1400.0, porcentaje = null)
         assertTrue(repo.revisar().avisos.isEmpty())
         precio = "1399.00" // ya había bajado de 1400 cuando llegó la primera consulta

@@ -100,6 +100,23 @@ class BolsaTest {
         assertEquals("ETH" to "USDT", Cripto.nombre("ETH-USDT") to Cripto.contra("ETH-USDT"))
     }
 
+    @Test fun unaMonedaNoSeDuplicaAlCambiarDePar() {
+        val hora = Instant.parse("2026-12-15T12:00:00Z")
+        val antes = listOf("BTC-USD", "ETH-USDT").fold(ListaVigilancia()) { l, s -> l.anadir(s).first }
+            .recibir(listOf(Cotizacion("BTC-USD", 45_000.0, 46_000.0, hora.toEpochMilli())), SiempreAbierto(), hora).first
+            .alertas("BTC-USD", 45_010.0, 5.0)
+        val (lista, alta) = antes.anadir("BTC-USDT")
+        assertEquals(Alta.HECHO, alta)
+        assertEquals(listOf("BTC-USDT", "ETH-USDT"), lista.valores.map { it.simbolo })
+        assertEquals(Vigilado("BTC-USDT", Objetivo(45_010.0), 5.0), lista.valores.first())
+        // En USDT ya está por encima del nivel: eso no es «llegar».
+        assertTrue(lista.recibir(listOf(Cotizacion("BTC-USDT", 45_050.0, 46_000.0, hora.toEpochMilli())), SiempreAbierto(), hora).second.isEmpty())
+        // Una acción que se llama igual que una moneda es otra cosa.
+        assertEquals(3, lista.anadir("BTC").first.valores.size)
+    }
+
+    @Test fun elCambioConSigno() = assertEquals(listOf("+1.20 %", "−2.87 %"), listOf(1.2, -2.871).map(::textoCambioConSigno))
+
     @Test fun lasCriptomonedasAvisanUnaVezPorDiaDelTelefono() {
         val mexico = SiempreAbierto { java.time.ZoneId.of("America/Mexico_City") }
         fun momento(t: String) = Instant.parse(t)

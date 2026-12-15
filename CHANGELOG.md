@@ -7,7 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 Solo en la versión de GitHub; la de Google Play sigue sin acceso a Internet.
 ### Añadido
 - **Precios y alertas**: tu lista de criptomonedas en USDT (o en dólares, si escribes `ETH/USD`), sin cuenta ni clave.
-  Los precios vienen de Binance, Coinbase o Kraken.
+  Los precios vienen de Binance, Coinbase o Kraken. Cada moneda sale una vez: si la añades en el otro par, cambia sin perder sus alertas.
 - **Dos alertas por moneda**: al llegar a un precio y al subir o bajar un porcentaje en 24 horas. Se revisan cada
   15 minutos aproximadamente; Android puede retrasarlas.
 - **Widget «Mis precios»** con las primeras monedas de tu lista.

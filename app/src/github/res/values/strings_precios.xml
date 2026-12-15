@@ -25,8 +25,7 @@
     <string name="precios_quitar">Remove from list</string>
     <string name="precios_canal">Price alerts</string>
     <string name="precios_aviso_objetivo">%1$s reached %2$s</string>
-    <string name="precios_aviso_sube">%1$s is up %2$s</string>
-    <string name="precios_aviso_baja">%1$s is down %2$s</string>
+    <string name="precios_aviso_cambio">%1$s %2$s in 24 h</string>
     <string name="precios_aviso_texto">Now %1$s · %2$s in 24 h</string>
     <string name="bolsa_titulo">Stocks</string>
     <string name="bolsa_pronto">Stock prices are coming in a later version. You can get your free key ready now; for the moment the app stores it but doesn’t use it.</string>

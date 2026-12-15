@@ -21,9 +21,8 @@ import androidx.work.WorkerParameters
 import io.github.aloetacmd.pruebasandroid.R
 import io.github.aloetacmd.pruebasandroid.btc.NotificacionesBtc
 import io.github.aloetacmd.pruebasandroid.core.model.AvisoBolsa
-import io.github.aloetacmd.pruebasandroid.core.model.Cripto
 import io.github.aloetacmd.pruebasandroid.core.model.ProblemaBolsa
-import io.github.aloetacmd.pruebasandroid.core.model.textoCambio
+import io.github.aloetacmd.pruebasandroid.core.model.textoCambioConSigno
 import io.github.aloetacmd.pruebasandroid.core.model.textoPrecio
 import io.github.aloetacmd.pruebasandroid.core.ui.R as RUi
 import io.github.aloetacmd.pruebasandroid.core.ui.enIdiomaDeLaApp
@@ -94,10 +93,15 @@ private fun avisar(app: Context, aviso: AvisoBolsa) {
         NotificationChannel(CANAL, context.getString(R.string.precios_canal), NotificationManager.IMPORTANCE_HIGH),
     )
     val c = aviso.cotizacion
-    val nombre = Cripto.nombre(c.simbolo)
-    val (titulo, tipo) = when (aviso) {
-        is AvisoBolsa.LlegoAlObjetivo -> context.getString(R.string.precios_aviso_objetivo, nombre, textoPrecio(c.simbolo, aviso.nivel)) to "objetivo"
-        is AvisoBolsa.SeMovio -> context.getString(if (c.cambio >= 0) R.string.precios_aviso_sube else R.string.precios_aviso_baja, nombre, textoCambio(c.cambio).drop(2)) to "cambio"
+    val nombre = c.simbolo.replace('-', '/')
+    val precio = textoPrecio(c.simbolo, c.precio)
+    val (titulo, texto, tipo) = when (aviso) {
+        is AvisoBolsa.LlegoAlObjetivo -> Triple(
+            context.getString(R.string.precios_aviso_objetivo, nombre, textoPrecio(c.simbolo, aviso.nivel)),
+            context.getString(R.string.precios_aviso_texto, precio, textoCambioConSigno(c.cambio)),
+            "objetivo",
+        )
+        is AvisoBolsa.SeMovio -> Triple(context.getString(R.string.precios_aviso_cambio, nombre, textoCambioConSigno(c.cambio)), precio, "cambio")
     }
     val abrir = PendingIntent.getActivity(
         context, 2, Intent(context, PantallaPrecios::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE,
@@ -106,7 +110,7 @@ private fun avisar(app: Context, aviso: AvisoBolsa) {
         .setSmallIcon(R.drawable.ic_btc)
         .setLargeIcon(BitmapFactory.decodeResource(context.resources, if (c.cambio >= 0) RUi.drawable.mascota_celebra else RUi.drawable.mascota_se_preocupa))
         .setContentTitle(titulo)
-        .setContentText(context.getString(R.string.precios_aviso_texto, textoPrecio(c.simbolo, c.precio), textoCambio(c.cambio)))
+        .setContentText(texto)
         .setContentIntent(abrir)
         .setAutoCancel(true)
         .build()

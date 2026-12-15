@@ -162,7 +162,7 @@ private fun Contenido(onVolver: () -> Unit) {
                     )
                     Button(onClick = { anadir(texto) }, enabled = texto.isNotBlank() && !buscando) { Text(stringResource(R.string.precios_anadir)) }
                 }
-                val faltan = SUGERENCIAS.filter { s -> valores.none { it.simbolo == "$s-USDT" } }
+                val faltan = SUGERENCIAS.filter { s -> valores.none { Cripto.nombre(it.simbolo) == s } }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     faltan.forEach { SuggestionChip(onClick = { anadir(it) }, label = { Text(it) }, enabled = !buscando) }
                 }
