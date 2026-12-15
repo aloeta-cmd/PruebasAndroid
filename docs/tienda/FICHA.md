@@ -79,7 +79,7 @@ No accounts, no ads, no analytics. The app doesn't even have Internet permission
 ## Gráficos (en esta carpeta)
 | Recurso | Archivos | Requisito de Play |
 |---|---|---|
-| Icono de la app | se genera del icono adaptativo (512×512) | 512×512 PNG, 32 bits |
+| Icono de la app | [icono.png](icono.png) | 512×512 PNG, 32 bits |
 | Imagen destacada | `es_destacada.png`, `en_destacada.png` | 1024×500, sin transparencia ✓ |
 | Capturas de teléfono | `es_1…5_*.png`, `en_1…5_*.png` (1080×1920) | 2 a 8 por idioma, lado largo ≤ 2× el corto ✓ |
 

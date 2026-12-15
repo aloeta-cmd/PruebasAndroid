@@ -3,6 +3,16 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones siguen
 [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. El `versionCode` es `MAYOR·10000 + MENOR·100 + PARCHE`.
 
+## [1.2.1] - sin publicar · BTC/USDT e icono nuevo
+### Cambiado
+- **BTC en vivo muestra BTC/USDT** por defecto, con dos decimales. En su pantalla puedes cambiar a BTC/USD; cada par
+  conserva su alerta y su gráfica. El precio en USDT viene de Binance y, si falla o no da servicio en tu país, de Coinbase o Kraken.
+- Con BTC/USDT gasta bastantes menos datos: Binance resume el precio una vez por segundo en vez de enviar cada operación.
+- **Icono nuevo**: el pingüino con su bandera sobre fondo lima, también para los iconos temáticos.
+### Corregido
+- Las alertas de BTC sin widget y con el modo en vivo apagado no se revisaban nunca.
+- Si durante 30 segundos nadie compraba, el widget podía decir «Sin conexión» sin ser cierto.
+
 ## [1.2.0] - sin publicar · BTC en vivo
 Solo en la versión de GitHub; la de Google Play sigue sin acceso a Internet.
 ### Añadido

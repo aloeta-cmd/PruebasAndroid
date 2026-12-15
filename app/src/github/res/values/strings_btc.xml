@@ -2,7 +2,7 @@
 <!-- «BTC en vivo»: solo en la versión de GitHub. -->
 <resources>
     <string name="btc_titulo">Live BTC</string>
-    <string name="btc_desc">Bitcoin price in dollars, live while the screen is on</string>
+    <string name="btc_desc">Bitcoin price in USDT or dollars, live while the screen is on</string>
     <string name="btc_en_vivo">Live</string>
     <string name="btc_conectando">Connecting…</string>
     <string name="btc_sin_conexion">No connection</string>
@@ -14,7 +14,7 @@
     <string name="btc_canal_vivo">Live BTC price</string>
     <string name="btc_canal_vivo_desc">The fixed notification with the price, always silent</string>
     <string name="btc_canal_alerta">BTC alerts</string>
-    <string name="btc_alerta_titulo">BTC crossed %1$s</string>
+    <string name="btc_alerta_titulo">%1$s crossed %2$s</string>
     <string name="btc_grafica">Last 24 hours</string>
     <string name="btc_grafica_leida">Last 24 hours: low %1$s, high %2$s</string>
     <string name="btc_cambio_24h">%1$s in 24 h</string>
@@ -23,12 +23,13 @@
     <string name="btc_max">High %1$s</string>
     <string name="btc_vivo_titulo">Live on your home screen</string>
     <string name="btc_vivo_texto">Updates every few seconds while the screen is on, with a fixed silent notification. When off, the widget checks every 15 minutes.</string>
-    <string name="btc_alerta">Price alert</string>
     <string name="btc_alerta_texto">One notification when the price crosses this level. With live mode off, it can take up to 15 minutes or more.</string>
     <string name="btc_alerta_puesta">You’ll be told when it crosses %1$s</string>
     <string name="btc_avisar">Notify me</string>
     <string name="btc_quitar">Remove</string>
     <string name="btc_anadir">Add widget</string>
-    <string name="btc_fuentes">Prices from Coinbase, or Kraken if it fails. For information only, not financial advice.</string>
+    <string name="btc_fuentes">BTC/USDT from Binance and BTC/USD from Coinbase; if they fail or aren’t available in your country, another exchange takes over (Coinbase or Kraken). For information only, not financial advice.</string>
     <string name="btc_nivel">Level</string>
+    <string name="btc_alerta_de">%1$s price alert</string>
+    <string name="btc_alerta_otro">You also have an alert on %1$s at %2$s, checked about every 15 minutes.</string>
 </resources>

@@ -17,8 +17,8 @@ Todo se guarda **solo en tu teléfono**, en el almacenamiento privado de la app.
 
 ## Qué NO hace
 - **La versión de Google Play no tiene acceso a Internet.** No declara el permiso `INTERNET`, así que Android no la
-  deja conectarse a ningún servidor. La de GitHub solo se conecta a GitHub para buscar actualizaciones y, si usas «BTC en vivo», a Coinbase o
-  Kraken para leer el precio (abajo).
+  deja conectarse a ningún servidor. La de GitHub solo se conecta a GitHub para buscar actualizaciones y, si usas «BTC en vivo», a Binance,
+  Coinbase o Kraken para leer el precio (abajo).
 - No tiene cuentas, ni publicidad, ni analítica, ni seguimiento, ni SDK de terceros que recojan datos.
 - No comparte datos con nadie.
 
@@ -41,12 +41,13 @@ La versión descargada de GitHub, al abrirse (como mucho una vez cada 12 horas),
 
 ## Versión de GitHub: BTC en vivo
 Solo si añades el widget «BTC en vivo» o abres su pantalla, la app lee el precio público de Bitcoin en
-**Coinbase** (`exchange.coinbase.com`) o, si falla, en **Kraken** (`kraken.com`).
+**Binance** (`binance.com`), **Coinbase** (`exchange.coinbase.com`) o **Kraken** (`kraken.com`), según el par que elijas
+y cuál responda.
 - **No envía ningún dato tuyo** ni usa cuentas o claves: solo pide el precio. Como en cualquier conexión, esas empresas
   ven tu dirección IP; consulta sus políticas de privacidad.
 - En modo en vivo, se conecta solo con la pantalla encendida y sin ahorro de batería. Además, mientras tengas el
-  widget, consulta el precio cada 15 minutos o más.
-- El último precio y tu alerta se guardan solo en tu teléfono. Si quitas el widget, las consultas se detienen.
+  widget o una alerta, consulta el precio cada 15 minutos o más.
+- El último precio y tu alerta se guardan solo en tu teléfono. Sin widget y sin alertas, las consultas se detienen.
 
 ## Permisos
 | Permiso | Para qué |
@@ -87,7 +88,7 @@ All of it is stored **only on your phone**, in the app's private storage. Other 
 ## What it does NOT do
 - **The Google Play version has no Internet access.** It does not declare the `INTERNET` permission, so Android
   does not allow it to connect to any server. The GitHub version only connects to GitHub to check for updates and, if you use
-  "Live BTC", to Coinbase or Kraken to read the price (below).
+  "Live BTC", to Binance, Coinbase or Kraken to read the price (below).
 - No accounts, ads, analytics, tracking or third-party SDKs that collect data.
 - It does not share data with anyone.
 
@@ -111,13 +112,14 @@ the APK from GitHub.
 - You can turn automatic checks off in *⋮ → Settings and about*.
 
 ## GitHub version: Live BTC
-Only if you add the "Live BTC" widget or open its screen, the app reads the public Bitcoin price from **Coinbase**
-(`exchange.coinbase.com`) or, if that fails, from **Kraken** (`kraken.com`).
+Only if you add the "Live BTC" widget or open its screen, the app reads the public Bitcoin price from **Binance**
+(`binance.com`), **Coinbase** (`exchange.coinbase.com`) or **Kraken** (`kraken.com`), depending on the pair you choose and
+which one answers.
 - **It sends none of your data** and uses no accounts or keys: it only asks for the price. As with any connection, those
   companies see your IP address; see their privacy policies.
-- In live mode it connects only while the screen is on and battery saver is off. Also, while you have the widget, it
+- In live mode it connects only while the screen is on and battery saver is off. Also, while you have the widget or an alert, it
   checks the price every 15 minutes or more.
-- The last price and your alert are stored only on your phone. If you remove the widget, the checks stop.
+- The last price and your alert are stored only on your phone. With no widget and no alerts, the checks stop.
 
 ## Permissions
 | Permission | Why |

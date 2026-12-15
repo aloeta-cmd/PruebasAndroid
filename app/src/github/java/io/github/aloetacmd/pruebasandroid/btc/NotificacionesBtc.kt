@@ -9,6 +9,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.github.aloetacmd.pruebasandroid.R
+import io.github.aloetacmd.pruebasandroid.core.model.ParBtc
 import io.github.aloetacmd.pruebasandroid.core.model.PrecioBtc
 import io.github.aloetacmd.pruebasandroid.core.ui.enIdiomaDeLaApp
 import io.github.aloetacmd.pruebasandroid.core.ui.notificacionesPermitidas
@@ -43,7 +44,7 @@ object NotificacionesBtc {
         )
         return NotificationCompat.Builder(context, CANAL_VIVO)
             .setSmallIcon(R.drawable.ic_btc)
-            .setContentTitle(if (p == null) context.getString(R.string.btc_titulo) else "BTC ${p.texto}  ${p.textoCambio}")
+            .setContentTitle(if (p == null) context.getString(R.string.btc_titulo) else "${e.par.nombre} ${e.textoPrecio}  ${p.textoCambio}")
             .setContentText(context.getString(textoConexion(e.conexion)))
             .setContentIntent(abrir(context))
             .setOngoing(true)
@@ -56,17 +57,17 @@ object NotificacionesBtc {
             .build()
     }
 
-    fun alerta(app: Context, precio: PrecioBtc, nivel: Double) {
+    fun alerta(app: Context, par: ParBtc, precio: PrecioBtc, nivel: Double) {
         val context = app.enIdiomaDeLaApp()
         crearCanales(context)
         val n = NotificationCompat.Builder(context, CANAL_ALERTA)
             .setSmallIcon(R.drawable.ic_btc)
-            .setContentTitle(context.getString(R.string.btc_alerta_titulo, PrecioBtc.dolares(nivel)))
-            .setContentText("${precio.texto}  ${precio.textoCambio}")
+            .setContentTitle(context.getString(R.string.btc_alerta_titulo, par.nombre, par.precio(nivel)))
+            .setContentText("${par.precio(precio.valor)}  ${precio.textoCambio}")
             .setContentIntent(abrir(context))
             .setAutoCancel(true)
             .build()
-        mostrar(context, ID_ALERTA, n)
+        mostrar(context, ID_ALERTA + par.ordinal, n)
     }
 
     fun mostrar(context: Context, id: Int, n: Notification) {

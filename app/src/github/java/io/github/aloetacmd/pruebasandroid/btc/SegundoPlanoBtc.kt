@@ -3,6 +3,7 @@ package io.github.aloetacmd.pruebasandroid.btc
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -19,20 +20,30 @@ class ConsultaPeriodicaBtc(context: Context, parametros: WorkerParameters) : Cor
     override suspend fun doWork(): Result {
         val motor = MotorBtc.de(applicationContext)
         if (motor.estado.value.conexion != Conexion.EN_VIVO) motor.consultar()
+        motor.revisarElOtroPar()
+        alDia(applicationContext) // lo último: si ya no hace falta, se cancela a sí mismo
         return Result.success() // si falló, ya tocará dentro de 15 minutos
     }
 
     companion object {
         private const val NOMBRE = "btc"
 
-        fun programar(context: Context) {
+        private fun programar(context: Context) {
             val trabajo = PeriodicWorkRequestBuilder<ConsultaPeriodicaBtc>(15, TimeUnit.MINUTES)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(NOMBRE, ExistingPeriodicWorkPolicy.KEEP, trabajo)
         }
 
-        fun cancelar(context: Context) { WorkManager.getInstance(context).cancelUniqueWork(NOMBRE) }
+        /** Hace falta mientras haya un widget que enseñar o una alerta que vigilar. */
+        suspend fun alDia(context: Context) {
+            val motor = MotorBtc.de(context)
+            motor.cargar()
+            val hayWidget = GlanceAppWidgetManager(context).getGlanceIds(WidgetBtc::class.java).isNotEmpty()
+            if (hayWidget || motor.alertas.value.isNotEmpty()) programar(context) else cancelar(context)
+        }
+
+        private fun cancelar(context: Context) { WorkManager.getInstance(context).cancelUniqueWork(NOMBRE) }
     }
 }
 

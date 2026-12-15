@@ -1,6 +1,7 @@
 package io.github.aloetacmd.pruebasandroid.btc
 
 import io.github.aloetacmd.pruebasandroid.core.model.MensajesBtc
+import io.github.aloetacmd.pruebasandroid.core.model.ParBtc
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -37,7 +38,7 @@ class ConexionBtcTest {
         servidor.close()
     }
 
-    private fun fuente(ruta: String) = FuenteBtc(servidor.url(ruta).toString(), "hola $ruta", MensajesBtc::coinbase)
+    private fun fuente(ruta: String) = FuenteBtc(servidor.url(ruta).toString(), "hola $ruta") { t, ahora -> MensajesBtc.coinbase(ParBtc.USD, t, ahora) }
     private fun ticker(precio: Int) = """{"type":"ticker","product_id":"BTC-USD","price":"$precio","open_24h":"100"}"""
 
     /** Al recibir la suscripción, responde con [precios]; después cierra si [cortar]. */
@@ -80,6 +81,43 @@ class ConexionBtcTest {
         assertEquals("/b", servidor.takeRequest().path)
     }
 
+    /** Así responde Binance desde un país donde no da servicio. */
+    @Test fun siBinanceRechazaElPaisEntraElRespaldo() = runBlocking {
+        servidor.enqueue(MockResponse().setResponseCode(451))
+        servidor.enqueue(responder(200, cortar = false))
+        val sinSuscripcion = FuenteBtc(servidor.url("/binance").toString(), null, MensajesBtc::binance)
+        val c = ConexionBtc(listOf(sinSuscripcion, fuente("/b")), cliente, espera = { 1 })
+        val e = withTimeout(10.seconds) { c.eventos().first { it is EventoBtc.Precio } }
+        assertEquals(200.0, (e as EventoBtc.Precio).precio.valor, 0.0)
+
+        servidor.enqueue(MockResponse().setResponseCode(451))
+        servidor.enqueue(MockResponse().setBody("[[1,2,3,4,20.5,6]]"))
+        val raiz = servidor.url("/").toString().trimEnd('/')
+        assertEquals(listOf(20.5), RestBtc(cliente, raiz, raiz, raiz).velas(ParBtc.USDT))
+        repeat(2) { servidor.takeRequest() }
+        assertEquals("/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=96", servidor.takeRequest().path)
+        assertEquals("/products/BTC-USDT/candles?granularity=900", servidor.takeRequest().path)
+    }
+
+    private fun latidos(primero: String?) = MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
+        override fun onMessage(webSocket: WebSocket, text: String) {
+            primero?.let(webSocket::send)
+            Thread { repeat(40) { webSocket.send("""{"type":"heartbeat"}"""); Thread.sleep(50) }; webSocket.send(ticker(7)) }.start()
+        }
+        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) = Unit
+    })
+
+    @Test fun conLatidosEsperaAunqueNadieCompre() {
+        servidor.enqueue(latidos(ticker(5)))
+        assertEquals(listOf("5", "7"), eventos(conexion("/a", silencio = 500.milliseconds), 2))
+    }
+
+    @Test fun conLatidosPeroSinNingunPrecioPasaALaSiguiente() {
+        servidor.enqueue(latidos(null))
+        servidor.enqueue(responder(300, cortar = false))
+        assertEquals(listOf("corte", "300"), eventos(conexion("/a", "/b", silencio = 500.milliseconds), 2))
+    }
+
     @Test fun unaConexionMudaSeDaPorMuerta() {
         servidor.enqueue(responder(cortar = false))
         servidor.enqueue(responder(300, cortar = false))
@@ -119,6 +157,6 @@ class ConexionBtcTest {
         servidor.enqueue(MockResponse().setResponseCode(500))
         servidor.enqueue(MockResponse().setBody("""{"error":[],"result":{"XXBTZUSD":[[1,"1","2","3","10.5","5","6",7]],"last":1}}"""))
         val raiz = servidor.url("/").toString().trimEnd('/')
-        assertEquals(listOf(10.5), RestBtc(cliente, raiz, raiz).velas())
+        assertEquals(listOf(10.5), RestBtc(cliente, raiz, raiz, raiz).velas(ParBtc.USD))
     }
 }
